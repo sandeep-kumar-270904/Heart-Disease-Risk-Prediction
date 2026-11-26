@@ -28,7 +28,7 @@ Run Python checks with the `backend/.venv` virtual environment active (`requirem
 | :--- | :--- | :--- |
 | **Full Backend + ML Suite** | `pytest -c backend/pyproject.toml backend/tests/ ml/tests/ -v` | Runs 51 tests using SQLite (`PRAGMA foreign_keys=ON`) + `InMemoryTokenStore` by default unless `TEST_DATABASE_URL` is set |
 | **Ruff Format & Lint** | `ruff format --check backend/ ml/ scripts/` && `ruff check backend/ ml/ scripts/` | Enforces formatting, imports, bugbear, pyupgrade & simplify rules |
-| **Strict Type Checking** | `cd backend && mypy --strict app/core app/schemas app/ml app/services app/api/v1/routes app/main.py` | Strict type validation across 29 backend modules |
+| **Strict Type Checking** | `cd backend && mypy --strict app/` | Strict type validation across all 39 backend modules |
 | **Bandit SAST** | `bandit -r backend/app -ll -ii` | Static Python security scan (reports Medium/High findings) |
 | **ML Reproducibility Audit** | `python -m ml.pipelines.evaluate_model` | Recomputes holdout metrics (`AUROC`, `Brier`, 10-bin/5-bin/quantile `ECE`, artifact SHA-256) against `test.parquet` |
 

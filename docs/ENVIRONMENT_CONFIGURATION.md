@@ -31,6 +31,7 @@ This document defines all environment variables read by the HeartXAI 2.0 backend
 | `REDIS_PORT` | Host port mapping in root `docker-compose.yml` | No (`6379`) | `6379` | Local Dev |
 | `TLS_CERT_DIR` | Directory mounted read-only to `/etc/nginx/certs` in `infra/docker-compose.yml` | Infra Compose | `<path-to-certs-outside-repo>` | Staging / Prod |
 | `BACKUP_ENCRYPTION_KEY` | Passphrase (>=16 chars) for `scripts/backup_aead.py` AES-256-GCM encryption | Backup / Restore | `<passphrase-stored-separate-from-archive>` | Ops / Backup |
+| `VITE_API_BASE_URL` | Optional frontend API base URL override in `frontend/src/services/apiClient.ts` | No (`'/api/v1'`) | `'/api/v1'` (routed via Vite dev proxy or Nginx) | Frontend |
 
 ---
 

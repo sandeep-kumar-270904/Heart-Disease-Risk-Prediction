@@ -93,7 +93,7 @@ From repository root (`heartxai-2.0/`):
 ```bash
 ruff check backend/ ml/ scripts/
 ruff format --check backend/ ml/ scripts/
-cd backend && mypy --strict app/core app/schemas app/ml app/services app/api/v1/routes app/main.py
+cd backend && mypy --strict app/
 cd .. && pytest backend/tests/ ml/tests/ -v
 bandit -r backend/app -ll -ii
 ```
@@ -115,6 +115,8 @@ bandit -r backend/app -ll -ii
 - [`CONTROLLED_LIVE_INTEGRATION_VERIFICATION_REPORT.md`](./CONTROLLED_LIVE_INTEGRATION_VERIFICATION_REPORT.md)
 - [`FRONTEND_HEALTHCHECK_REMEDIATION_REPORT.md`](./FRONTEND_HEALTHCHECK_REMEDIATION_REPORT.md)
 - [`POST_FIX_LIVE_VERIFICATION_REPORT.md`](./POST_FIX_LIVE_VERIFICATION_REPORT.md)
+- [`PHASE_13_IMPLEMENTATION_REPORT.md`](./PHASE_13_IMPLEMENTATION_REPORT.md)
+- [`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)
 
 ### Phase 1–12 Historical Specifications
 - [`docs/phase-12-final/`](./docs/phase-12-final/) — Governance decisions (`PROJECT_DECISION_REGISTER.md`), roadmap (`MASTER_IMPLEMENTATION_ROADMAP.md`), and verification reports.

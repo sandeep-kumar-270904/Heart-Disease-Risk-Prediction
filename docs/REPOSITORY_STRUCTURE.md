@@ -50,7 +50,7 @@ heartxai-2.0/
 | `backend/app/core/` | `config.py` (fail-closed Pydantic settings), `database.py`, `errors.py` (RFC 7807), `logging.py`, `redis_client.py` (`RedisTokenStore`), `security.py` (Argon2id + JWT) |
 | `backend/app/api/v1/` | `deps.py` (`get_current_user`, `require_role`) and route modules (`auth.py`, `assessments.py`, `consents.py`, `directory.py`, `admin.py`, `health.py`) |
 | `backend/app/models/` | SQLAlchemy 2.0 ORM entities (`base.py` UUIDv7, `user.py`, `assessment.py`, `consent.py`, `directory.py`, `audit.py`) |
-| `backend/alembic/versions/` | Database migrations `001_initial_schema.py`, `002_milestone_04_governance_geo.py`, `003_remediation_round_01.py` |
+| `backend/alembic/versions/` | Database migrations `001_initial_schema.py`, `002_milestone_04_governance_and_geo.py`, `003_remediation_round_01.py` |
 | `backend/app/schemas/` | Strict Pydantic v2 contracts (`extra="forbid"`, unit normalization, RFC 2606 synthetic domain check) |
 | `backend/app/services/` | Domain services (`auth_service.py`, `assessment_service.py`, `consent_service.py`, `directory_service.py`, `export_service.py`, `audit_service.py`) |
 | `backend/app/ml/` | In-process inference (`inference_service.py`), TreeSHAP (`shap_service.py`), constrained counterfactuals (`counterfactual_service.py`), and `artifacts/` |

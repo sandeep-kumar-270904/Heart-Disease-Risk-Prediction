@@ -12,7 +12,7 @@
     "lint": "eslint src --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:a11y": "vitest run --testNamePattern=accessibility"
+    "test:a11y": "vitest run src/tests/a11y.test.tsx"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.2",

@@ -41,7 +41,7 @@ Before opening a pull request or committing changes, run all applicable local ch
    ```bash
    ruff format --check backend/ ml/ scripts/
    ruff check backend/ ml/ scripts/
-   cd backend && mypy --strict app/core app/schemas app/ml app/services app/api/v1/routes app/main.py
+   cd backend && mypy --strict app/
    ```
 2. **Backend, ML & SAST:**
    ```bash

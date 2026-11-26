@@ -5,7 +5,10 @@
 # ML Research & Audit Utilities
 pandas>=2.0.0
 
-# Test Inspection, Linting, Type Checking & SAST
+# Testing, Linting, Type Checking & SAST
+pytest==9.0.3
+pytest-asyncio>=0.23.0
+pytest-cov>=5.0.0
 pypdf>=4.0.0
 ruff>=0.15.0
 mypy>=1.10.0

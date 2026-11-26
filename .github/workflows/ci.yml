@@ -43,7 +43,7 @@ jobs:
       - name: Run Strict Mypy Type Checks
         run: |
           cd backend
-          mypy --strict app/core app/schemas app/ml app/services app/api/v1/routes app/main.py
+          mypy --strict app/
 
   # ----------------------------------------------------------------------------
   # Stage 1b: Frontend Typecheck, Lint, Vitest + a11y & Build
@@ -110,6 +110,11 @@ jobs:
       - name: Run Bandit Security Analysis
         run: bandit -r backend/app -ll -ii
 
+      - name: Check Frontend Production Dependency Advisories
+        run: |
+          cd frontend
+          npm audit --omit=dev --package-lock-only
+
   # ----------------------------------------------------------------------------
   # Stage 3: Automated Test Suite, Postgres 16 Migrations & Coverage
   # ----------------------------------------------------------------------------
@@ -131,12 +136,22 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      redis:
+        image: redis:7.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       ENVIRONMENT: test
       DEBUG: "false"
       SYNTHETIC_DATA_ONLY: "true"
       DATABASE_URL: postgresql://heartxai_user:heartxai_password@localhost:5432/heartxai_test
       TEST_DATABASE_URL: postgresql://heartxai_user:heartxai_password@localhost:5432/heartxai_test
+      REDIS_URL: redis://localhost:6379/0
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
