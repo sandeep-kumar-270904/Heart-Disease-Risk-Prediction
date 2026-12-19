@@ -42,7 +42,7 @@ HeartXAI 2.0 is a full-stack explainable clinical decision-support prototype com
 - **Tamper-Evident Exports & Backups:** ReportLab 2-page PDF dossier with SHA-256 content seal and AES-256-GCM AEAD encrypted PostgreSQL backup/restore utilities.
 
 **Current Verified Baseline:**
-- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), and **Phase 13 (Repository Foundation & Development Environment)** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)). Ready for **Phase 14**.
+- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), **Phase 13** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)), and **Phase 14 (Frontend & Backend Project Scaffolding)** verified across all 21 DTO contracts, core RFC 7807 transport, and settled a11y checks ([`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)).
 
 ---
 
@@ -241,7 +241,7 @@ Detailed procedures and SQLite-vs-Postgres test boundaries are documented in [`d
 npm run typecheck                           # tsc --noEmit
 npm run lint                                # eslint --max-warnings 0 (ts + jsx-a11y)
 npm run test:a11y                           # 7 dedicated route vitest-axe WCAG audits
-npm test                                    # Full Vitest suite (5 files / 24 tests)
+npm test                                    # Full Vitest suite (5 files / 25 tests)
 npm run build                               # Production Vite bundle verification
 npm audit --omit=dev --package-lock-only    # Production runtime dependency audit (0 CVEs)
 
@@ -262,7 +262,8 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 2. **Milestones 01–20 (`e4b4d2d` → `576413f`):** Core implementation across React SPA, FastAPI, PostgreSQL/Alembic, Redis fail-closed auth, XGBoost + TreeSHAP + counterfactuals, PDF export, directory, consent portal, admin audit, and infra packaging.
 3. **Integrity Audit & Critical Remediation Round 01 (`5423e71` → `67d5e7a`):** Fixed 72h UTC consent guard, removed false `±6.5%` confidence interval and unreviewed clinical strata/triage claims, enforced server-side synthetic-only MVP boundary, preserved numeric fasting blood sugar, hardened config & AES-256-GCM AEAD backups, and documented Task A ECE limits.
 4. **Live Verification & Healthcheck Remediation (`18419e7` → `f7ecd2f`):** Verified live PostgreSQL 16 + Redis 7.2 behavior and fixed frontend Docker healthcheck (`127.0.0.1:8080`).
-5. **Phase 13 Foundation, Completion Audit & Remediation (`79d791b` → `0f5500b`):** Separated runtime/dev dependencies, aligned CI (`mypy --strict app/`, Redis service, runtime `npm audit`), added Vite `/api` dev proxy, fixed `test:a11y`, and verified full 5-container live Docker stack health.
+5. **Phase 13 Foundation, Completion Audit & Remediation (`79d791b` → `d83052a`):** Separated runtime/dev dependencies, aligned CI (`mypy --strict app/`, Redis service, runtime `npm audit`), added Vite `/api` dev proxy, fixed `test:a11y`, verified full 5-container live Docker stack health, and published clone/fork README baseline.
+6. **Phase 14 Frontend & Backend Project Scaffolding Hardening:** Expanded contract parity assertions across all 21 Pydantic $\leftrightarrow$ TypeScript DTOs plus unit constants, verified complete RFC 7807 exception envelopes, added `apiClient` header/error tests, and settled async route `a11y` mounts (`52/52` Python/ML tests, `25/25` frontend tests).
 
 ---
 
@@ -283,6 +284,7 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 - [`POST_FIX_LIVE_VERIFICATION_REPORT.md`](./POST_FIX_LIVE_VERIFICATION_REPORT.md)
 - [`PHASE_13_IMPLEMENTATION_REPORT.md`](./PHASE_13_IMPLEMENTATION_REPORT.md)
 - [`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)
+- [`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)
 
 ### Historical Specifications
 - [`docs/phase-12-final/`](./docs/phase-12-final/) — Governance register (`PROJECT_DECISION_REGISTER.md`), roadmap (`MASTER_IMPLEMENTATION_ROADMAP.md`), and Phase 1–12 dossiers.
