@@ -9,6 +9,7 @@ from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
 from alembic import command
+from app.core.database import Base
 from app.models.assessment import Assessment, InferenceResult
 from app.models.base import generate_uuidv7
 from app.models.directory import Doctor, Hospital
@@ -104,6 +105,20 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(tmp_path: Path, monkeypatch) ->
 
     # 3. Re-upgrade to head to confirm clean idempotency
     command.upgrade(alembic_cfg, "head")
+
+    # 4. Full ORM <-> Alembic schema parity across all 14 tables & column nullability
+    head_inspector = inspect(test_engine)
+    migrated_tables = set(head_inspector.get_table_names()) - {"alembic_version"}
+    model_tables = set(Base.metadata.tables.keys())
+    assert migrated_tables == model_tables
+
+    for table_name, orm_table in Base.metadata.tables.items():
+        migrated_cols = {
+            col["name"]: bool(col["nullable"]) for col in head_inspector.get_columns(table_name)
+        }
+        orm_cols = {col.name: bool(col.nullable) for col in orm_table.columns}
+        assert migrated_cols == orm_cols, f"Schema parity mismatch on table '{table_name}'"
+
     test_engine.dispose()
 
 

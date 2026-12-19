@@ -40,7 +40,7 @@ export const DesignSystemShowcase: React.FC = () => {
           <Alert
             severity="emergency"
             title="Immediate Attention Required"
-            description="Severe resting chest pain requires urgent clinical evaluation. Contact emergency services (911 / 112 / 999)."
+            description="Severe resting chest pain requires urgent clinical evaluation. Contact local emergency medical services immediately."
           />
           <Alert
             severity="warning"
@@ -56,12 +56,12 @@ export const DesignSystemShowcase: React.FC = () => {
 
         <section aria-labelledby="showcase-badges" className="space-y-3">
           <h2 id="showcase-badges" className="text-xl font-semibold text-slate-900">
-            Risk & Verification Badges
+            Indicator &amp; Verification Badges
           </h2>
           <div className="flex flex-wrap gap-3">
-            <Badge variant="low">Low Risk (&lt; 30%)</Badge>
-            <Badge variant="moderate">Moderate Risk (30–69%)</Badge>
-            <Badge variant="elevated">Elevated Risk (≥ 70%)</Badge>
+            <Badge variant="low">Reference Range</Badge>
+            <Badge variant="moderate">Borderline Marker</Badge>
+            <Badge variant="elevated">High Biomarker Flag</Badge>
             <Badge variant="verified">Clinician Verified</Badge>
             <Badge variant="neutral">Synthetic Fixture (Category B)</Badge>
           </div>

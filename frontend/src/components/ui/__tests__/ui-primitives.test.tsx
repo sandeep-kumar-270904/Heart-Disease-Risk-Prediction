@@ -50,19 +50,19 @@ describe('HeartXAI UI Component Library (WCAG 2.2 AA & Functionality)', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('Badge renders clinical strata with accessible labels and passes axe audit', async () => {
+  it('Badge renders semantic status variants with accessible labels and passes axe audit', async () => {
     const { container } = render(
       <div>
-        <Badge variant="low">Low Risk</Badge>
-        <Badge variant="moderate">Moderate Risk</Badge>
-        <Badge variant="elevated">Elevated Risk</Badge>
+        <Badge variant="low">Reference Range</Badge>
+        <Badge variant="moderate">Borderline Marker</Badge>
+        <Badge variant="elevated">High Biomarker Flag</Badge>
         <Badge variant="verified">Clinician Verified</Badge>
         <Badge variant="neutral">Category B</Badge>
       </div>
     );
 
-    expect(screen.getByText('Low Risk')).toBeInTheDocument();
-    expect(screen.getByText('Elevated Risk')).toBeInTheDocument();
+    expect(screen.getByText('Reference Range')).toBeInTheDocument();
+    expect(screen.getByText('High Biomarker Flag')).toBeInTheDocument();
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
@@ -190,6 +190,12 @@ describe('HeartXAI UI Component Library (WCAG 2.2 AA & Functionality)', () => {
     expect(results).toHaveNoViolations();
 
     await userEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Verify Escape key also dismisses dialog cleanly (WCAG keyboard dismissal)
+    await userEvent.click(screen.getByRole('button', { name: 'Open Modal' }));
+    expect(screen.getByRole('dialog', { name: 'Clinical Disclaimer' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     const closedResults = await axe(container);
