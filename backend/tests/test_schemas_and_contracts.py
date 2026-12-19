@@ -9,11 +9,29 @@ import pytest
 from pydantic import ValidationError
 
 from app.schemas import (
+    ApiErrorBody,
+    ApiErrorDetail,
+    ApiErrorEnvelope,
     AssessmentCreateDto,
     AssessmentDetailResponse,
+    CountryListResponse,
     CountryProfileDto,
+    DoctorProfileDto,
+    EducationalResourceDto,
+    FeatureImpactDto,
+    HospitalFacilityDto,
+    InsuranceGuidanceDto,
+    LoginRequest,
+    PatientProfileUpdateDto,
     RegisterRequest,
+    ScenarioResultDto,
+    ScenarioSimulationRequest,
+    ShapExplanationResponse,
+    SyntheticPatientRecord,
+    TokenResponse,
+    UserProfileResponse,
 )
+from app.schemas.assessment import CHOLESTEROL_MMOL_TO_MGDL, GLUCOSE_MMOL_TO_MGDL
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SHARED_DIR = REPO_ROOT / "shared"
@@ -78,22 +96,47 @@ def test_shared_country_profiles_validate_cleanly() -> None:
 
 
 def test_frontend_backend_schema_parity() -> None:
-    """Verify 1:1 field-name parity between TypeScript interfaces and Pydantic schemas."""
-    assessment_ts = FRONTEND_TYPES_DIR / "assessment.ts"
-    auth_ts = FRONTEND_TYPES_DIR / "auth.ts"
-    country_ts = FRONTEND_TYPES_DIR / "country.ts"
+    """Verify 1:1 field-name parity across all 21 TypeScript interfaces and Pydantic schemas."""
+    contract_pairs = [
+        ("base.ts", "ApiErrorDetail", ApiErrorDetail),
+        ("base.ts", "ApiErrorBody", ApiErrorBody),
+        ("base.ts", "ApiErrorEnvelope", ApiErrorEnvelope),
+        ("auth.ts", "RegisterRequest", RegisterRequest),
+        ("auth.ts", "LoginRequest", LoginRequest),
+        ("auth.ts", "TokenResponse", TokenResponse),
+        ("auth.ts", "UserProfileResponse", UserProfileResponse),
+        ("auth.ts", "PatientProfileUpdateDto", PatientProfileUpdateDto),
+        ("assessment.ts", "AssessmentCreateDto", AssessmentCreateDto),
+        ("assessment.ts", "AssessmentDetailResponse", AssessmentDetailResponse),
+        ("assessment.ts", "FeatureImpactDto", FeatureImpactDto),
+        ("assessment.ts", "ShapExplanationResponse", ShapExplanationResponse),
+        ("assessment.ts", "ScenarioSimulationRequest", ScenarioSimulationRequest),
+        ("assessment.ts", "ScenarioResultDto", ScenarioResultDto),
+        ("assessment.ts", "SyntheticPatientRecord", SyntheticPatientRecord),
+        ("country.ts", "CountryProfileDto", CountryProfileDto),
+        ("country.ts", "CountryListResponse", CountryListResponse),
+        ("directory.ts", "DoctorProfileDto", DoctorProfileDto),
+        ("directory.ts", "HospitalFacilityDto", HospitalFacilityDto),
+        ("directory.ts", "InsuranceGuidanceDto", InsuranceGuidanceDto),
+        ("directory.ts", "EducationalResourceDto", EducationalResourceDto),
+    ]
 
-    ts_create_fields = _extract_ts_interface_fields(assessment_ts, "AssessmentCreateDto")
-    assert ts_create_fields == set(AssessmentCreateDto.model_fields.keys())
+    for ts_filename, interface_name, schema_cls in contract_pairs:
+        ts_fields = _extract_ts_interface_fields(FRONTEND_TYPES_DIR / ts_filename, interface_name)
+        assert ts_fields == set(schema_cls.model_fields.keys()), (
+            f"Parity drift detected for {ts_filename}:{interface_name}"
+        )
 
-    ts_detail_fields = _extract_ts_interface_fields(assessment_ts, "AssessmentDetailResponse")
-    assert ts_detail_fields == set(AssessmentDetailResponse.model_fields.keys())
 
-    ts_register_fields = _extract_ts_interface_fields(auth_ts, "RegisterRequest")
-    assert ts_register_fields == set(RegisterRequest.model_fields.keys())
-
-    ts_country_fields = _extract_ts_interface_fields(country_ts, "CountryProfileDto")
-    assert ts_country_fields == set(CountryProfileDto.model_fields.keys())
+def test_frontend_backend_unit_conversion_constant_parity() -> None:
+    """Verify frontend unitConverter constants match backend Pydantic normalization factors."""
+    unit_converter_ts = (REPO_ROOT / "frontend" / "src" / "lib" / "unitConverter.ts").read_text(
+        encoding="utf-8"
+    )
+    chol_match = re.search(r"CHOLESTEROL_MMOL_FACTOR\s*=\s*([0-9.]+)", unit_converter_ts)
+    gluc_match = re.search(r"GLUCOSE_MMOL_FACTOR\s*=\s*([0-9.]+)", unit_converter_ts)
+    assert chol_match is not None and float(chol_match.group(1)) == CHOLESTEROL_MMOL_TO_MGDL
+    assert gluc_match is not None and float(gluc_match.group(1)) == GLUCOSE_MMOL_TO_MGDL
 
 
 def test_assessment_dto_unit_normalization_and_strictness() -> None:

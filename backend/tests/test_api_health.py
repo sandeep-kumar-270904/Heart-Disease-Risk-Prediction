@@ -4,7 +4,13 @@ from fastapi.testclient import TestClient
 
 from app.api.v1.routes.health import liveness_probe, readiness_probe
 from app.core.database import get_db
-from app.core.errors import AuthenticationError, AuthorizationError
+from app.core.errors import (
+    AuthenticationError,
+    AuthorizationError,
+    ClinicalBoundaryError,
+    ConflictError,
+    ServiceUnavailableError,
+)
 from app.core.logging import scrub_sensitive_text
 from app.main import app, root
 
@@ -79,11 +85,27 @@ def test_rfc7807_error_envelopes_and_no_stack_trace_leak() -> None:
     def _raise_500() -> None:
         raise RuntimeError("SECRET_DB_INTERNAL_FAILURE_DETAILS")
 
+    @app.get("/_test/raise-409")
+    def _raise_409() -> None:
+        raise ConflictError("Duplicate synthetic persona email.")
+
+    @app.get("/_test/raise-clinical-422")
+    def _raise_clinical_422() -> None:
+        raise ClinicalBoundaryError(
+            "Age outside retrospective UCI Cleveland boundary.",
+            invalid_params=[{"name": "age", "reason": "Must be between 18 and 100"}],
+        )
+
+    @app.get("/_test/raise-503")
+    def _raise_503() -> None:
+        raise ServiceUnavailableError("Redis store offline.")
+
     client = TestClient(app, raise_server_exceptions=False)
 
     # 404 Not Found
     res_404 = client.get("/nonexistent-endpoint-xyz", headers={"X-Request-ID": "trace-404"})
     assert res_404.status_code == 404
+    assert res_404.headers["content-type"].startswith("application/problem+json")
     body_404 = res_404.json()
     assert {"type", "title", "status", "detail", "instance", "request_id"}.issubset(body_404.keys())
     assert body_404["status"] == 404
@@ -92,12 +114,18 @@ def test_rfc7807_error_envelopes_and_no_stack_trace_leak() -> None:
     # 401 Unauthorized
     res_401 = client.get("/_test/raise-401")
     assert res_401.status_code == 401
+    assert res_401.headers["content-type"].startswith("application/problem+json")
     assert res_401.json()["title"] == "Unauthorized"
 
     # 403 Forbidden
     res_403 = client.get("/_test/raise-403")
     assert res_403.status_code == 403
     assert res_403.json()["title"] == "Forbidden"
+
+    # 409 Conflict
+    res_409 = client.get("/_test/raise-409")
+    assert res_409.status_code == 409
+    assert res_409.json()["type"].endswith("/conflict")
 
     # 422 Validation Error
     res_422 = client.get("/_test/raise-422?age=not_an_int")
@@ -106,6 +134,19 @@ def test_rfc7807_error_envelopes_and_no_stack_trace_leak() -> None:
     assert body_422["status"] == 422
     assert "invalid_params" in body_422
     assert len(body_422["invalid_params"]) >= 1
+
+    # 422 Clinical Boundary Error
+    res_clin = client.get("/_test/raise-clinical-422")
+    assert res_clin.status_code == 422
+    assert res_clin.json()["type"].endswith("/clinical-boundary-violation")
+    assert res_clin.json()["invalid_params"] == [
+        {"name": "age", "reason": "Must be between 18 and 100"}
+    ]
+
+    # 503 Service Unavailable
+    res_503 = client.get("/_test/raise-503")
+    assert res_503.status_code == 503
+    assert res_503.json()["type"].endswith("/service-unavailable")
 
     # 500 Unhandled Error must NOT leak internal exception string or Traceback
     res_500 = client.get("/_test/raise-500", headers={"X-Request-ID": "trace-500"})

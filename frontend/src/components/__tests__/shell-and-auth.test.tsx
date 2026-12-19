@@ -92,4 +92,36 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
       expect(useAuthStore.getState().accessToken).toBeNull();
     });
   });
+
+  it('attaches Authorization and X-HeartXAI-Country headers and surfaces RFC 7807 detail errors', async () => {
+    useAuthStore.getState().setSession('active-jwt-123');
+    useAuthStore.getState().setCountryCode('GB');
+
+    const problemBody = {
+      type: 'https://heartxai.org/errors/clinical-boundary-violation',
+      title: 'Unprocessable Entity',
+      status: 422,
+      detail: 'Synthetic fixture confirmation required.',
+      instance: '/api/v1/assessments',
+      request_id: 'req_test_422',
+    };
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify(problemBody), {
+        status: 422,
+        headers: { 'Content-Type': 'application/problem+json' },
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiFetch('/assessments')).rejects.toMatchObject({
+      name: 'ApiClientError',
+      status: 422,
+      message: 'Synthetic fixture confirmation required.',
+    });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const sentHeaders = init.headers as Headers;
+    expect(sentHeaders.get('Authorization')).toBe('Bearer active-jwt-123');
+    expect(sentHeaders.get('X-HeartXAI-Country')).toBe('GB');
+  });
 });

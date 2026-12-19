@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -15,12 +15,14 @@ const ALL_ROUTES = [
   '/admin',
 ] as const;
 
+const MOUNT_FETCH_ROUTES = new Set<string>(['/directory', '/doctor', '/admin']);
+
 describe('Milestone 19: Whole-Application WCAG 2.2 AA Route Accessibility Audit', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }))
-    );
+    fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
   });
 
   it.each(ALL_ROUTES)('route %s passes automated axe-core WCAG audit with zero violations', async (route) => {
@@ -43,6 +45,12 @@ describe('Milestone 19: Whole-Application WCAG 2.2 AA Route Accessibility Audit'
         <AppRoutes />
       </MemoryRouter>
     );
+
+    if (MOUNT_FETCH_ROUTES.has(route)) {
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalled();
+      });
+    }
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
