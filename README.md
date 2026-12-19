@@ -42,7 +42,7 @@ HeartXAI 2.0 is a full-stack explainable clinical decision-support prototype com
 - **Tamper-Evident Exports & Backups:** ReportLab 2-page PDF dossier with SHA-256 content seal and AES-256-GCM AEAD encrypted PostgreSQL backup/restore utilities.
 
 **Current Verified Baseline:**
-- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), **Phase 13** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)), **Phase 14** scaffolding verified across all 21 DTO contracts ([`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)), and **Phase 15 (Design System UI M03 & Database/Migrations M04)** hardened for `DEC-002` copy, keyboard `Escape` dismissal, and full 14-table Alembic↔ORM parity ([`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)).
+- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), **Phase 13** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)), **Phase 14** scaffolding verified across all 21 DTO contracts ([`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)), **Phase 15** UI & database/migration parity verified ([`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)), and **Phase 16 (Auth, Fail-Closed Redis & RBAC M05–M07)** hardened ([`PHASE_16_IMPLEMENTATION_REPORT.md`](./PHASE_16_IMPLEMENTATION_REPORT.md)).
 
 ---
 
@@ -241,7 +241,7 @@ Detailed procedures and SQLite-vs-Postgres test boundaries are documented in [`d
 npm run typecheck                           # tsc --noEmit
 npm run lint                                # eslint --max-warnings 0 (ts + jsx-a11y)
 npm run test:a11y                           # 7 dedicated route vitest-axe WCAG audits
-npm test                                    # Full Vitest suite (5 files / 25 tests)
+npm test                                    # Full Vitest suite (5 files / 27 tests)
 npm run build                               # Production Vite bundle verification
 npm audit --omit=dev --package-lock-only    # Production runtime dependency audit (0 CVEs)
 
@@ -264,7 +264,8 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 4. **Live Verification & Healthcheck Remediation (`18419e7` → `f7ecd2f`):** Verified live PostgreSQL 16 + Redis 7.2 behavior and fixed frontend Docker healthcheck (`127.0.0.1:8080`).
 5. **Phase 13 Foundation, Completion Audit & Remediation (`79d791b` → `d83052a`):** Separated runtime/dev dependencies, aligned CI (`mypy --strict app/`, Redis service, runtime `npm audit`), added Vite `/api` dev proxy, fixed `test:a11y`, verified full 5-container live Docker stack health, and published clone/fork README baseline.
 6. **Phase 14 Frontend & Backend Project Scaffolding Hardening (`27415c4` → `d5e1c0b`):** Expanded contract parity assertions across all 21 Pydantic $\leftrightarrow$ TypeScript DTOs plus unit constants, verified complete RFC 7807 exception envelopes, added `apiClient` header/error tests, and settled async route `a11y` mounts (`52/52` Python/ML tests, `25/25` frontend tests).
-7. **Phase 15 Design System UI (M03) & Database/Migrations (M04) Hardening:** Removed residual `30%`/`70%` risk strata and hotline text from `Showcase.tsx`, added `Modal` Escape-key dismissal coverage, and verified full 14-table, column-name, and nullability parity between `alembic upgrade head` and `Base.metadata`.
+7. **Phase 15 Design System UI (M03) & Database/Migrations (M04) Hardening (`c81608d` → `ecf4f56`):** Removed residual `30%`/`70%` risk strata and hotline text from `Showcase.tsx`, added `Modal` Escape-key dismissal coverage, and verified full 14-table, column-name, and nullability parity between `alembic upgrade head` and `Base.metadata`.
+8. **Phase 16 Auth, Sessions, Fail-Closed Redis & RBAC Hardening (`M05–M07`):** Enforced strict `type == "access"` checks, aligned `delete_cookie` security attributes, wired UI Sign Out to `POST /api/v1/auth/logout` for server revocation, cleared partial sessions on `/auth/me` login failure, synced profile `countryCode`, and expanded auth/session regression tests (`53/53` Python/ML tests, `27/27` frontend tests).
 
 ---
 
@@ -287,6 +288,7 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 - [`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)
 - [`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)
 - [`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)
+- [`PHASE_16_IMPLEMENTATION_REPORT.md`](./PHASE_16_IMPLEMENTATION_REPORT.md)
 
 ### Historical Specifications
 - [`docs/phase-12-final/`](./docs/phase-12-final/) — Governance register (`PROJECT_DECISION_REGISTER.md`), roadmap (`MASTER_IMPLEMENTATION_ROADMAP.md`), and Phase 1–12 dossiers.
