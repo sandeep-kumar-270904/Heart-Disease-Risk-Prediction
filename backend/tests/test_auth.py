@@ -9,7 +9,9 @@ from app.core.database import get_db
 from app.core.redis_client import RedisTokenStore, get_token_store
 from app.core.security import (
     create_access_token,
+    create_refresh_token,
     decode_access_token,
+    decode_refresh_token,
     hash_password,
     verify_password,
 )
@@ -225,5 +227,57 @@ def test_redis_fail_closed_when_unavailable(db_session, sample_patient) -> None:
             headers={"Authorization": f"Bearer {patient_jwt}"},
         )
         assert me_resp.status_code == 503
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_token_type_confusion_and_inactive_user_revocation(db_session, sample_patient) -> None:
+    """Verify refresh tokens cannot be used as Bearer tokens and suspended accounts fail refresh."""
+    store = InMemoryTokenStore()
+    app.dependency_overrides[get_db] = lambda: db_session
+    app.dependency_overrides[get_token_store] = lambda: store
+    try:
+        client = TestClient(app)
+
+        # 1. Refresh JWT rejected as access token at both decoder and /auth/me
+        refresh_jwt = create_refresh_token(
+            subject=sample_patient.id,
+            role="PATIENT",
+            family_id="fam-confusion-1",
+            jti="jti-refresh-1",
+        )
+        assert decode_access_token(refresh_jwt) is None
+        bad_me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {refresh_jwt}"})
+        assert bad_me.status_code == 401
+
+        # 2. Access JWT rejected as refresh cookie at both decoder and /auth/refresh
+        access_jwt = create_access_token(subject=sample_patient.id, role="PATIENT")
+        assert decode_refresh_token(access_jwt) is None
+        bad_refresh = client.post("/api/v1/auth/refresh", cookies={"hx_refresh_token": access_jwt})
+        assert bad_refresh.status_code == 401
+
+        # 3. Missing refresh cookie rejected cleanly
+        missing_cookie_resp = client.post("/api/v1/auth/refresh")
+        assert missing_cookie_resp.status_code == 401
+
+        # 4. Active login then administrative suspension invalidates Redis family on refresh
+        login_resp = client.post(
+            "/api/v1/auth/login",
+            json={"email": "patient.marcus@example.com", "password": "MarcusPass123!"},
+        )
+        assert login_resp.status_code == 200
+        active_cookie = login_resp.cookies.get("hx_refresh_token")
+        assert active_cookie is not None
+        assert len(store.families) == 1
+
+        sample_patient.is_active = False
+        db_session.commit()
+
+        suspended_refresh = client.post(
+            "/api/v1/auth/refresh",
+            cookies={"hx_refresh_token": active_cookie},
+        )
+        assert suspended_refresh.status_code == 401
+        assert len(store.families) == 0
     finally:
         app.dependency_overrides.clear()

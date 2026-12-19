@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -123,5 +124,71 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     const sentHeaders = init.headers as Headers;
     expect(sentHeaders.get('Authorization')).toBe('Bearer active-jwt-123');
     expect(sentHeaders.get('X-HeartXAI-Country')).toBe('GB');
+  });
+
+  it('Sign Out invokes POST /auth/logout to revoke Redis session before clearing local state', async () => {
+    useAuthStore.getState().setSession('active-jwt-signout', {
+      id: 'usr-1',
+      email: 'patient.demo@example.com',
+      full_name: 'Synthetic Patient Alpha',
+      role: 'PATIENT',
+      country_code: 'IN',
+      clinician_status: null,
+      created_at: new Date().toISOString(),
+    });
+    expect(useAuthStore.getState().countryCode).toBe('IN');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: 'logged_out' }), { status: 200 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Sign Out/i }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/auth/logout',
+        expect.objectContaining({ method: 'POST', credentials: 'include' })
+      );
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
+      expect(useAuthStore.getState().accessToken).toBeNull();
+    });
+  });
+
+  it('LoginPage clears partial session if /auth/me fails after token issuance', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ access_token: 'temp-jwt', token_type: 'bearer', expires_in: 900 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: 'Redis unavailable' }), { status: 503 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await userEvent.type(screen.getByLabelText(/Email Address/i), 'patient.demo@example.com');
+    await userEvent.type(screen.getByLabelText(/Password/i), 'SyntheticPatient!2026');
+    await userEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+
+    expect(await screen.findByText(/Redis unavailable/i)).toBeInTheDocument();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().accessToken).toBeNull();
   });
 });

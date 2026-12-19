@@ -22,9 +22,14 @@ export const LoginPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const setSession = useAuthStore((s) => s.setSession);
+  const clearSession = useAuthStore((s) => s.clearSession);
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTarget = (location.state as { from?: string } | null)?.from ?? '/dashboard';
+  const rawFrom = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//')
+      ? rawFrom
+      : '/dashboard';
 
   const handleSubmit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault();
@@ -40,6 +45,7 @@ export const LoginPage: React.FC = () => {
       setSession(tokenRes.access_token, profile);
       navigate(redirectTarget, { replace: true });
     } catch (err) {
+      clearSession();
       if (err instanceof ApiClientError) {
         setError(err.message);
       } else {

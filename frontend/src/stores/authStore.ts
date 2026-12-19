@@ -22,11 +22,20 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   countryCode: 'US',
   setSession: (accessToken, user) =>
-    set((state) => ({
-      accessToken,
-      user: user !== undefined ? user : state.user,
-      isAuthenticated: true,
-    })),
+    set((state) => {
+      const nextUser = user !== undefined ? user : state.user;
+      const profileCountry = nextUser?.country_code;
+      const syncedCountry =
+        profileCountry === 'US' || profileCountry === 'IN' || profileCountry === 'GB'
+          ? profileCountry
+          : state.countryCode;
+      return {
+        accessToken,
+        user: nextUser,
+        isAuthenticated: true,
+        countryCode: syncedCountry,
+      };
+    }),
   setUser: (user) =>
     set(() => ({
       user,

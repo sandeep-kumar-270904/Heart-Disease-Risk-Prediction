@@ -93,7 +93,7 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
             jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]),
         )
         token_type = payload.get("type")
-        if token_type is not None and token_type != "access":
+        if token_type != "access":
             return None
         return payload
     except (jwt.PyJWTError, Exception):

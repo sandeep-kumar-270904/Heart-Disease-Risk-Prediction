@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { HeartPulse, LogOut, ShieldAlert } from 'lucide-react';
 import { Button, TooltipProvider } from '@/components/ui';
+import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/cn';
 
@@ -13,9 +14,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user, isAuthenticated, countryCode, setCountryCode, clearSession } = useAuthStore();
   const navigate = useNavigate();
 
-  const handleLogout = (): void => {
-    clearSession();
-    navigate('/login');
+  const handleLogout = async (): Promise<void> => {
+    try {
+      await apiFetch('/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session cleanly even if backend revocation store is temporarily unreachable
+    } finally {
+      clearSession();
+      navigate('/login');
+    }
   };
 
   return (

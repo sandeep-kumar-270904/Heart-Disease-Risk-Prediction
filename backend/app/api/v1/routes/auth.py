@@ -132,7 +132,13 @@ def logout(
             ttl = max(exp_ts - int(datetime.now(UTC).timestamp()), 1)
             token_store.blacklist_access_jti(str(access_payload["jti"]), ttl)
 
-    response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/api/v1/auth")
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        path="/api/v1/auth",
+        httponly=True,
+        samesite="lax",
+        secure=settings.ENVIRONMENT in {"staging", "production"},
+    )
     return {"status": "logged_out"}
 
 
