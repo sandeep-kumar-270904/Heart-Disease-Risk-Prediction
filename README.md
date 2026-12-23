@@ -241,7 +241,7 @@ Detailed procedures and SQLite-vs-Postgres test boundaries are documented in [`d
 npm run typecheck                           # tsc --noEmit
 npm run lint                                # eslint --max-warnings 0 (ts + jsx-a11y)
 npm run test:a11y                           # 7 dedicated route vitest-axe WCAG audits
-npm test                                    # Full Vitest suite (6 files / 31 tests)
+npm test                                    # Full Vitest suite (6 files / 33 tests)
 npm run build                               # Production Vite bundle verification
 npm audit --omit=dev --package-lock-only    # Production runtime dependency audit (0 CVEs)
 
