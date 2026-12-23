@@ -191,4 +191,20 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().accessToken).toBeNull();
   });
+
+  it('surfaces a helpful backend-unavailable message on non-JSON 500 proxy errors', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response('Bad Gateway / ECONNREFUSED', {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiFetch('/auth/register', { method: 'POST' })).rejects.toMatchObject({
+      name: 'ApiClientError',
+      status: 500,
+      message: expect.stringMatching(/Backend API service is unavailable.*HTTP 500/i),
+    });
+  });
 });

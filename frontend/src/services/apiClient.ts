@@ -91,7 +91,10 @@ async function authorizedFetch(
         message = (errorBody as { detail: string }).detail;
       }
     } catch {
-      // Non-JSON error body
+      // Non-JSON error body (e.g. Vite proxy ECONNREFUSED or edge gateway timeout)
+      if (response.status >= 500) {
+        message = `Backend API service is unavailable or returned an unexpected server error (HTTP ${response.status}). Ensure the FastAPI server is running on port 8000.`;
+      }
     }
     throw new ApiClientError(response.status, message, errorBody);
   }
