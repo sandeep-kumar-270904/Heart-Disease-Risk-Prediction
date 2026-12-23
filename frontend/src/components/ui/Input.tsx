@@ -68,15 +68,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
             className={cn(
-              'min-h-[44px] w-full rounded-md border bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400',
-              'transition-colors duration-150',
+              'min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 text-base text-slate-900 shadow-sm placeholder:text-slate-400',
+              'transition-all duration-150',
+              'focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
-              'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+              'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none',
               error
                 ? 'border-crimson-600 bg-crimson-50 text-crimson-900'
-                : 'border-slate-300 hover:border-slate-400',
+                : 'border-slate-300/90 hover:border-slate-400',
               leftIcon ? 'pl-10' : undefined,
-              unitAffix ? 'pr-16 tabular-clinical' : undefined,
+              unitAffix ? 'pr-20 tabular-clinical' : undefined,
               className
             )}
             {...props}
@@ -85,7 +86,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {unitAffix && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 border-l border-slate-200 pl-2.5 font-mono text-xs font-medium text-slate-600"
+              className="pointer-events-none absolute right-2.5 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700"
             >
               {unitAffix}
             </span>

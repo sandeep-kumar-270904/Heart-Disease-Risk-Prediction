@@ -207,4 +207,59 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
       message: expect.stringMatching(/Backend API service is unavailable.*HTTP 500/i),
     });
   });
+
+  it('signing out from /admin does not redirect a subsequent PATIENT sign-in back to /admin', async () => {
+    useAuthStore.getState().setSession('admin-jwt', {
+      id: 'usr-admin',
+      email: 'admin.demo@example.com',
+      full_name: 'Synthetic Admin',
+      role: 'ADMINISTRATOR',
+      country_code: 'GB',
+      clinician_status: null,
+      created_at: new Date().toISOString(),
+    });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'logged_out' }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ access_token: 'pat-jwt', token_type: 'bearer', expires_in: 900 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'usr-pat',
+            email: 'patient.demo@example.com',
+            full_name: 'Synthetic Patient Alpha',
+            role: 'PATIENT',
+            country_code: 'US',
+            clinician_status: null,
+            created_at: new Date().toISOString(),
+          }),
+          { status: 200 }
+        )
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Sign Out/i }));
+    await userEvent.type(await screen.findByLabelText(/Email Address/i), 'patient.demo@example.com');
+    await userEvent.type(screen.getByLabelText(/Password/i), 'SyntheticPatient!2026');
+    await userEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Cardiovascular Health Workspace/i })
+    ).toBeInTheDocument();
+  });
 });

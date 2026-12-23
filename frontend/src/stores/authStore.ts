@@ -5,11 +5,12 @@ export interface AuthState {
   readonly accessToken: string | null;
   readonly user: UserProfileResponse | null;
   readonly isAuthenticated: boolean;
+  readonly skipNextRedirect: boolean;
   readonly countryCode: 'US' | 'IN' | 'GB';
   setSession: (accessToken: string, user?: UserProfileResponse | null) => void;
   setUser: (user: UserProfileResponse | null) => void;
   setCountryCode: (countryCode: 'US' | 'IN' | 'GB') => void;
-  clearSession: () => void;
+  clearSession: (explicitLogout?: boolean) => void;
 }
 
 /**
@@ -20,6 +21,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   user: null,
   isAuthenticated: false,
+  skipNextRedirect: false,
   countryCode: 'US',
   setSession: (accessToken, user) =>
     set((state) => {
@@ -33,6 +35,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         accessToken,
         user: nextUser,
         isAuthenticated: true,
+        skipNextRedirect: false,
         countryCode: syncedCountry,
       };
     }),
@@ -42,10 +45,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       isAuthenticated: user !== null,
     })),
   setCountryCode: (countryCode) => set(() => ({ countryCode })),
-  clearSession: () =>
+  clearSession: (explicitLogout = false) =>
     set(() => ({
       accessToken: null,
       user: null,
       isAuthenticated: false,
+      skipNextRedirect: explicitLogout,
     })),
 }));

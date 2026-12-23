@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Sparkles } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/unitConverter';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import type { AssessmentDetailResponse } from '@/types';
+import { cn } from '@/lib/cn';
 import { intakeFormSchema, type IntakeFormValues } from './intakeSchema';
 
 const DEFAULT_VALUES: IntakeFormValues = {
@@ -104,19 +106,68 @@ export const IntakeWizardPage: React.FC = () => {
     }
   };
 
+  const progressPct = Math.round(((step + 1) / STEPS.length) * 100);
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Clinical Intake Wizard</h1>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Clinical Intake Wizard
+          </h1>
           <p className="text-sm text-slate-600">
             13-biomarker intake with real-time unit normalization and safety guardrails (Category B
             synthetic inputs only).
           </p>
         </div>
-        <Badge variant="neutral">
+        <Badge variant="verified">
           Step {step + 1} of {STEPS.length}: {STEPS[step]}
         </Badge>
+      </div>
+
+      {/* Modern Multi-Step Visual Stepper */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+        <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {STEPS.map((label, idx) => {
+            const isActive = idx === step;
+            const isCompleted = idx < step;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setStep(idx)}
+                className={cn(
+                  'flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all',
+                  isActive
+                    ? 'border-sky-600 bg-sky-50 text-sky-900 shadow-sm'
+                    : isCompleted
+                      ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-50'
+                      : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:bg-slate-100'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                    isActive
+                      ? 'bg-sky-600 text-white'
+                      : isCompleted
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-200 text-slate-700'
+                  )}
+                >
+                  {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : idx + 1}
+                </span>
+                <span className="truncate">{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <Alert
@@ -134,13 +185,17 @@ export const IntakeWizardPage: React.FC = () => {
       </div>
 
       <Card elevated>
-        <CardHeader>
-          <CardTitle as="h2">{STEPS[step]}</CardTitle>
+        <CardHeader className="border-b border-slate-100 pb-4">
+          <CardTitle as="h2" className="flex items-center gap-2">
+            <ClipboardCheck className="h-5 w-5 text-sky-600" aria-hidden="true" />
+            <span>{STEPS[step]}</span>
+          </CardTitle>
           <CardDescription>Synthetic values remain in memory only until submitted.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
+
+        <CardContent className="space-y-5 pt-6">
           {step === 0 && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Input
                 label="Chronological Age"
                 type="number"
@@ -165,7 +220,7 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 1 && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Input
                 label="Resting Systolic Blood Pressure"
                 type="number"
@@ -192,25 +247,29 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 2 && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium text-slate-900">Lipid &amp; Glucose Units:</span>
-                <Button
-                  size="sm"
-                  variant={values.unit_system === 'us_customary' ? 'primary' : 'outline'}
-                  onClick={() => handleToggleUnitSystem('us_customary')}
-                >
-                  US Customary (mg/dL)
-                </Button>
-                <Button
-                  size="sm"
-                  variant={values.unit_system === 'metric' ? 'primary' : 'outline'}
-                  onClick={() => handleToggleUnitSystem('metric')}
-                >
-                  SI Metric (mmol/L)
-                </Button>
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                <span className="text-sm font-semibold text-slate-900">
+                  Lipid &amp; Glucose Measurement Units:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={values.unit_system === 'us_customary' ? 'primary' : 'outline'}
+                    onClick={() => handleToggleUnitSystem('us_customary')}
+                  >
+                    US Customary (mg/dL)
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={values.unit_system === 'metric' ? 'primary' : 'outline'}
+                    onClick={() => handleToggleUnitSystem('metric')}
+                  >
+                    SI Metric (mmol/L)
+                  </Button>
+                </div>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <Input
                   label="Serum Cholesterol"
                   type="number"
@@ -240,7 +299,7 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 3 && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Select
                 label="Resting ECG Result"
                 value={String(values.resting_ecg)}
@@ -293,49 +352,93 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 4 && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Select
-                label="Major Vessels (Fluoroscopy)"
-                value={values.major_vessels === null ? 'none' : String(values.major_vessels)}
-                onValueChange={(v) =>
-                  setValues({ ...values, major_vessels: v === 'none' ? null : Number(v) })
-                }
-                helperText="Optional: training-fold median (0) imputed if unknown"
-                options={[
-                  { value: 'none', label: 'Not Available (Impute)' },
-                  { value: '0', label: '0 Vessels' },
-                  { value: '1', label: '1 Vessel' },
-                  { value: '2', label: '2 Vessels' },
-                  { value: '3', label: '3 Vessels' },
-                ]}
-              />
-              <Select
-                label="Thallium Scintigraphy Defect"
-                value={values.thallium_stress === null ? 'none' : String(values.thallium_stress)}
-                onValueChange={(v) =>
-                  setValues({ ...values, thallium_stress: v === 'none' ? null : Number(v) })
-                }
-                helperText="Optional: training-fold mode (Normal) imputed if unknown"
-                options={[
-                  { value: 'none', label: 'Not Available (Impute)' },
-                  { value: '1', label: 'Normal (1)' },
-                  { value: '2', label: 'Fixed Defect (2)' },
-                  { value: '3', label: 'Reversible Defect (3)' },
-                ]}
-              />
+            <div className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Select
+                  label="Major Vessels (Fluoroscopy)"
+                  value={values.major_vessels === null ? 'none' : String(values.major_vessels)}
+                  onValueChange={(v) =>
+                    setValues({ ...values, major_vessels: v === 'none' ? null : Number(v) })
+                  }
+                  helperText="Optional: training-fold median (0) imputed if unknown"
+                  options={[
+                    { value: 'none', label: 'Not Available (Impute)' },
+                    { value: '0', label: '0 Vessels' },
+                    { value: '1', label: '1 Vessel' },
+                    { value: '2', label: '2 Vessels' },
+                    { value: '3', label: '3 Vessels' },
+                  ]}
+                />
+                <Select
+                  label="Thallium Scintigraphy Defect"
+                  value={values.thallium_stress === null ? 'none' : String(values.thallium_stress)}
+                  onValueChange={(v) =>
+                    setValues({ ...values, thallium_stress: v === 'none' ? null : Number(v) })
+                  }
+                  helperText="Optional: training-fold mode (Normal) imputed if unknown"
+                  options={[
+                    { value: 'none', label: 'Not Available (Impute)' },
+                    { value: '1', label: 'Normal (1)' },
+                    { value: '2', label: 'Fixed Defect (2)' },
+                    { value: '3', label: 'Reversible Defect (3)' },
+                  ]}
+                />
+              </div>
+
+              {/* Pre-Submit Biomarker Summary Review Grid */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+                <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <Sparkles className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+                  <span>Synthetic Biomarker Snapshot Ready for Task A Model</span>
+                </p>
+                <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
+                    <span className="text-slate-500">Age / Sex</span>
+                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                      {values.age}y / {values.sex === 1 ? 'Male' : 'Female'}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
+                    <span className="text-slate-500">Resting BP</span>
+                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                      {values.resting_bp} mmHg
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
+                    <span className="text-slate-500">Cholesterol / FBS</span>
+                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                      {values.serum_cholesterol} / {values.fasting_blood_sugar}{' '}
+                      {values.unit_system === 'metric' ? 'mmol/L' : 'mg/dL'}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
+                    <span className="text-slate-500">Max HR / Oldpeak</span>
+                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                      {values.max_heart_rate} bpm / {values.st_depression} mm
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </CardContent>
+
         <CardFooter>
           <Button
             variant="outline"
             disabled={step === 0}
             onClick={() => setStep((s) => Math.max(0, s - 1))}
+            leftIcon={<ArrowLeft className="h-4 w-4" />}
           >
             Previous
           </Button>
           {step < STEPS.length - 1 ? (
-            <Button onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>Next</Button>
+            <Button
+              onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+              rightIcon={<ArrowRight className="h-4 w-4" />}
+            >
+              Next
+            </Button>
           ) : (
             <Button onClick={handleSubmit} isLoading={isSubmitting} loadingText="Computing...">
               Run Task A Assessment

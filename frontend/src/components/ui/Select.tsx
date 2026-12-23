@@ -76,14 +76,15 @@ export const Select: React.FC<SelectProps> = ({
           aria-invalid={Boolean(error)}
           aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
           className={cn(
-            'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-left text-base text-slate-900',
-            'transition-colors duration-150',
+            'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2 text-left text-base text-slate-900 shadow-sm',
+            'transition-all duration-150',
+            'focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
-            'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+            'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none',
             'data-[placeholder]:text-slate-500',
             error
               ? 'border-crimson-600 bg-crimson-50 text-crimson-900'
-              : 'border-slate-300 hover:border-slate-400'
+              : 'border-slate-300/90 hover:border-slate-400'
           )}
         >
           <SelectPrimitive.Value placeholder={placeholder} />
@@ -96,7 +97,7 @@ export const Select: React.FC<SelectProps> = ({
           <SelectPrimitive.Content
             position="popper"
             sideOffset={4}
-            className="z-dropdown max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
+            className="z-dropdown max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
           >
             <SelectPrimitive.Viewport className="p-1">
               {options.map((option) => (

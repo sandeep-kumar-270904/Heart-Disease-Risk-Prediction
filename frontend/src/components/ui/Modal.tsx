@@ -29,11 +29,11 @@ export const Modal: React.FC<ModalProps> = ({
       {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
 
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-backdrop bg-slate-900/60 backdrop-blur-[2px]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-backdrop bg-slate-900/55 backdrop-blur-sm" />
         <DialogPrimitive.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
-            'rounded-xl border border-slate-200 bg-white p-6 shadow-xl',
+            'rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
             className
           )}

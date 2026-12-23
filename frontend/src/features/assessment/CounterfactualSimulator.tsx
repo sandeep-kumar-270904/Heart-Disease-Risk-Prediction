@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Sliders } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -53,9 +53,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h2">Hypothetical What-If Model Input Simulator</CardTitle>
+    <Card elevated>
+      <CardHeader className="border-b border-slate-100 pb-4">
+        <CardTitle as="h2" className="flex items-center gap-2">
+          <Sliders className="h-5 w-5 text-sky-600" aria-hidden="true" />
+          <span>Hypothetical What-If Model Input Simulator</span>
+        </CardTitle>
         <CardDescription>
           Exploratory mathematical perturbation of model inputs keeping Age ({assessment.age}), Sex,
           and Clinical History locked. Hypothetical model scenarios only — NEVER treatment advice or
@@ -63,7 +66,7 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 pt-5">
         {error && <Alert severity="warning" title="Simulation Notice" description={error} />}
         {result?.is_biological_clamp_violated && result.violation_message && (
           <Alert
@@ -73,77 +76,83 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           />
         )}
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <label htmlFor="sim-bp-slider" className="font-medium text-slate-900">
-              Resting Systolic BP (Floor: 90 mmHg)
-            </label>
-            <span className="font-mono font-semibold tabular-clinical">{bp} mmHg</span>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between text-sm">
+              <label htmlFor="sim-bp-slider" className="font-semibold text-slate-900">
+                Resting Systolic BP (Floor: 90 mmHg)
+              </label>
+              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+                {bp} mmHg
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Decrease simulated blood pressure by 5 mmHg"
+                onClick={() => setBp((v) => Math.max(90, v - 5))}
+              >
+                -5
+              </Button>
+              <input
+                id="sim-bp-slider"
+                type="range"
+                min={90}
+                max={220}
+                step={1}
+                value={bp}
+                onChange={(e) => setBp(Number(e.target.value))}
+                className="clinical-slider w-full"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Increase simulated blood pressure by 5 mmHg"
+                onClick={() => setBp((v) => Math.min(220, v + 5))}
+              >
+                +5
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Decrease simulated blood pressure by 5 mmHg"
-              onClick={() => setBp((v) => Math.max(90, v - 5))}
-            >
-              -5
-            </Button>
-            <input
-              id="sim-bp-slider"
-              type="range"
-              min={90}
-              max={220}
-              step={1}
-              value={bp}
-              onChange={(e) => setBp(Number(e.target.value))}
-              className="w-full accent-sky-600"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Increase simulated blood pressure by 5 mmHg"
-              onClick={() => setBp((v) => Math.min(220, v + 5))}
-            >
-              +5
-            </Button>
-          </div>
-        </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <label htmlFor="sim-chol-slider" className="font-medium text-slate-900">
-              Serum Cholesterol (Floor: 120 mg/dL)
-            </label>
-            <span className="font-mono font-semibold tabular-clinical">{chol} mg/dL</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Decrease simulated cholesterol by 10 mg/dL"
-              onClick={() => setChol((v) => Math.max(120, v - 10))}
-            >
-              -10
-            </Button>
-            <input
-              id="sim-chol-slider"
-              type="range"
-              min={120}
-              max={450}
-              step={1}
-              value={chol}
-              onChange={(e) => setChol(Number(e.target.value))}
-              className="w-full accent-sky-600"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Increase simulated cholesterol by 10 mg/dL"
-              onClick={() => setChol((v) => Math.min(450, v + 10))}
-            >
-              +10
-            </Button>
+          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between text-sm">
+              <label htmlFor="sim-chol-slider" className="font-semibold text-slate-900">
+                Serum Cholesterol (Floor: 120 mg/dL)
+              </label>
+              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+                {chol} mg/dL
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Decrease simulated cholesterol by 10 mg/dL"
+                onClick={() => setChol((v) => Math.max(120, v - 10))}
+              >
+                -10
+              </Button>
+              <input
+                id="sim-chol-slider"
+                type="range"
+                min={120}
+                max={450}
+                step={1}
+                value={chol}
+                onChange={(e) => setChol(Number(e.target.value))}
+                className="clinical-slider w-full"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Increase simulated cholesterol by 10 mg/dL"
+                onClick={() => setChol((v) => Math.min(450, v + 10))}
+              >
+                +10
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -160,15 +169,15 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-sky-200 bg-sky-50 p-4"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-emerald-50/50 p-5"
           >
             <div className="space-y-1 text-sm">
-              <p className="font-semibold text-slate-900">
+              <p className="text-base font-bold text-slate-900">
                 Hypothetical Simulated Model Score: {result.simulated_likelihood_percent.toFixed(1)}%
               </p>
               <p className="text-xs text-slate-700">
                 Model delta from baseline ({result.baseline_likelihood_percent.toFixed(1)}%):{' '}
-                <span className="font-mono font-semibold">
+                <span className="font-mono font-bold text-slate-900">
                   {result.delta_percent >= 0 ? '+' : ''}
                   {result.delta_percent.toFixed(2)}%
                 </span>

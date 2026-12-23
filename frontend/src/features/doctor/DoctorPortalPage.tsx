@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldOff } from 'lucide-react';
+import { ArrowUpRight, Clock, KeyRound, ShieldCheck, ShieldOff, Stethoscope } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -37,10 +37,10 @@ export const DoctorPortalPage: React.FC = () => {
       try {
         if (isClinician) {
           const shared = await apiFetch<AssessmentDetailResponse[]>('/consents/doctor/shared');
-          setSharedAssessments(shared);
+          setSharedAssessments(Array.isArray(shared) ? shared : []);
         } else {
           const myGrants = await apiFetch<GrantSummary[]>('/consents');
-          setGrants(myGrants);
+          setGrants(Array.isArray(myGrants) ? myGrants : []);
         }
       } catch {
         // Handled cleanly
@@ -78,23 +78,37 @@ export const DoctorPortalPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">
-        {isClinician ? 'Clinician Shared Review Portal' : 'Patient Consent & Access Grants'}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {isClinician ? 'Clinician Shared Review Portal' : 'Patient Consent & Access Grants'}
+          </h1>
+          <p className="text-sm text-slate-600">
+            Zero-trust time-bounded consent control enforced server-side in UTC across all
+            assessment, TreeSHAP, simulation, and PDF endpoints.
+          </p>
+        </div>
+        <Badge variant="verified" icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+          72-Hour UTC Window
+        </Badge>
+      </div>
 
       {statusMsg && <Alert severity="info" title="Consent Status" description={statusMsg} />}
 
       {!isClinician ? (
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2">Grant 72-Hour Clinician Access</CardTitle>
+          <Card elevated>
+            <CardHeader className="border-b border-slate-100 pb-4">
+              <CardTitle as="h2" className="flex items-center gap-2">
+                <KeyRound className="h-5 w-5 text-sky-600" aria-hidden="true" />
+                <span>Grant 72-Hour Clinician Access</span>
+              </CardTitle>
               <CardDescription>
                 Share synthetic assessments safely with a verified clinician. Revoke anytime in one
                 click.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5">
               <form onSubmit={handleIssueGrant} className="flex flex-wrap items-end gap-3">
                 <div className="min-w-[260px] flex-1">
                   <Input
@@ -105,27 +119,36 @@ export const DoctorPortalPage: React.FC = () => {
                     placeholder="Enter clinician UUID"
                   />
                 </div>
-                <Button type="submit">Issue 72-Hour Grant</Button>
+                <Button type="submit" leftIcon={<ShieldCheck className="h-4 w-4" />}>
+                  Issue 72-Hour Grant
+                </Button>
               </form>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2">Active &amp; Historical Sharing Grants</CardTitle>
+          <Card elevated>
+            <CardHeader className="border-b border-slate-100 pb-4">
+              <CardTitle as="h2">Active &amp; Historical Sharing Grants ({grants.length})</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 pt-5">
               {grants.length === 0 ? (
-                <p className="text-sm text-slate-500">No clinician consent grants issued.</p>
+                <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+                  No clinician consent grants issued.
+                </p>
               ) : (
                 grants.map((grant) => (
                   <div
                     key={grant.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-colors hover:bg-white"
                   >
-                    <div>
-                      <p className="font-mono text-xs text-slate-700">Doctor: {grant.doctor_id}</p>
-                      <p className="text-xs text-slate-500">Expires: {grant.expires_at}</p>
+                    <div className="space-y-1">
+                      <p className="font-mono text-xs font-semibold text-slate-800">
+                        Doctor ID: {grant.doctor_id}
+                      </p>
+                      <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Expires (UTC): {grant.expires_at}</span>
+                      </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <Badge variant={grant.status === 'ACTIVE' ? 'verified' : 'neutral'}>
@@ -149,30 +172,45 @@ export const DoctorPortalPage: React.FC = () => {
           </Card>
         </div>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">Consented Patient Assessments ({sharedAssessments.length})</CardTitle>
+        <Card elevated>
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <CardTitle as="h2" className="flex items-center gap-2">
+              <Stethoscope className="h-5 w-5 text-sky-600" aria-hidden="true" />
+              <span>Consented Patient Assessments ({sharedAssessments.length})</span>
+            </CardTitle>
             <CardDescription>
               Read-only synthetic review view. Arbitrary free-text clinician notes are disabled in
               the synthetic-only MVP (DEC-005).
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 pt-5">
             {sharedAssessments.length === 0 ? (
-              <p className="text-sm text-slate-500">No active consented assessments shared.</p>
+              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+                No active consented assessments shared.
+              </p>
             ) : (
               sharedAssessments.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-all hover:border-sky-300 hover:bg-white hover:shadow-sm"
                 >
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      Assessment {item.id} — {item.cad_likelihood_percent.toFixed(1)}%
-                    </p>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-slate-900">
+                        Assessment {item.id.slice(0, 8)}…
+                      </p>
+                      <Badge variant="verified">
+                        {item.cad_likelihood_percent.toFixed(1)}% Task A
+                      </Badge>
+                    </div>
                     <p className="text-xs text-slate-600">{item.plain_language_summary}</p>
                   </div>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    rightIcon={<ArrowUpRight className="h-3.5 w-3.5" />}
+                  >
                     <Link to={`/assessments/${item.id}`}>Review Assessment</Link>
                   </Button>
                 </div>

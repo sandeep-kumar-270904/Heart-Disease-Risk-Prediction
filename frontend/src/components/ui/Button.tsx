@@ -18,14 +18,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-sky-600 text-white hover:bg-sky-700 active:bg-sky-800 border border-transparent shadow-sm',
+    'bg-gradient-to-b from-sky-600 to-sky-700 text-white hover:from-sky-700 hover:to-sky-800 active:from-sky-800 active:to-sky-900 border border-sky-700/20 shadow-sm hover:shadow',
   secondary:
-    'bg-slate-100 text-slate-900 border border-slate-200 hover:bg-slate-200 active:bg-slate-300',
+    'bg-slate-100 text-slate-900 border border-slate-200/90 hover:bg-slate-200/80 active:bg-slate-300 shadow-sm',
   outline:
-    'bg-transparent text-slate-900 border border-slate-300 hover:bg-slate-100 active:bg-slate-200',
-  ghost: 'bg-transparent text-slate-700 border border-transparent hover:bg-slate-100',
+    'bg-white text-slate-800 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 shadow-sm',
+  ghost: 'bg-transparent text-slate-700 border border-transparent hover:bg-slate-100/80',
   danger:
-    'bg-crimson-600 text-white hover:bg-crimson-700 active:bg-crimson-900 border border-transparent shadow-sm',
+    'bg-gradient-to-b from-crimson-600 to-crimson-700 text-white hover:from-crimson-700 hover:to-crimson-900 border border-crimson-700/20 shadow-sm',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -61,7 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         <Comp
           ref={ref}
           className={cn(
-            'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150',
+            'inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-150',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
             'disabled:pointer-events-none disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-200',
             variantClasses[variant],
@@ -83,10 +83,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-disabled={isDisabled || undefined}
         aria-busy={isLoading || undefined}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-150',
+          'inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-150',
           'active:scale-[0.98] disabled:active:scale-100',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
-          'disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-200 disabled:shadow-none',
+          'disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-200 disabled:shadow-none',
           variantClasses[variant],
           sizeClasses[size],
           className

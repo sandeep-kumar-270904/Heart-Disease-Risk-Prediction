@@ -10,8 +10,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'rounded-lg border border-slate-200 bg-white text-slate-900',
-        elevated ? 'shadow-md' : 'shadow-sm',
+        'rounded-2xl border border-slate-200/90 bg-white text-slate-900 transition-shadow duration-200',
+        elevated
+          ? 'shadow-[0_12px_32px_-8px_rgba(15,23,42,0.10),0_4px_12px_-4px_rgba(2,132,199,0.06)]'
+          : 'shadow-sm',
         className
       )}
       {...props}
@@ -64,7 +66,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     <div
       ref={ref}
       className={cn(
-        'flex items-center justify-between gap-4 border-t border-slate-100 px-6 py-4',
+        'flex items-center justify-between gap-4 rounded-b-2xl border-t border-slate-100 bg-slate-50/70 px-6 py-4',
         className
       )}
       {...props}

@@ -8,10 +8,17 @@ export interface ProtectedRouteProps {
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const skipNextRedirect = useAuthStore((s) => s.skipNextRedirect);
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={skipNextRedirect ? null : { from: location.pathname }}
+        replace
+      />
+    );
   }
 
   return <>{children}</>;
