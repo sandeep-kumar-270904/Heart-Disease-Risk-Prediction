@@ -1,0 +1,137 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+import { AdminConsolePage } from '@/features/admin/AdminConsolePage';
+import { useAuthStore } from '@/stores/authStore';
+
+describe('Milestone 17: Admin Console, User Oversight & Model Registry View', () => {
+  beforeEach(() => {
+    useAuthStore.getState().setSession('admin-jwt', {
+      id: 'usr-admin',
+      email: 'admin.demo@example.com',
+      full_name: 'Synthetic Admin',
+      role: 'ADMINISTRATOR',
+      country_code: 'GB',
+      clinician_status: null,
+      created_at: '2026-12-24T00:00:00Z',
+    });
+  });
+
+  it('renders model registry card, toggles patient suspension, and passes axe audit', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'log-1',
+              timestamp: '2026-12-24T00:00:00Z',
+              role: 'PATIENT',
+              action_type: 'SYNTHETIC_ASSESSMENT_CREATED',
+              endpoint: '/api/v1/assessments',
+              status_code: 201,
+            },
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'usr-admin',
+              email: 'admin.demo@example.com',
+              full_name: 'Synthetic Admin',
+              role: 'ADMINISTRATOR',
+              country_code: 'GB',
+              clinician_status: 'N/A',
+              is_active: true,
+              is_synthetic: true,
+            },
+            {
+              id: 'usr-pat-1',
+              email: 'patient.demo@example.com',
+              full_name: 'Synthetic Patient Alpha',
+              role: 'PATIENT',
+              country_code: 'US',
+              clinician_status: 'N/A',
+              is_active: true,
+              is_synthetic: true,
+            },
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            model_version: 'v2.0.0',
+            artifact_sha256: '5f7ef04726fd985109a44927f8718697a94e096dd0734473da3246e3d4372086',
+            task_scope: 'Task A Retrospective Binary CAD Classifier',
+            holdout_test_metrics: { n_samples: 61, auroc: 0.9502, brier_score: 0.0927, ece: 0.112 },
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'usr-pat-1',
+            email: 'patient.demo@example.com',
+            full_name: 'Synthetic Patient Alpha',
+            role: 'PATIENT',
+            country_code: 'US',
+            clinician_status: 'N/A',
+            is_active: false,
+            is_synthetic: true,
+          }),
+          { status: 200 }
+        )
+      );
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = render(
+      <MemoryRouter>
+        <AdminConsolePage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText(/Active Model Registry \(v2\.0\.0\)/i)).toBeInTheDocument();
+    expect(screen.getByText('0.9502')).toBeInTheDocument();
+    expect(screen.getByText('SYNTHETIC_ASSESSMENT_CREATED')).toBeInTheDocument();
+
+    const suspendButtons = screen.getAllByRole('button', { name: 'Suspend' });
+    expect(suspendButtons[0]).toBeDisabled(); // Own admin account self-suspension disabled
+    expect(suspendButtons[1]).toBeEnabled();
+
+    await userEvent.click(suspendButtons[1]!);
+
+    await waitFor(() => {
+      expect(screen.getByText(/patient\.demo@example\.com is now SUSPENDED/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reactivate' })).toBeInTheDocument();
+    });
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('displays Access Restricted alert for non-admin 403 responses', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () =>
+        new Response(JSON.stringify({ detail: 'ADMINISTRATOR role required.' }), { status: 403 })
+      )
+    );
+
+    render(
+      <MemoryRouter>
+        <AdminConsolePage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText(/ADMINISTRATOR role required\./i)).toBeInTheDocument();
+  });
+});

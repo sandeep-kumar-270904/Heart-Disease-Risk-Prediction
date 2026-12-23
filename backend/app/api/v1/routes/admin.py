@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.deps import normalize_role_name, require_role
 from app.core.database import get_db
-from app.core.errors import ResourceNotFoundError
+from app.core.errors import ConflictError, ResourceNotFoundError
 from app.models.audit import AuditLog
 from app.models.user import User
 from app.schemas.base import BaseSchema
@@ -132,6 +132,8 @@ def toggle_user_status(
     user = db.scalar(select(User).where(User.id == user_id))
     if user is None:
         raise ResourceNotFoundError("User account not found.")
+    if str(user.id) == str(admin.id) and not payload.is_active:
+        raise ConflictError("Administrators cannot suspend their own active account.")
 
     user.is_active = payload.is_active  # type: ignore[assignment]
     record_audit_event(

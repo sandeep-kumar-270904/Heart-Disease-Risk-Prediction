@@ -67,10 +67,14 @@ def test_anti_idor_cross_tenant_isolation(db_session, sample_patient, sample_doc
         assert grant_resp.status_code == 201
         grant_id = grant_resp.json()["id"]
 
-        # Patient B's own list must never return Patient A's records
+        # Patient B's own lists must never return Patient A's records or consent grants
         list_b = client.get("/api/v1/assessments", headers=headers_b)
         assert list_b.status_code == 200
         assert list_b.json() == []
+
+        grants_b = client.get("/api/v1/consents", headers=headers_b)
+        assert grants_b.status_code == 200
+        assert grants_b.json() == []
 
         # Patient B targeting Patient A's assessment IDs MUST receive 403 Forbidden everywhere
         assert (

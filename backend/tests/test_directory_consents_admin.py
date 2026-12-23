@@ -202,9 +202,28 @@ def test_admin_console_rbac_and_append_only_audit(
             "Authorization": f"Bearer {create_access_token(sample_admin.id, 'ADMINISTRATOR')}"
         }
 
-        # Non-admins strictly rejected with 403 Forbidden
+        # Non-admins strictly rejected with 403 Forbidden across all admin routes
         assert client.get("/api/v1/admin/audit-logs", headers=patient_headers).status_code == 403
         assert client.get("/api/v1/admin/users", headers=doctor_headers).status_code == 403
+        assert client.get("/api/v1/admin/models", headers=patient_headers).status_code == 403
+        assert (
+            client.patch(
+                f"/api/v1/admin/users/{sample_patient.id}/status",
+                json={"is_active": False},
+                headers=doctor_headers,
+            ).status_code
+            == 403
+        )
+
+        # Admin cannot self-suspend active administrator account (409 Conflict)
+        self_lockout = client.patch(
+            f"/api/v1/admin/users/{sample_admin.id}/status",
+            json={"is_active": False},
+            headers=admin_headers,
+        )
+        assert self_lockout.status_code == 409
+        db_session.refresh(sample_admin)
+        assert sample_admin.is_active is True
 
         # Admin can toggle user status, generating an audit log entry
         toggle = client.patch(
@@ -215,9 +234,12 @@ def test_admin_console_rbac_and_append_only_audit(
         assert toggle.status_code == 200
         assert toggle.json()["is_active"] is False
 
-        logs = client.get("/api/v1/admin/audit-logs", headers=admin_headers)
+        logs = client.get(
+            "/api/v1/admin/audit-logs?action_type=USER_STATUS_UPDATED", headers=admin_headers
+        )
         assert logs.status_code == 200
-        assert any(row["action_type"] == "USER_STATUS_UPDATED" for row in logs.json())
+        assert len(logs.json()) >= 1
+        assert all(row["action_type"] == "USER_STATUS_UPDATED" for row in logs.json())
 
         # Audit logs have zero DELETE/PATCH/PUT modification routes (405 Method Not Allowed)
         assert client.delete("/api/v1/admin/audit-logs", headers=admin_headers).status_code == 405
