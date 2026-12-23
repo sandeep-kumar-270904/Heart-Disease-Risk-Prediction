@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldOff } from 'lucide-react';
 import {
   Alert,
@@ -69,8 +70,9 @@ export const DoctorPortalPage: React.FC = () => {
         method: 'POST',
       });
       setGrants((prev) => prev.map((g) => (g.id === grantId ? updated : g)));
-    } catch {
-      // Ignore error
+      setStatusMsg('Consent grant revoked immediately.');
+    } catch (err) {
+      setStatusMsg(err instanceof ApiClientError ? err.message : 'Unable to revoke consent grant.');
     }
   };
 
@@ -160,11 +162,19 @@ export const DoctorPortalPage: React.FC = () => {
               <p className="text-sm text-slate-500">No active consented assessments shared.</p>
             ) : (
               sharedAssessments.map((item) => (
-                <div key={item.id} className="rounded-lg border border-slate-200 p-4">
-                  <p className="font-semibold text-slate-900">
-                    Assessment {item.id} — {item.cad_likelihood_percent.toFixed(1)}%
-                  </p>
-                  <p className="text-xs text-slate-600">{item.plain_language_summary}</p>
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">
+                      Assessment {item.id} — {item.cad_likelihood_percent.toFixed(1)}%
+                    </p>
+                    <p className="text-xs text-slate-600">{item.plain_language_summary}</p>
+                  </div>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to={`/assessments/${item.id}`}>Review Assessment</Link>
+                  </Button>
                 </div>
               ))
             )}

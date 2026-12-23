@@ -49,11 +49,11 @@ async function attemptSilentRefresh(): Promise<string | null> {
   return refreshPromise;
 }
 
-export async function apiFetch<T>(
+async function authorizedFetch(
   path: string,
   options: RequestInit = {},
   _retried = false
-): Promise<T> {
+): Promise<Response> {
   const { accessToken, countryCode } = useAuthStore.getState();
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type') && options.body && !(options.body instanceof FormData)) {
@@ -73,7 +73,7 @@ export async function apiFetch<T>(
   if (response.status === 401 && !_retried && !path.startsWith('/auth/refresh')) {
     const newToken = await attemptSilentRefresh();
     if (newToken) {
-      return apiFetch<T>(path, options, true);
+      return authorizedFetch(path, options, true);
     }
   }
 
@@ -96,9 +96,24 @@ export async function apiFetch<T>(
     throw new ApiClientError(response.status, message, errorBody);
   }
 
+  return response;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  _retried = false
+): Promise<T> {
+  const response = await authorizedFetch(path, options, _retried);
+
   if (response.status === 204) {
     return undefined as T;
   }
 
   return (await response.json()) as T;
+}
+
+export async function apiFetchBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+  const response = await authorizedFetch(path, options);
+  return response.blob();
 }

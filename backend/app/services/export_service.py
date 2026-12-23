@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 
 from reportlab.lib import colors
@@ -84,7 +85,12 @@ def generate_assessment_pdf_bytes(
     )
     story.append(summary_table)
     story.append(Spacer(1, 16))
-    story.append(Paragraph(f"<b>Summary:</b> {detail.plain_language_summary}", styles["BodyText"]))
+    story.append(
+        Paragraph(
+            f"<b>Summary:</b> {html.escape(detail.plain_language_summary)}",
+            styles["BodyText"],
+        )
+    )
 
     # Page 2: TreeSHAP Local Feature Attributions & Integrity Seal
     story.append(PageBreak())

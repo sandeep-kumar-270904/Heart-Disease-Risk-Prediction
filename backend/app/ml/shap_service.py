@@ -48,7 +48,8 @@ class ShapService:
         """Compute exact local TreeSHAP attributions sorted by absolute impact."""
         art = self._inference_service.artifact
         explainer = self._get_explainer()
-        vec = dto_to_feature_vector(dto)
+        imputers = art.get("training_fold_imputers")
+        vec = dto_to_feature_vector(dto, imputers=imputers)
 
         shap_vals = explainer.shap_values(vec)
         if isinstance(shap_vals, list):

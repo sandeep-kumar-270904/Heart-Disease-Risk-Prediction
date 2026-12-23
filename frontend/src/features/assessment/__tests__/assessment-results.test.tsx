@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { AssessmentResultsPage } from '@/features/assessment/AssessmentResultsPage';
+import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse, ShapExplanationResponse } from '@/types';
 
 const MOCK_ASSESSMENT: AssessmentDetailResponse = {
@@ -62,6 +63,18 @@ const MOCK_SHAP: ShapExplanationResponse = {
 };
 
 describe('Milestone 12-14: Results Dashboard, SHAP Waterfall & Counterfactual Simulator', () => {
+  beforeEach(() => {
+    useAuthStore.getState().setSession('test-jwt', {
+      id: 'usr-001',
+      email: 'patient.demo@example.com',
+      full_name: 'Synthetic Patient Alpha',
+      role: 'PATIENT',
+      country_code: 'US',
+      clinician_status: null,
+      created_at: '2026-11-25T00:00:00Z',
+    });
+  });
+
   it('renders Task A results without Task B claims, toggles SHAP table, and passes axe', async () => {
     vi.stubGlobal(
       'fetch',
@@ -89,5 +102,115 @@ describe('Milestone 12-14: Results Dashboard, SHAP Waterfall & Counterfactual Si
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+
+  it('runs counterfactual simulation, silently refreshes JWT on PDF export, and surfaces errors', async () => {
+    const mockSimResponse = {
+      assessment_id: 'assess-001',
+      baseline_likelihood_percent: 78.4,
+      simulated_likelihood_percent: 61.2,
+      delta_percent: -17.2,
+      feasibility_score: 0.72,
+      is_biological_clamp_violated: false,
+      violation_message: null,
+    };
+
+    const origCreateObjectUrl = URL.createObjectURL;
+    const origRevokeObjectUrl = URL.revokeObjectURL;
+    const createObjectUrlMock = vi.fn(() => 'blob:mock-pdf');
+    const revokeObjectUrlMock = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: createObjectUrlMock,
+      writable: true,
+      configurable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      value: revokeObjectUrlMock,
+      writable: true,
+      configurable: true,
+    });
+    const anchorClickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    const fetchMock = vi
+      .fn()
+      // 1. Initial SHAP fetch
+      .mockResolvedValueOnce(new Response(JSON.stringify(MOCK_SHAP), { status: 200 }))
+      // 2. Counterfactual simulation POST
+      .mockResolvedValueOnce(new Response(JSON.stringify(mockSimResponse), { status: 200 }))
+      // 3. PDF export hits expired 401
+      .mockResolvedValueOnce(new Response(JSON.stringify({ detail: 'Expired' }), { status: 401 }))
+      // 4. Silent refresh succeeds
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ access_token: 'refreshed-jwt', token_type: 'bearer', expires_in: 900 }),
+          { status: 200 }
+        )
+      )
+      // 5. Retried PDF export succeeds
+      .mockResolvedValueOnce(new Response('%PDF-1.4 mock', { status: 200 }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      render(
+        <MemoryRouter
+          initialEntries={[
+            { pathname: '/assessments/assess-001', state: { assessment: MOCK_ASSESSMENT } },
+          ]}
+        >
+          <Routes>
+            <Route path="/assessments/:id" element={<AssessmentResultsPage />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      await screen.findByText(/Local TreeSHAP Feature Attribution/i);
+
+      await userEvent.click(screen.getByRole('button', { name: /Run Scenario Simulation/i }));
+      expect(
+        await screen.findByText(/Hypothetical Simulated Model Score: 61.2%/i)
+      ).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: /Export Sealed PDF Dossier/i }));
+      await waitFor(() => {
+        expect(useAuthStore.getState().accessToken).toBe('refreshed-jwt');
+        expect(createObjectUrlMock).toHaveBeenCalledTimes(1);
+        expect(anchorClickSpy).toHaveBeenCalledTimes(1);
+        expect(revokeObjectUrlMock).toHaveBeenCalledWith('blob:mock-pdf');
+      });
+    } finally {
+      Object.defineProperty(URL, 'createObjectURL', {
+        value: origCreateObjectUrl,
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(URL, 'revokeObjectURL', {
+        value: origRevokeObjectUrl,
+        writable: true,
+        configurable: true,
+      });
+      anchorClickSpy.mockRestore();
+    }
+  });
+
+  it('displays explicit error alert if assessment fails to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () =>
+        new Response(JSON.stringify({ detail: 'Consent grant expired.' }), { status: 403 })
+      )
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/assessments/missing-or-denied']}>
+        <Routes>
+          <Route path="/assessments/:id" element={<AssessmentResultsPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText(/Consent grant expired\./i)).toBeInTheDocument();
   });
 });

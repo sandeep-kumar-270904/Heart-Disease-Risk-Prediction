@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.errors import AuthorizationError, ClinicalBoundaryError, ResourceNotFoundError
 from app.ml.counterfactual_service import get_counterfactual_service
-from app.ml.inference_service import get_inference_service
+from app.ml.inference_service import FEATURE_DISPLAY_METADATA, get_inference_service
 from app.ml.shap_service import get_shap_service
 from app.models.assessment import (
     Assessment,
@@ -303,7 +303,9 @@ def get_assessment_shap(
         FeatureImpactDto(
             feature_name=str(row.feature_name),
             raw_patient_value=float(row.feature_value),
-            unit="units",
+            unit=FEATURE_DISPLAY_METADATA.get(
+                str(row.feature_name), (str(row.feature_name), "units")
+            )[1],
             cohort_average_value=float(cohort_means.get(str(row.feature_name), 0.0)),
             shap_value=float(row.shap_value),
             direction=(

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import {
@@ -11,8 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
-import { apiFetch } from '@/services/apiClient';
-import { useAuthStore } from '@/stores/authStore';
+import { ApiClientError, apiFetch, apiFetchBlob } from '@/services/apiClient';
 import type { AssessmentDetailResponse, ShapExplanationResponse } from '@/types';
 import { CounterfactualSimulator } from './CounterfactualSimulator';
 import { ShapWaterfall } from './ShapWaterfall';
@@ -25,16 +24,24 @@ export const AssessmentResultsPage: React.FC = () => {
 
   const [assessment, setAssessment] = useState<AssessmentDetailResponse | null>(initialAssessment);
   const [shapData, setShapData] = useState<ShapExplanationResponse | null>(null);
-  const accessToken = useAuthStore((s) => s.accessToken);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const initialAssessmentRef = useRef<AssessmentDetailResponse | null>(initialAssessment);
+  initialAssessmentRef.current =
+    assessment?.id === id ? assessment : initialAssessment?.id === id ? initialAssessment : null;
 
   useEffect(() => {
     if (!id) return;
     let active = true;
+    setLoadError(null);
+    const cached = initialAssessmentRef.current;
+
     (async () => {
       try {
         const [detailRes, shapRes] = await Promise.all([
-          assessment
-            ? Promise.resolve(assessment)
+          cached
+            ? Promise.resolve(cached)
             : apiFetch<AssessmentDetailResponse>(`/assessments/${id}`),
           apiFetch<ShapExplanationResponse>(`/assessments/${id}/shap`),
         ]);
@@ -42,14 +49,22 @@ export const AssessmentResultsPage: React.FC = () => {
           setAssessment(detailRes);
           setShapData(shapRes);
         }
-      } catch {
-        // Error handled cleanly via fallback UI
+      } catch (err) {
+        if (active) {
+          setLoadError(
+            err instanceof ApiClientError ? err.message : 'Unable to load assessment results.'
+          );
+        }
       }
     })();
     return () => {
       active = false;
     };
-  }, [id, assessment]);
+  }, [id]);
+
+  if (loadError && !assessment) {
+    return <Alert severity="warning" title="Assessment Unavailable" description={loadError} />;
+  }
 
   if (!assessment) {
     return (
@@ -62,18 +77,23 @@ export const AssessmentResultsPage: React.FC = () => {
   }
 
   const handleDownloadPdf = async (): Promise<void> => {
-    const resp = await fetch(`/api/v1/assessments/${assessment.id}/export-pdf`, {
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
-      credentials: 'include',
-    });
-    if (!resp.ok) return;
-    const blob = await resp.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `heartxai_assessment_${assessment.id}.pdf`;
-    link.click();
-    URL.revokeObjectURL(url);
+    setExportError(null);
+    setIsExporting(true);
+    try {
+      const blob = await apiFetchBlob(`/assessments/${assessment.id}/export-pdf`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `heartxai_assessment_${assessment.id}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(
+        err instanceof ApiClientError ? err.message : 'Unable to export assessment PDF dossier.'
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -84,6 +104,10 @@ export const AssessmentResultsPage: React.FC = () => {
         description="Task A outputs represent an experimental retrospective UCI Cleveland (N=303) classification model score. This is NOT a medical diagnosis, validated clinical risk tier, or prospective 10-year cardiovascular risk prediction."
       />
 
+      {exportError && (
+        <Alert severity="warning" title="PDF Export Notice" description={exportError} />
+      )}
+
       <Card elevated>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -93,6 +117,8 @@ export const AssessmentResultsPage: React.FC = () => {
           <Button
             variant="outline"
             onClick={handleDownloadPdf}
+            isLoading={isExporting}
+            loadingText="Exporting PDF..."
             leftIcon={<Download className="h-4 w-4" />}
           >
             Export Sealed PDF Dossier
@@ -124,7 +150,7 @@ export const AssessmentResultsPage: React.FC = () => {
 
       {shapData && <ShapWaterfall data={shapData} />}
 
-      <CounterfactualSimulator assessment={assessment} />
+      <CounterfactualSimulator key={assessment.id} assessment={assessment} />
     </div>
   );
 };

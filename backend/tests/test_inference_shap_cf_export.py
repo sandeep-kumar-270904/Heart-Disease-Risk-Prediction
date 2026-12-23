@@ -70,6 +70,17 @@ def test_treeshap_efficiency_axiom() -> None:
         "not biological causation" in f.plain_language_explanation for f in shap_out.features
     )
 
+    # Verify omitted optional imaging biomarkers (None) use identical training-fold imputers
+    dto_missing_img = AssessmentCreateDto(
+        **{**dto.model_dump(), "major_vessels": None, "thallium_stress": None}
+    )
+    inf_missing = get_inference_service().predict(dto_missing_img)
+    shap_missing = get_shap_service().explain(dto_missing_img)
+    reconstructed_missing = shap_missing.base_value + sum(
+        item.shap_value for item in shap_missing.features
+    )
+    assert abs(reconstructed_missing - inf_missing.raw_margin) < 1e-3
+
 
 def test_counterfactual_immutability_and_physiological_floors() -> None:
     """Milestone 13: Verify immutable locking and physiological clamp enforcement."""
@@ -98,6 +109,12 @@ def test_counterfactual_immutability_and_physiological_floors() -> None:
     assert valid_sim.is_biological_clamp_violated is False
     assert 0.0 <= valid_sim.feasibility_score <= 1.0
 
+    # Ceiling & unsupported feature clamps also reject cleanly
+    ceiling_violation = cf_svc.simulate("test-id", dto, {"resting_bp": 250.0})
+    assert ceiling_violation.is_biological_clamp_violated is True
+    unknown_violation = cf_svc.simulate("test-id", dto, {"unknown_metric": 10.0})
+    assert unknown_violation.is_biological_clamp_violated is True
+
 
 def test_end_to_end_assessment_shap_cf_and_pdf_export_api(db_session, sample_patient) -> None:
     """Milestone 11–14 API: Submit, inspect SHAP, simulate CF, and download sealed PDF."""
@@ -124,10 +141,16 @@ def test_end_to_end_assessment_shap_cf_and_pdf_export_api(db_session, sample_pat
         assert detail["fasting_blood_sugar_gt_120"] is True
         assert 0.0 <= detail["cad_likelihood_percent"] <= 100.0
 
-        # 2. GET /api/v1/assessments/{id}/shap
+        # 2. GET /api/v1/assessments/{id}/shap preserves real units from FEATURE_DISPLAY_METADATA
         shap_resp = client.get(f"/api/v1/assessments/{assessment_id}/shap", headers=headers)
         assert shap_resp.status_code == 200
-        assert len(shap_resp.json()["features"]) == 13
+        shap_features = shap_resp.json()["features"]
+        assert len(shap_features) == 13
+        units_by_name = {item["feature_name"]: item["unit"] for item in shap_features}
+        assert units_by_name["trestbps"] == "mmHg"
+        assert units_by_name["chol"] == "mg/dL"
+        assert units_by_name["thalach"] == "bpm"
+        assert units_by_name["age"] == "years"
 
         # 3. POST /api/v1/assessments/{id}/simulate
         sim_resp = client.post(

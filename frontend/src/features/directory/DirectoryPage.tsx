@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PhoneCall, Search } from 'lucide-react';
+import { Search, ShieldAlert } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -15,12 +15,6 @@ import {
 import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import type { DoctorProfileDto, HospitalFacilityDto } from '@/types';
-
-const HOTLINES: Record<string, { readonly number: string; readonly label: string }> = {
-  US: { number: '911', label: 'US Emergency Services (911)' },
-  IN: { number: '112', label: 'India National Emergency (112)' },
-  GB: { number: '999', label: 'UK Emergency Services (999)' },
-};
 
 export const DirectoryPage: React.FC = () => {
   const defaultCountry = useAuthStore((s) => s.countryCode);
@@ -50,26 +44,24 @@ export const DirectoryPage: React.FC = () => {
     void loadDirectory(country, '');
   }, [country]);
 
-  const hotline = HOTLINES[country] ?? HOTLINES.US!;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Localized Healthcare Directory &amp; Emergency Care
+            Localized Healthcare Directory &amp; Care Reference
           </h1>
           <p className="text-sm text-slate-600">
             Demonstration directory profiles aligned with DEC-004 (synthetic seed records only).
           </p>
         </div>
-        <a
-          href={`tel:${hotline.number}`}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-crimson-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-crimson-700"
+        <div
+          role="note"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-crimson-600 bg-crimson-50 px-4 py-2 text-xs font-semibold text-crimson-700"
         >
-          <PhoneCall className="h-4 w-4" aria-hidden="true" />
-          <span>{hotline.label}</span>
-        </a>
+          <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Synthetic Demo ({country}) — Medical Emergency? Call Local EMS</span>
+        </div>
       </div>
 
       <Alert
