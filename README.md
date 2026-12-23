@@ -42,7 +42,7 @@ HeartXAI 2.0 is a full-stack explainable clinical decision-support prototype com
 - **Tamper-Evident Exports & Backups:** ReportLab 2-page PDF dossier with SHA-256 content seal and AES-256-GCM AEAD encrypted PostgreSQL backup/restore utilities.
 
 **Current Verified Baseline:**
-- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), **Phase 13** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)), **Phase 14** scaffolding verified across all 21 DTO contracts ([`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)), **Phase 15** UI & database/migration parity verified ([`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)), **Phase 16** auth/session/RBAC hardened ([`PHASE_16_IMPLEMENTATION_REPORT.md`](./PHASE_16_IMPLEMENTATION_REPORT.md)), and **Phase 17 (`M08–M16` Intake, ML/SHAP/CF, Consent, Directory & PDF Export)** hardened ([`PHASE_17_IMPLEMENTATION_REPORT.md`](./PHASE_17_IMPLEMENTATION_REPORT.md)).
+- Milestones `01–20` implemented, audited (`IMPLEMENTATION_INTEGRITY_AND_VALIDATION_AUDIT.md`), hardened (`CRITICAL_REMEDIATION_ROUND_01_REPORT.md`), live-verified against Docker Compose (`Postgres 16` + `Redis 7.2` + `Nginx` + `FastAPI` + `React`), **Phase 13** completed and audit-remediated ([`PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md`](./PHASE_13_FULL_COMPLETION_AUDIT_REPORT.md)), **Phase 14** scaffolding verified across all 21 DTO contracts ([`PHASE_14_IMPLEMENTATION_REPORT.md`](./PHASE_14_IMPLEMENTATION_REPORT.md)), **Phase 15** UI & database/migration parity verified ([`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)), **Phase 16** auth/session/RBAC hardened ([`PHASE_16_IMPLEMENTATION_REPORT.md`](./PHASE_16_IMPLEMENTATION_REPORT.md)), **Phase 17 (`M08–M16` Intake, ML/SHAP/CF, Consent, Directory & PDF Export)** hardened ([`PHASE_17_IMPLEMENTATION_REPORT.md`](./PHASE_17_IMPLEMENTATION_REPORT.md)), and **Phase 18 (`M17–M20` Admin Console, Audit Trail, Security, Benchmark & Final QA)** completed ([`PHASE_18_IMPLEMENTATION_REPORT.md`](./PHASE_18_IMPLEMENTATION_REPORT.md)).
 
 ---
 
@@ -241,7 +241,7 @@ Detailed procedures and SQLite-vs-Postgres test boundaries are documented in [`d
 npm run typecheck                           # tsc --noEmit
 npm run lint                                # eslint --max-warnings 0 (ts + jsx-a11y)
 npm run test:a11y                           # 7 dedicated route vitest-axe WCAG audits
-npm test                                    # Full Vitest suite (5 files / 29 tests)
+npm test                                    # Full Vitest suite (6 files / 31 tests)
 npm run build                               # Production Vite bundle verification
 npm audit --omit=dev --package-lock-only    # Production runtime dependency audit (0 CVEs)
 
@@ -267,6 +267,7 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 7. **Phase 15 Design System UI (M03) & Database/Migrations (M04) Hardening (`c81608d` → `ecf4f56`):** Removed residual `30%`/`70%` risk strata and hotline text from `Showcase.tsx`, added `Modal` Escape-key dismissal coverage, and verified full 14-table, column-name, and nullability parity between `alembic upgrade head` and `Base.metadata`.
 8. **Phase 16 Auth, Sessions, Fail-Closed Redis & RBAC Hardening (`84f47b2` → `04df807`):** Enforced strict `type == "access"` checks, aligned `delete_cookie` security attributes, wired UI Sign Out to `POST /api/v1/auth/logout` for server revocation, cleared partial sessions on `/auth/me` login failure, synced profile `countryCode`, and expanded auth/session regression tests (`53/53` Python/ML tests, `27/27` frontend tests).
 9. **Phase 17 Intake, ML/XAI, Directory, Consent & PDF Hardening (`M08–M16`):** Aligned TreeSHAP missing-value imputation with `InferenceService`, restored real biomarker units on `/shap`, added ReportLab XML escaping, unified PDF downloads on shared `apiFetchBlob` (`401` silent refresh), removed unreviewed `tel:` quick-dial CTA from `DirectoryPage`, linked consented reviews in `DoctorPortalPage`, and verified `53/53` Python/ML + `29/29` frontend tests.
+10. **Phase 18 Admin Console, Security, Empirical Benchmarks & Final QA (`M17–M20`):** Prevented admin self-suspension (`409 Conflict`), added M17 Admin Model Registry & User Oversight UI with self-disable and `vitest-axe` tests, expanded cross-tenant consent isolation and admin RBAC tests, verified local empirical benchmarks (`0.504 ms` mean inference / `139.7 RPS` health probe) and Bandit SAST (`0 High`/`0 Medium`), and passed `53/53` Python/ML + `31/31` frontend tests.
 
 ---
 
@@ -291,6 +292,7 @@ python -m ml.pipelines.evaluate_model       # Holdout metric & SHA-256 verificat
 - [`PHASE_15_IMPLEMENTATION_REPORT.md`](./PHASE_15_IMPLEMENTATION_REPORT.md)
 - [`PHASE_16_IMPLEMENTATION_REPORT.md`](./PHASE_16_IMPLEMENTATION_REPORT.md)
 - [`PHASE_17_IMPLEMENTATION_REPORT.md`](./PHASE_17_IMPLEMENTATION_REPORT.md)
+- [`PHASE_18_IMPLEMENTATION_REPORT.md`](./PHASE_18_IMPLEMENTATION_REPORT.md)
 
 ### Historical Specifications
 - [`docs/phase-12-final/`](./docs/phase-12-final/) — Governance register (`PROJECT_DECISION_REGISTER.md`), roadmap (`MASTER_IMPLEMENTATION_ROADMAP.md`), and Phase 1–12 dossiers.
