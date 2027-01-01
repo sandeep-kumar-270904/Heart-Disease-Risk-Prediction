@@ -200,7 +200,7 @@ export const AssessmentResultsPage: React.FC = () => {
         <CardContent className="space-y-6 pt-6">
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Hero Score Gauge Card */}
-            <div className="flex items-center gap-6 rounded-control border border-border bg-canvas p-6 lg:col-span-5">
+            <div className="flex flex-col gap-6 rounded-control border border-border bg-canvas p-6 sm:flex-row sm:items-center lg:col-span-5">
               <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
                 <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                   <circle cx="50" cy="50" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="8" />
@@ -234,7 +234,7 @@ export const AssessmentResultsPage: React.FC = () => {
             </div>
 
             {/* Key Recorded Biomarker Snapshot */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
               <div className="rounded-control border border-border bg-canvas p-4">
                 <p className="font-sans text-meta uppercase tracking-wide text-muted">Resting BP</p>
                 <p className="mt-1 font-mono text-heading tabular-clinical text-ink">

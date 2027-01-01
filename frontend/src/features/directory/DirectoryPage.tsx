@@ -422,9 +422,9 @@ export const DirectoryPage: React.FC = () => {
                           <p className="mt-1 font-sans text-meta text-primary">
                             {doc.specialization}
                           </p>
-                          <p className="mt-2 inline-flex items-center gap-2 font-sans text-meta text-muted">
-                            <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                            <span className="truncate">
+                          <p className="mt-2 flex min-w-0 items-start gap-2 font-sans text-meta text-muted">
+                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                            <span className="min-w-0 break-words">
                               {doc.hospital_affiliation} • {doc.city}
                             </span>
                           </p>
@@ -515,16 +515,16 @@ export const DirectoryPage: React.FC = () => {
                                 ? `Copied ${hosp.emergency_phone}`
                                 : `Copy ${hosp.emergency_phone}`
                             }
-                            className="hx-press inline-flex h-8 items-center gap-2 rounded-control border border-warning-ink bg-warning-surface px-3 py-1 font-mono text-meta text-warning-ink hover:bg-surface active:scale-[0.98]"
+                            className="hx-press inline-flex min-h-[44px] items-center gap-2 rounded-control border border-warning-ink bg-warning-surface px-3 py-2 font-mono text-meta text-warning-ink hover:bg-surface active:scale-[0.98]"
                           >
                             <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{hosp.emergency_phone}</span>
                             <CopyStatusIcon copied={isCopied} copiedClassName="text-warning-ink" />
                           </button>
                         </div>
-                        <p className="mt-3 inline-flex items-center gap-2 font-sans text-meta text-muted">
-                          <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                          <span>
+                        <p className="mt-3 flex min-w-0 items-start gap-2 font-sans text-meta text-muted">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                          <span className="min-w-0 break-words">
                             {hosp.address}, {hosp.city} ({hosp.country_code})
                           </span>
                         </p>
@@ -653,7 +653,7 @@ export const DirectoryPage: React.FC = () => {
                   type="button"
                   onClick={() => setBiomarkerFilter(chip.code)}
                   className={cn(
-                    'inline-flex h-8 items-center rounded-control border px-3 py-1 font-sans text-meta transition-colors',
+                    'hx-press inline-flex min-h-[44px] items-center rounded-control border px-3 py-2 font-sans text-meta',
                     selected
                       ? 'border-primary bg-primary text-surface'
                       : 'border-border bg-canvas text-ink hover:bg-surface'

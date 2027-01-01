@@ -290,4 +290,37 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
       });
     }
   });
+
+  it('toggles small-screen navigation menu with Escape support and updates route page titles', async () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    expect(document.title).toBe('Workspace — HeartXAI 2.0');
+
+    const menuToggle = screen.getByRole('button', { name: /Open navigation menu/i });
+    expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(menuToggle);
+    expect(screen.getByRole('button', { name: /Close navigation menu/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    const mobileNav = screen.getByRole('navigation', { name: /Mobile Navigation Menu/i });
+    expect(mobileNav).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('navigation', { name: /Mobile Navigation Menu/i })
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    const calibrationItem = screen
+      .getByRole('navigation', { name: /Mobile Navigation Menu/i })
+      .querySelector('a[href="/models"]')!;
+    await userEvent.click(calibrationItem);
+    expect(document.title).toBe('Calibration Explorer — HeartXAI 2.0');
+  });
 });

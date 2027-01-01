@@ -243,8 +243,8 @@ export const CompareAssessmentsPage: React.FC = () => {
               description="Side-by-side differences across clinical inputs and model scores."
             />
             <CardContent className="pt-6">
-              <div className="overflow-x-auto rounded-control border border-border">
-                <table className="w-full border-collapse text-left font-sans text-label">
+              <div className="rounded-control border border-border md:overflow-x-auto">
+                <table className="hx-responsive-table w-full border-collapse text-left font-sans text-label">
                   <thead>
                     <tr className="border-b border-border bg-canvas text-ink">
                       <th className="p-3 font-sans text-meta">Biomarker</th>
@@ -263,13 +263,20 @@ export const CompareAssessmentsPage: React.FC = () => {
                           : null;
                       return (
                         <tr key={row.label} className="hover:bg-canvas">
-                          <td className="p-3 font-sans text-label text-ink">
+                          <td data-label="Biomarker" className="p-3 font-sans text-label text-ink">
                             {row.label}{' '}
                             <span className="font-mono text-meta text-muted">({row.unit})</span>
                           </td>
-                          <td className="p-3 font-mono text-meta tabular-clinical">{valA}</td>
-                          <td className="p-3 font-mono text-meta tabular-clinical">{valB}</td>
-                          <td className="p-3 font-mono text-meta tabular-clinical text-primary">
+                          <td data-label="Run A" className="p-3 font-mono text-meta tabular-clinical">
+                            {valA}
+                          </td>
+                          <td data-label="Run B" className="p-3 font-mono text-meta tabular-clinical">
+                            {valB}
+                          </td>
+                          <td
+                            data-label="Delta (B − A)"
+                            className="p-3 font-mono text-meta tabular-clinical text-primary"
+                          >
                             {diff === null ? '—' : diff >= 0 ? `+${diff}` : diff}
                           </td>
                         </tr>
@@ -289,8 +296,8 @@ export const CompareAssessmentsPage: React.FC = () => {
                 description="Comparing statistical feature attribution shifts between Run A and Run B."
               />
               <CardContent className="pt-6">
-                <div className="overflow-x-auto rounded-control border border-border">
-                  <table className="w-full border-collapse text-left font-sans text-label">
+                <div className="rounded-control border border-border md:overflow-x-auto">
+                  <table className="hx-responsive-table w-full border-collapse text-left font-sans text-label">
                     <thead>
                       <tr className="border-b border-border bg-canvas text-ink">
                         <th className="p-3 font-sans text-meta">Feature</th>
@@ -302,16 +309,18 @@ export const CompareAssessmentsPage: React.FC = () => {
                     <tbody className="divide-y divide-border">
                       {shapPairs.map((pair) => (
                         <tr key={pair.feature_name} className="hover:bg-canvas">
-                          <td className="p-3 font-sans text-label text-ink">{pair.feature_name}</td>
-                          <td className="p-3 font-mono text-meta tabular-clinical">
+                          <td data-label="Feature" className="p-3 font-sans text-label text-ink">
+                            {pair.feature_name}
+                          </td>
+                          <td data-label="Run A SHAP" className="p-3 font-mono text-meta tabular-clinical">
                             {pair.valA >= 0 ? '+' : ''}
                             {pair.valA.toFixed(4)}
                           </td>
-                          <td className="p-3 font-mono text-meta tabular-clinical">
+                          <td data-label="Run B SHAP" className="p-3 font-mono text-meta tabular-clinical">
                             {pair.valB >= 0 ? '+' : ''}
                             {pair.valB.toFixed(4)}
                           </td>
-                          <td className="p-3 font-mono text-meta tabular-clinical">
+                          <td data-label="Shift (B − A)" className="p-3 font-mono text-meta tabular-clinical">
                             <Badge variant={pair.diff > 0 ? 'elevated' : pair.diff < 0 ? 'low' : 'neutral'}>
                               {pair.diff >= 0 ? `+${pair.diff.toFixed(4)}` : pair.diff.toFixed(4)}
                             </Badge>

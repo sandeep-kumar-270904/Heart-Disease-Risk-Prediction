@@ -74,7 +74,7 @@ export const BrandLogo: React.FC = () => {
       <Link
         to="/dashboard"
         onClick={skipIntro}
-        className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
+        className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary text-surface">
           <svg

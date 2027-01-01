@@ -209,8 +209,8 @@ export const DashboardPage: React.FC = () => {
               <div className="space-y-4">
                 <svg
                   viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-                  className="h-44 w-full overflow-visible"
-                  role="img"
+                  className="h-44 w-full"
+                  role="group"
                   aria-label="Task A likelihood progression chart"
                 >
                   {[25, 50, 75].map((tick) => {
@@ -253,9 +253,19 @@ export const DashboardPage: React.FC = () => {
                     return (
                       <g
                         key={run.id}
-                        className="cursor-pointer"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Select run ${run.id.slice(0, 8)} score ${pct.toFixed(1)}%`}
+                        className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
                         onClick={() => setSelectedRunId(run.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedRunId(run.id);
+                          }
+                        }}
                       >
+                        <circle cx={x} cy={y} r={22} fill="transparent" />
                         <circle
                           cx={x}
                           cy={y}
@@ -310,7 +320,7 @@ export const DashboardPage: React.FC = () => {
                     ID: {activeRun.id.slice(0, 12)}
                   </Badge>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-control border border-border bg-canvas p-3">
                     <span className="font-sans text-meta text-muted">BP</span>
                     <p className="font-mono text-label text-ink">

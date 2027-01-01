@@ -30,7 +30,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={setRefs}
         className={cn(
-          'rounded-card border border-border bg-surface text-ink shadow-card',
+          'min-w-0 rounded-card border border-border bg-surface text-ink shadow-card',
           clickable && 'relative hx-card-clickable hover:border-primary',
           className
         )}
@@ -92,7 +92,7 @@ export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
                 )}
                 {title !== undefined && <CardTitle as={titleAs}>{title}</CardTitle>}
               </div>
-              {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+              {action && <div className="flex max-w-full flex-wrap items-center gap-2">{action}</div>}
             </div>
             {description !== undefined && (
               <CardDescription className={icon ? 'pl-[52px]' : undefined}>

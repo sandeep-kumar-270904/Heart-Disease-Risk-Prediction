@@ -175,7 +175,7 @@ export const ModelExplorerPage: React.FC = () => {
             <svg
               viewBox="0 0 360 250"
               className="h-64 w-full"
-              role="img"
+              role="group"
               aria-label="10-bin calibration reliability diagram"
             >
               {[0, 0.25, 0.5, 0.75, 1.0].map((v) => (
@@ -225,9 +225,19 @@ export const ModelExplorerPage: React.FC = () => {
                 return (
                   <g
                     key={b.bin_low}
-                    className="cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Inspect calibration bin ${b.bin_low.toFixed(1)} to ${b.bin_high.toFixed(1)}`}
+                    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
                     onClick={() => setSelectedBinIdx(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedBinIdx(idx);
+                      }
+                    }}
                   >
+                    <circle cx={cx} cy={cy} r={22} fill="transparent" />
                     <circle
                       cx={cx}
                       cy={cy}
@@ -345,7 +355,7 @@ export const ModelExplorerPage: React.FC = () => {
                   {AUDITED_MODEL_TELEMETRY.artifact_sha256}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 font-mono text-meta">
+              <div className="grid grid-cols-1 gap-2 font-mono text-meta sm:grid-cols-2">
                 {Object.entries(AUDITED_MODEL_TELEMETRY.hyperparameters).map(([k, v]) => (
                   <div
                     key={k}
@@ -367,10 +377,15 @@ export const ModelExplorerPage: React.FC = () => {
 
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 font-sans text-meta text-muted">
-          <span className="inline-flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
-            All metrics above reflect exact reproducible values from{' '}
-            <code className="font-mono text-ink">ml/registry/evaluation_report.json</code>.
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <Cpu className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              All metrics above reflect exact reproducible values from{' '}
+              <code className="break-all font-mono text-ink">
+                ml/registry/evaluation_report.json
+              </code>
+              .
+            </span>
           </span>
           <span className="font-mono text-ink">{AUDITED_MODEL_TELEMETRY.generated_at}</span>
         </CardContent>

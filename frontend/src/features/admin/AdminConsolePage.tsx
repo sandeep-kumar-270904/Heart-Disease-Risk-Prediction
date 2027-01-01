@@ -354,8 +354,8 @@ export const AdminConsolePage: React.FC = () => {
           }
         />
         <CardContent className="pt-6">
-          <div className="overflow-x-auto rounded-control border border-border">
-            <table className="w-full border-collapse text-left font-sans text-label">
+          <div className="md:overflow-x-auto md:rounded-control md:border md:border-border">
+            <table className="hx-responsive-table w-full border-collapse text-left font-sans text-label">
               <thead>
                 <tr className="border-b border-border bg-canvas text-ink">
                   <th className="p-3 font-sans text-meta">Timestamp</th>
@@ -450,11 +450,19 @@ export const AdminConsolePage: React.FC = () => {
                 ) : (
                   filteredLogs.map((row) => (
                     <tr key={row.id} className="transition-colors hover:bg-canvas">
-                      <td className="p-3 font-mono text-meta text-muted">{row.timestamp}</td>
-                      <td className="p-3 font-sans text-label text-ink">{row.role}</td>
-                      <td className="p-3 font-sans text-label text-ink">{row.action_type}</td>
-                      <td className="p-3 font-mono text-meta text-muted">{row.endpoint}</td>
-                      <td className="p-3">
+                      <td data-label="Timestamp" className="p-3 font-mono text-meta text-muted">
+                        {row.timestamp}
+                      </td>
+                      <td data-label="Role" className="p-3 font-sans text-label text-ink">
+                        {row.role}
+                      </td>
+                      <td data-label="Action" className="p-3 font-sans text-label text-ink">
+                        {row.action_type}
+                      </td>
+                      <td data-label="Endpoint" className="p-3 font-mono text-meta text-muted">
+                        {row.endpoint}
+                      </td>
+                      <td data-label="Status" className="p-3">
                         <Badge
                           variant={row.status_code < 400 ? 'low' : 'elevated'}
                           className="font-mono"
@@ -484,8 +492,8 @@ export const AdminConsolePage: React.FC = () => {
           }
         />
         <CardContent className="pt-6">
-          <div className="overflow-x-auto rounded-control border border-border">
-            <table className="w-full border-collapse text-left font-sans text-label">
+          <div className="md:overflow-x-auto md:rounded-control md:border md:border-border">
+            <table className="hx-responsive-table w-full border-collapse text-left font-sans text-label">
               <thead>
                 <tr className="border-b border-border bg-canvas text-ink">
                   <th className="p-3 font-sans text-meta">Demo Email</th>
@@ -559,7 +567,7 @@ export const AdminConsolePage: React.FC = () => {
                     const isSelf = currentUser?.id === u.id;
                     return (
                       <tr key={u.id} className="transition-colors hover:bg-canvas">
-                        <td className="p-3 font-mono text-meta text-ink">
+                        <td data-label="Demo Email" className="p-3 font-mono text-meta text-ink">
                           {u.email}
                           {isSelf && (
                             <span className="ml-2 rounded-control border border-border bg-canvas px-2 py-1 font-sans text-meta text-primary">
@@ -567,14 +575,18 @@ export const AdminConsolePage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="p-3 font-sans text-label text-muted">{u.role}</td>
-                        <td className="p-3 font-mono text-meta text-muted">{u.country_code}</td>
-                        <td className="p-3">
+                        <td data-label="Role" className="p-3 font-sans text-label text-muted">
+                          {u.role}
+                        </td>
+                        <td data-label="Region" className="p-3 font-mono text-meta text-muted">
+                          {u.country_code}
+                        </td>
+                        <td data-label="Status" className="p-3">
                           <Badge variant={u.is_active ? 'low' : 'elevated'}>
                             {u.is_active ? 'ACTIVE' : 'SUSPENDED'}
                           </Badge>
                         </td>
-                        <td className="p-3">
+                        <td data-label="Action" className="p-3">
                           <Button
                             size="sm"
                             variant={u.is_active ? 'danger' : 'secondary'}

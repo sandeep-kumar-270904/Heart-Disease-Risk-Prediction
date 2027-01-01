@@ -74,9 +74,9 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
                 return (
                   <div
                     key={feat.feature_name}
-                    className="grid grid-cols-12 items-center gap-3 rounded-control px-2 py-1 font-sans text-label transition-colors hover:bg-canvas"
+                    className="flex flex-col gap-2 rounded-control px-2 py-2 font-sans text-label transition-colors hover:bg-canvas sm:grid sm:grid-cols-12 sm:items-center sm:gap-3"
                   >
-                    <div className="col-span-4 flex items-center gap-2 truncate text-ink">
+                    <div className="flex items-center justify-between gap-2 sm:col-span-4 sm:justify-start">
                       <span className="truncate">
                         <span className="text-ink">{feat.feature_name}</span>{' '}
                         <span className="font-mono text-meta text-muted">
@@ -93,14 +93,14 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
                         <button
                           type="button"
                           aria-label={`Attribution details for ${feat.feature_name}`}
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface hover:text-ink"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                           <Info className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </Tooltip>
                     </div>
                     {/* Bipolar centered divergence bar */}
-                    <div className="col-span-5 grid grid-cols-2 items-center gap-1 rounded-control border border-border bg-canvas p-1">
+                    <div className="grid grid-cols-2 items-center gap-1 rounded-control border border-border bg-canvas p-1 sm:col-span-5">
                       <div className="flex justify-end pr-1">
                         {!increases && (
                           <div
@@ -118,7 +118,7 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
                         )}
                       </div>
                     </div>
-                    <div className="col-span-3 text-right font-mono text-meta tabular-clinical">
+                    <div className="font-mono text-meta tabular-clinical sm:col-span-3 sm:text-right">
                       <span className={increases ? 'text-warning-ink' : 'text-primary'}>
                         {increases ? '▲' : '▼'} {feat.shap_value >= 0 ? '+' : ''}
                         {feat.shap_value.toFixed(4)}
@@ -130,8 +130,8 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
             </div>
           </TooltipProvider>
         ) : (
-          <div className="overflow-x-auto rounded-control border border-border">
-            <table className="w-full border-collapse text-left font-sans text-label">
+          <div className="rounded-control border border-border md:overflow-x-auto">
+            <table className="hx-responsive-table w-full border-collapse text-left font-sans text-label">
               <caption className="bg-canvas px-4 py-3 text-left font-sans text-meta text-muted">
                 Exact TreeSHAP attributions comparing patient measurements to UCI Cleveland cohort
                 means.
@@ -148,18 +148,20 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
               <tbody className="divide-y divide-border">
                 {data.features.map((feat) => (
                   <tr key={feat.feature_name} className="hover:bg-canvas">
-                    <td className="p-3 font-sans text-label text-ink">{feat.feature_name}</td>
-                    <td className="p-3 font-mono text-meta tabular-clinical">
+                    <td data-label="Feature" className="p-3 font-sans text-label text-ink">
+                      {feat.feature_name}
+                    </td>
+                    <td data-label="Value" className="p-3 font-mono text-meta tabular-clinical">
                       {feat.raw_patient_value} {feat.unit}
                     </td>
-                    <td className="p-3 font-mono text-meta tabular-clinical">
+                    <td data-label="Cohort Mean" className="p-3 font-mono text-meta tabular-clinical">
                       {feat.cohort_average_value}
                     </td>
-                    <td className="p-3 font-mono text-meta tabular-clinical">
+                    <td data-label="SHAP Value" className="p-3 font-mono text-meta tabular-clinical">
                       {feat.shap_value >= 0 ? '+' : ''}
                       {feat.shap_value.toFixed(4)}
                     </td>
-                    <td className="p-3">
+                    <td data-label="Association" className="p-3">
                       <Badge variant={feat.direction === 'increases_likelihood' ? 'elevated' : 'low'}>
                         {feat.direction === 'increases_likelihood' ? '▲ Increases' : '▼ Decreases'}
                       </Badge>

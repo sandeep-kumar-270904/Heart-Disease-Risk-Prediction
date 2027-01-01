@@ -107,7 +107,7 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEmail(demo.email)}
-                  className="rounded-control border border-border bg-surface px-2 py-1 font-mono text-meta text-primary transition-colors hover:border-primary"
+                  className="hx-press min-h-[44px] rounded-control border border-border bg-surface px-3 py-2 font-mono text-meta text-primary hover:border-primary"
                   title={`Use ${demo.email}`}
                 >
                   {demo.email}

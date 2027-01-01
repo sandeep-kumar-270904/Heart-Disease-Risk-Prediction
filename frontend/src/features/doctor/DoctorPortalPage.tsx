@@ -179,7 +179,7 @@ export const DoctorPortalPage: React.FC = () => {
             />
             <CardContent className="pt-6">
               <form onSubmit={handleIssueGrant} className="flex flex-wrap items-end gap-4">
-                <div className="min-w-[260px] flex-1">
+                <div className="w-full min-w-0 sm:min-w-[260px] sm:flex-1">
                   <Input
                     label="Verified Clinician ID"
                     required

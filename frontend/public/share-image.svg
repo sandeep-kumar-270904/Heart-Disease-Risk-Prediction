@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#F7F9FC" />
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <rect x="120" y="128" width="72" height="72" rx="16" fill="#0369A1" />
+  <path
+    d="M132 164H142L149 144L159 184L167 155L173 164H180"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text x="212" y="176" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="40" font-weight="700" fill="#0B1633">HeartXAI 2.0</text>
+  <rect x="120" y="228" width="380" height="36" rx="8" fill="#FFFBEB" stroke="#78350F" stroke-width="1.5" />
+  <text x="136" y="251" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#78350F">SYNTHETIC DATA ONLY • NON-DIAGNOSTIC</text>
+  <text x="120" y="330" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="46" font-weight="700" fill="#0B1633">Explainable Cardiovascular Research</text>
+  <text x="120" y="384" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="46" font-weight="700" fill="#0B1633">Decision Support</text>
+  <text x="120" y="446" font-family="Inter, sans-serif" font-size="24" font-weight="400" fill="#475569">Calibrated XGBoost Scoring • Local TreeSHAP • What-If Exploration</text>
+  <line x1="120" y1="494" x2="1080" y2="494" stroke="#E2E8F0" stroke-width="2" />
+  <text x="120" y="532" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600" fill="#0369A1">Retrospective UCI Cleveland Task A • WCAG 2.2 AA • US / IN / UK Units</text>
+</svg>

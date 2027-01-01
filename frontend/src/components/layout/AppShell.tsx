@@ -7,7 +7,9 @@ import {
   Eye,
   Globe,
   LogOut,
+  Menu,
   Search,
+  X,
 } from 'lucide-react';
 import { Badge, Button, Input, Modal, TooltipProvider } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
@@ -33,6 +35,28 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Audit Console', hint: 'Model registry, audit trail & demo accounts' },
 ] as const;
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Workspace — HeartXAI 2.0',
+  '/intake': 'New Intake — HeartXAI 2.0',
+  '/compare': 'Compare Runs — HeartXAI 2.0',
+  '/directory': 'Care Hub & Directory — HeartXAI 2.0',
+  '/models': 'Calibration Explorer — HeartXAI 2.0',
+  '/doctor': 'Patient Consents — HeartXAI 2.0',
+  '/admin': 'Audit Console — HeartXAI 2.0',
+  '/login': 'Sign In — HeartXAI 2.0',
+  '/register': 'Create Demo Account — HeartXAI 2.0',
+};
+
+function resolvePageTitle(pathname: string): string {
+  if (ROUTE_TITLES[pathname]) {
+    return ROUTE_TITLES[pathname];
+  }
+  if (pathname.startsWith('/assessments/')) {
+    return 'Assessment Results — HeartXAI 2.0';
+  }
+  return 'HeartXAI 2.0 — Cardiovascular Decision Support';
+}
+
 export function getOsShortcutLabel(): string {
   if (typeof navigator === 'undefined') return 'Ctrl K';
   const navWithUAData = navigator as Navigator & {
@@ -49,6 +73,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const location = useLocation();
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const showUnitSelector = location.pathname !== '/admin';
   const shortcutLabel = useMemo(() => getOsShortcutLabel(), []);
@@ -56,10 +81,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const desktopNavRef = useRef<HTMLElement | null>(null);
   const desktopIndicatorRef = useRef<HTMLSpanElement | null>(null);
   const desktopMeasuredRef = useRef<boolean>(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const compactNavRef = useRef<HTMLElement | null>(null);
-  const compactIndicatorRef = useRef<HTMLSpanElement | null>(null);
-  const compactMeasuredRef = useRef<boolean>(false);
+  useEffect(() => {
+    document.title = resolvePageTitle(location.pathname);
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const syncNav = (
@@ -84,22 +111,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       desktopIndicatorRef.current,
       desktopMeasuredRef
     );
-    const cancelCompact = syncNav(
-      compactNavRef.current,
-      compactIndicatorRef.current,
-      compactMeasuredRef
-    );
 
     const onResize = () => {
       syncNav(desktopNavRef.current, desktopIndicatorRef.current, desktopMeasuredRef, true);
-      syncNav(compactNavRef.current, compactIndicatorRef.current, compactMeasuredRef, true);
     };
 
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
       cancelDesktop();
-      cancelCompact();
     };
   }, [location.pathname]);
 
@@ -108,11 +128,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setQuickOpen((prev) => !prev);
+      } else if (event.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [mobileMenuOpen]);
 
   const filteredRoutes = useMemo(() => {
     const q = quickQuery.trim().toLowerCase();
@@ -165,7 +188,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           role="banner"
           className="sticky top-0 z-header border-b border-border bg-surface print:hidden"
         >
-          <div className={cn(CONTAINER_CLASS, 'flex items-center justify-between gap-2 py-2')}>
+          <div className={cn(CONTAINER_CLASS, 'flex flex-wrap items-center justify-between gap-2 py-2')}>
             <div className="flex items-center gap-4 2xl:gap-6">
               <BrandLogo />
 
@@ -181,7 +204,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex h-10 items-center whitespace-nowrap border-b-2 border-transparent px-2 font-sans text-label hx-press 2xl:px-3',
+                        'inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 border-transparent px-2 font-sans text-label hx-press 2xl:px-3',
                         isActive ? 'text-primary' : 'text-muted hover:text-ink'
                       )
                     }
@@ -208,7 +231,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   setQuickOpen(true);
                 }}
                 aria-label="Quick Jump Navigation"
-                className="shrink-0 whitespace-nowrap px-3"
+                className="min-w-[44px] shrink-0 whitespace-nowrap px-2 sm:px-3"
               >
                 <Command className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <span className="hidden sm:inline">Jump</span>
@@ -217,6 +240,32 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 </kbd>
               </Button>
 
+              <Button
+                ref={menuButtonRef}
+                variant="icon"
+                size="icon"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation-menu"
+                className="xl:hidden"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </Button>
+            </div>
+
+            <div
+              className={cn(
+                'items-center gap-2',
+                mobileMenuOpen
+                  ? 'order-3 flex w-full flex-wrap justify-between border-t border-border pt-3 sm:order-none sm:w-auto sm:border-t-0 sm:pt-0'
+                  : 'hidden sm:flex'
+              )}
+            >
               {showUnitSelector && (
                 <div className="relative flex shrink-0 items-center">
                   <Globe
@@ -241,8 +290,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               )}
 
               {isAuthenticated ? (
-                <div className="flex items-center gap-2 border-l border-border pl-2">
-                  <div className="hidden flex-col items-end sm:flex">
+                <div className="flex items-center gap-2 sm:border-l sm:border-border sm:pl-2">
+                  <div className="hidden flex-col items-end lg:flex">
                     <span className="font-sans text-meta text-ink">
                       {user?.full_name ?? 'Demo User'}
                     </span>
@@ -265,7 +314,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <Badge
                   variant="verified"
                   icon={<Eye className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  className="hidden shrink-0 whitespace-nowrap sm:inline-flex"
+                  className="shrink-0 whitespace-nowrap"
                 >
                   <span className="hidden md:inline">Open Preview • Auth Paused</span>
                   <span className="md:hidden" aria-hidden="true">
@@ -276,35 +325,37 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             </div>
           </div>
 
-          {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
-          <div className="border-t border-border bg-canvas xl:hidden">
-            <nav
-              ref={compactNavRef}
-              aria-label="Compact Navigation"
-              className={cn(CONTAINER_CLASS, 'relative flex items-center gap-2 overflow-x-auto py-1')}
+          {/* Responsive collapsible menu drawer for mobile (360px) and tablet (768px) */}
+          {mobileMenuOpen && (
+            <div
+              id="mobile-navigation-menu"
+              className="border-t border-border bg-surface xl:hidden"
             >
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    cn(
-                      'inline-flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 font-sans text-label hx-press',
-                      isActive ? 'text-primary' : 'text-muted hover:text-ink'
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-              <span
-                ref={compactIndicatorRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 left-0 h-0.5 bg-primary"
-                style={{ opacity: 0 }}
-              />
-            </nav>
-          </div>
+              <nav
+                aria-label="Mobile Navigation Menu"
+                className={cn(CONTAINER_CLASS, 'grid gap-1 py-3 sm:grid-cols-2')}
+              >
+                {NAV_ITEMS.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex min-h-[44px] items-center justify-between rounded-control border px-3 py-2 font-sans text-label hx-press',
+                        isActive
+                          ? 'border-primary bg-canvas text-primary'
+                          : 'border-transparent text-ink hover:bg-canvas'
+                      )
+                    }
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+          )}
         </header>
 
         <Modal
@@ -330,7 +381,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     setQuickOpen(false);
                     navigate(route.to);
                   }}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-control last:rounded-b-control hover:bg-surface"
+                  className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-control last:rounded-b-control hover:bg-surface"
                 >
                   <div>
                     <p className="font-sans text-label text-ink">{route.label}</p>
