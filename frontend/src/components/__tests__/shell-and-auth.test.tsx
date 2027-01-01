@@ -267,4 +267,27 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     await userEvent.type(screen.getByLabelText(/Search Routes/i), 'Calibration');
     expect(screen.getByText(/10-bin reliability curve & fairness/i)).toBeInTheDocument();
   });
+
+  it('hides the unit selector on Audit Console (/admin) and shows OS-matching shortcut key', () => {
+    const origPlatform = navigator.platform;
+    Object.defineProperty(navigator, 'platform', {
+      value: 'MacIntel',
+      configurable: true,
+    });
+    try {
+      render(
+        <MemoryRouter initialEntries={['/admin']}>
+          <AppRoutes />
+        </MemoryRouter>
+      );
+
+      expect(screen.queryByLabelText(/Select Region/i)).not.toBeInTheDocument();
+      expect(screen.getByText('⌘ K')).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, 'platform', {
+        value: origPlatform,
+        configurable: true,
+      });
+    }
+  });
 });
