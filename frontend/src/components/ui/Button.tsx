@@ -57,7 +57,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         <Comp
           ref={ref}
           className={cn(
-            'inline-flex items-center justify-center gap-2 rounded-control font-sans transition-[transform,background-color,border-color] duration-150',
+            'inline-flex items-center justify-center gap-2 rounded-control font-sans transition-transform duration-150',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             'disabled:pointer-events-none disabled:bg-canvas disabled:text-muted disabled:border-border',
             variantClasses[variant],
@@ -79,7 +79,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-disabled={isDisabled || undefined}
         aria-busy={isLoading || undefined}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-control font-sans transition-[transform,background-color,border-color] duration-150',
+          'inline-flex items-center justify-center gap-2 rounded-control font-sans transition-transform duration-150',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
           'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted disabled:border-border',
           variantClasses[variant],
