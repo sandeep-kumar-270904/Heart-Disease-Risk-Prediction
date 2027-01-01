@@ -49,32 +49,36 @@ export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
       <div
         ref={ref}
         className={cn(
-          'flex items-start justify-between gap-4 p-6 pb-4',
+          'p-6 pb-4',
           divided && 'border-b border-border',
-          !hasStructuredProps && 'flex-col items-stretch space-y-2',
+          !hasStructuredProps && 'flex flex-col space-y-2',
           className
         )}
         {...props}
       >
         {hasStructuredProps ? (
-          <>
-            <div className="flex min-w-0 items-start gap-3">
-              {icon && (
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border bg-canvas text-primary"
-                >
-                  {icon}
-                </span>
-              )}
-              <div className="min-w-0 space-y-1">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                {icon && (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border bg-canvas text-primary"
+                  >
+                    {icon}
+                  </span>
+                )}
                 {title !== undefined && <CardTitle as={titleAs}>{title}</CardTitle>}
-                {description !== undefined && <CardDescription>{description}</CardDescription>}
-                {children}
               </div>
+              {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
             </div>
-            {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
-          </>
+            {description !== undefined && (
+              <CardDescription className={icon ? 'pl-[52px]' : undefined}>
+                {description}
+              </CardDescription>
+            )}
+            {children}
+          </div>
         ) : (
           children
         )}
