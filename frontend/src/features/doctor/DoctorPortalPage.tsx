@@ -106,11 +106,36 @@ export const DoctorPortalPage: React.FC = () => {
       </div>
 
       {!isAuthenticated && (
-        <Alert
-          severity="info"
-          title="Open Preview Mode — Cryptographic Consent Writes Paused"
-          description="72-hour patient-to-clinician token issuance and revocation remain protected server-side (zero 401 calls while auth is paused)."
-        />
+        <div className="space-y-4">
+          <Alert
+            severity="info"
+            title="Open Preview Mode — Cryptographic Consent Writes Paused"
+            description="72-hour patient-to-clinician token issuance and revocation remain protected server-side (zero 401 calls while auth is paused)."
+          />
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle as="h2" className="text-base">
+                72-Hour Zero-Trust Consent Architecture
+              </CardTitle>
+              <CardDescription>
+                Server-enforced access control validated across every assessment, TreeSHAP, simulation, and PDF route.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 text-xs sm:grid-cols-4">
+              {[
+                { step: '1. Grant Issued', detail: 'Patient selects verified clinician UUID for an exact 72h UTC window.' },
+                { step: '2. Scope Enforced', detail: 'Authoritative check validates patient_id, doctor_id, ACTIVE status & expiry.' },
+                { step: '3. Instant Revoke', detail: 'Single-click revocation sets revoked_at and rejects subsequent fetches (403).' },
+                { step: '4. DEC-005 Notes Lock', detail: 'Arbitrary clinician free-text notes remain disabled (422) to prevent PHI.' },
+              ].map((node) => (
+                <div key={node.step} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                  <p className="font-semibold text-sky-900">{node.step}</p>
+                  <p className="mt-1 leading-relaxed text-slate-600">{node.detail}</p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {statusMsg && <Alert severity="info" title="Consent Status" description={statusMsg} />}

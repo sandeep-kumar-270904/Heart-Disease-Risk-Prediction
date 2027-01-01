@@ -17,7 +17,7 @@ const ALL_ROUTES = [
   '/admin',
 ] as const;
 
-const MOUNT_FETCH_ROUTES = new Set<string>(['/dashboard', '/directory', '/doctor', '/admin']);
+const MOUNT_FETCH_ROUTES = new Set<string>(['/dashboard', '/compare', '/directory', '/doctor', '/admin']);
 
 describe('Milestone 19: Whole-Application WCAG 2.2 AA Route Accessibility Audit', () => {
   let fetchMock: ReturnType<typeof vi.fn>;

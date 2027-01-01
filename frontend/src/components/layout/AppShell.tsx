@@ -1,7 +1,17 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Eye, Globe, HeartPulse, LogOut, ShieldAlert, Sparkles } from 'lucide-react';
-import { Badge, Button, TooltipProvider } from '@/components/ui';
+import {
+  ArrowRight,
+  Command,
+  Eye,
+  Globe,
+  HeartPulse,
+  LogOut,
+  Search,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
+import { Badge, Button, Input, Modal, Tooltip, TooltipProvider } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/cn';
@@ -11,18 +21,42 @@ export interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Workspace' },
-  { to: '/intake', label: 'New Intake' },
-  { to: '/compare', label: 'Compare Runs' },
-  { to: '/directory', label: 'Care Hub' },
-  { to: '/models', label: 'Calibration & Fairness' },
-  { to: '/doctor', label: 'Consent Portal' },
-  { to: '/admin', label: 'Audit Console' },
+  { to: '/dashboard', label: 'Workspace', hint: 'Analytics, telemetry & recent runs' },
+  { to: '/intake', label: 'New Intake', hint: '13-biomarker wizard & persona presets' },
+  { to: '/compare', label: 'Compare Runs', hint: 'Side-by-side biomarkers & TreeSHAP diff' },
+  { to: '/directory', label: 'Care Hub', hint: 'Providers, insurance & biomarker guides' },
+  { to: '/models', label: 'Calibration', hint: '10-bin reliability curve & fairness' },
+  { to: '/doctor', label: 'Consents', hint: '72-hour UTC patient sharing grants' },
+  { to: '/admin', label: 'Audit Console', hint: 'Model registry & append-only logs' },
 ] as const;
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user, isAuthenticated, countryCode, setCountryCode, clearSession } = useAuthStore();
   const navigate = useNavigate();
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickQuery, setQuickQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setQuickOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const filteredRoutes = useMemo(() => {
+    const q = quickQuery.trim().toLowerCase();
+    if (!q) return NAV_ITEMS;
+    return NAV_ITEMS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q) ||
+        item.to.toLowerCase().includes(q)
+    );
+  }, [quickQuery]);
 
   const handleLogout = async (): Promise<void> => {
     try {
@@ -46,33 +80,44 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           Skip to main content
         </a>
 
-        {/* Mandatory Synthetic Environment Watermark (DEC-005 / Phase 10 Isolation Rule) */}
+        {/* Top Governance & EMS Utility Strip */}
         <div
           role="status"
-          className="border-b border-amber-300/80 bg-gradient-to-r from-amber-50 via-amber-100/70 to-amber-50 px-4 py-1.5 text-center text-xs font-semibold tracking-wide text-amber-900"
+          className="border-b border-amber-200/90 bg-gradient-to-r from-amber-50 via-amber-50/95 to-amber-100/70 px-4 py-1.5 text-amber-950 print:hidden"
         >
-          <span className="inline-flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
-            <span>[TEST ENVIRONMENT — SYNTHETIC DATA ONLY — NOT FOR REAL CLINICAL USE]</span>
-          </span>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-[11px] font-semibold tracking-wide">
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>[TEST ENVIRONMENT — SYNTHETIC DATA ONLY — NOT FOR REAL CLINICAL USE]</span>
+            </span>
+            <Tooltip content="Educational synthetic workspace only. Never enter real patient symptoms or delay urgent medical care.">
+              <span
+                role="note"
+                className="inline-flex items-center gap-1.5 rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-semibold text-crimson-700 ring-1 ring-crimson-200"
+              >
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-crimson-600" aria-hidden="true" />
+                <span>Demo Only — Medical Emergency? Call Local EMS</span>
+              </span>
+            </Tooltip>
+          </div>
         </div>
 
         <header
           role="banner"
-          className="sticky top-0 z-header border-b border-slate-200/80 bg-white/85 backdrop-blur-md"
+          className="sticky top-0 z-header border-b border-slate-200/80 bg-white/90 backdrop-blur-md print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-4">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 xl:px-6">
+            <div className="flex items-center gap-2.5 xl:gap-3.5">
               <Link
                 to="/dashboard"
-                className="group flex items-center gap-2.5 rounded-xl pr-1 text-lg font-bold tracking-tight text-slate-900"
+                className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl pr-1 font-display text-base font-bold tracking-tight text-slate-900 xl:text-lg"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-emerald-600 text-white shadow-sm transition-transform duration-150 group-hover:scale-105">
-                  <HeartPulse className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 via-sky-500 to-emerald-600 text-white shadow-sm transition-transform duration-150 group-hover:scale-105 xl:h-9 xl:w-9">
+                  <HeartPulse className="h-4 w-4 xl:h-5 xl:w-5" aria-hidden="true" />
                 </span>
                 <span className="flex flex-col leading-none">
                   <span>HeartXAI 2.0</span>
-                  <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-sky-700">
+                  <span className="mt-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-sky-700">
                     Explainable CDS
                   </span>
                 </span>
@@ -80,7 +125,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
               <nav
                 aria-label="Main Navigation"
-                className="hidden items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 xl:flex"
+                className="hidden items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 lg:flex"
               >
                 {NAV_ITEMS.map((item) => (
                   <NavLink
@@ -88,10 +133,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex min-h-[36px] items-center whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150',
+                        'inline-flex min-h-[34px] items-center whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-150',
                         isActive
                           ? 'bg-white text-sky-800 shadow-sm'
-                          : 'text-slate-700 hover:bg-white/60 hover:text-slate-900'
+                          : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
                       )
                     }
                   >
@@ -101,18 +146,27 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </nav>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                role="note"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-crimson-200 bg-crimson-50/90 px-3 py-1.5 text-xs font-semibold text-crimson-700 shadow-sm"
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setQuickQuery('');
+                  setQuickOpen(true);
+                }}
+                aria-label="Quick Jump Navigation"
+                className="hidden min-h-[34px] shrink-0 gap-1.5 whitespace-nowrap rounded-xl border-slate-200 bg-slate-50/80 px-2 text-xs font-medium text-slate-600 hover:bg-white sm:inline-flex"
               >
-                <ShieldAlert className="h-4 w-4 shrink-0 text-crimson-600" aria-hidden="true" />
-                <span>Demo Only — Medical Emergency? Call Local EMS</span>
-              </div>
+                <Command className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <span>Jump</span>
+                <kbd className="whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
+                  Ctrl K
+                </kbd>
+              </Button>
 
-              <div className="relative flex items-center">
+              <div className="relative flex shrink-0 items-center">
                 <Globe
-                  className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-500"
+                  className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-slate-500"
                   aria-hidden="true"
                 />
                 <label htmlFor="global-country-select" className="sr-only">
@@ -123,7 +177,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   aria-label="Select Region"
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value as 'US' | 'IN' | 'GB')}
-                  className="min-h-[40px] rounded-xl border border-slate-300/90 bg-white py-1.5 pl-8 pr-3 text-xs font-semibold text-slate-800 shadow-sm transition-colors hover:border-slate-400"
+                  className="min-h-[34px] shrink-0 whitespace-nowrap rounded-xl border border-slate-200 bg-white py-1 pl-7 pr-1.5 text-xs font-semibold text-slate-800 shadow-sm transition-colors hover:border-slate-300"
                 >
                   <option value="US">US (mg/dL)</option>
                   <option value="IN">IN (mg/dL)</option>
@@ -132,7 +186,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </div>
 
               {isAuthenticated ? (
-                <div className="flex items-center gap-2.5 border-l border-slate-200 pl-2.5">
+                <div className="flex items-center gap-2 border-l border-slate-200 pl-2">
                   <div className="hidden flex-col items-end sm:flex">
                     <span className="text-xs font-semibold text-slate-900">
                       {user?.full_name ?? 'Synthetic User'}
@@ -160,6 +214,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <Badge
                   variant="verified"
                   icon={<Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                  className="shrink-0 whitespace-nowrap px-2"
                 >
                   Open Preview • Auth Paused
                 </Badge>
@@ -167,10 +222,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             </div>
           </div>
 
-          {/* Responsive mobile/compact navigation strip */}
+          {/* Responsive compact navigation strip */}
           <nav
             aria-label="Compact Navigation"
-            className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 bg-slate-50/80 px-4 py-2 xl:hidden"
+            className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 bg-slate-50/80 px-4 py-2 lg:hidden"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -191,13 +246,54 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </nav>
         </header>
 
+        <Modal
+          open={quickOpen}
+          onOpenChange={setQuickOpen}
+          title="Quick Workspace Navigator"
+          description="Jump directly to any HeartXAI 2.0 clinical module."
+        >
+          <div className="space-y-4">
+            <Input
+              label="Search Routes"
+              placeholder="Type workspace, intake, compare, calibration, care hub..."
+              leftIcon={<Search className="h-4 w-4" />}
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+            />
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/60">
+              {filteredRoutes.map((route) => (
+                <button
+                  key={route.to}
+                  type="button"
+                  onClick={() => {
+                    setQuickOpen(false);
+                    navigate(route.to);
+                  }}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-white"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{route.label}</p>
+                    <p className="text-xs text-slate-500">{route.hint}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+                </button>
+              ))}
+              {filteredRoutes.length === 0 && (
+                <p className="p-4 text-center text-xs text-slate-500">
+                  No matching workspace routes found.
+                </p>
+              )}
+            </div>
+          </div>
+        </Modal>
+
         <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
           {children}
         </main>
 
         <footer
           role="contentinfo"
-          className="border-t border-slate-200/80 bg-white/90 px-4 py-6 text-xs text-slate-600 backdrop-blur sm:px-6"
+          className="border-t border-slate-200/80 bg-white/90 px-4 py-6 text-xs text-slate-600 backdrop-blur sm:px-6 print:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <p className="font-medium text-slate-700">

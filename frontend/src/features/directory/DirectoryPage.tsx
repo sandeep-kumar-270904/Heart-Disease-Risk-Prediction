@@ -4,10 +4,10 @@ import {
   Building2,
   CheckCircle2,
   FileCheck2,
+  Globe,
   MapPin,
   Phone,
   Search,
-  ShieldAlert,
   Stethoscope,
 } from 'lucide-react';
 import {
@@ -96,13 +96,12 @@ export const DirectoryPage: React.FC = () => {
             and biomarker education (DEC-004 synthetic data).
           </p>
         </div>
-        <div
-          role="note"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-crimson-200 bg-crimson-50/90 px-4 py-2 text-xs font-semibold text-crimson-700 shadow-sm"
+        <Badge
+          variant="verified"
+          icon={<Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
         >
-          <ShieldAlert className="h-4 w-4 shrink-0 text-crimson-600" aria-hidden="true" />
-          <span>Synthetic Demo ({country}) — Medical Emergency? Call Local EMS</span>
-        </div>
+          Region Adapter: {country}
+        </Badge>
       </div>
 
       <Alert

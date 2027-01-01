@@ -252,4 +252,19 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     ).toBeInTheDocument();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
+
+  it('opens Quick Workspace Navigator modal via Jump button and filters routes', async () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Quick Jump Navigation/i }));
+    const dialog = screen.getByRole('dialog', { name: /Quick Workspace Navigator/i });
+    expect(dialog).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(/Search Routes/i), 'Calibration');
+    expect(screen.getByText(/10-bin reliability curve & fairness/i)).toBeInTheDocument();
+  });
 });

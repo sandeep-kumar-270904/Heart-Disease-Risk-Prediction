@@ -334,14 +334,20 @@ const INITIAL_SHOWCASE = [
   buildShowcaseRecord('preview-synth-03', '2026-12-24T11:05:00Z', SYNTHETIC_PERSONA_PRESETS[2]!.values),
 ];
 
+export interface PreviewSimulationMods {
+  readonly resting_bp?: number;
+  readonly serum_cholesterol?: number;
+  readonly fasting_blood_sugar?: number;
+  readonly max_heart_rate?: number;
+}
+
 export interface PreviewAssessmentState {
   readonly assessments: readonly AssessmentDetailResponse[];
   readonly shapById: Readonly<Record<string, ShapExplanationResponse>>;
   createPreviewAssessment: (dto: AssessmentCreateDto) => AssessmentDetailResponse;
   simulatePreviewScenario: (
     assessment: AssessmentDetailResponse,
-    nextBp: number,
-    nextChol: number
+    mods: PreviewSimulationMods
   ) => ScenarioResultDto;
 }
 
@@ -374,8 +380,14 @@ export const usePreviewAssessmentStore = create<PreviewAssessmentState>((set) =>
     return assessment;
   },
 
-  simulatePreviewScenario: (assessment, nextBp, nextChol) => {
-    if (nextBp < 90 || nextChol < 120) {
+  simulatePreviewScenario: (assessment, mods) => {
+    const nextBp = mods.resting_bp ?? assessment.resting_bp;
+    const nextChol = mods.serum_cholesterol ?? assessment.serum_cholesterol;
+    const baseFbs = assessment.fasting_blood_sugar ?? (assessment.fasting_blood_sugar_gt_120 ? 125 : 98);
+    const nextFbs = mods.fasting_blood_sugar ?? baseFbs;
+    const nextHr = mods.max_heart_rate ?? assessment.max_heart_rate;
+
+    if (nextBp < 90 || nextChol < 120 || nextFbs < 70 || nextHr < 60 || nextHr > 210) {
       return {
         assessment_id: assessment.id,
         baseline_likelihood_percent: assessment.cad_likelihood_percent,
@@ -384,7 +396,7 @@ export const usePreviewAssessmentStore = create<PreviewAssessmentState>((set) =>
         feasibility_score: 0,
         is_biological_clamp_violated: true,
         violation_message:
-          'Physiological safety floor enforced: BP >= 90 mmHg and Serum Cholesterol >= 120 mg/dL.',
+          'Physiological safety floor enforced: BP 90–220 mmHg, Cholesterol 120–500 mg/dL, FBS 70–350 mg/dL, Max HR 60–210 bpm.',
       };
     }
 
@@ -394,9 +406,9 @@ export const usePreviewAssessmentStore = create<PreviewAssessmentState>((set) =>
       chest_pain_type: assessment.chest_pain_type,
       resting_bp: nextBp,
       serum_cholesterol: nextChol,
-      fasting_blood_sugar: assessment.fasting_blood_sugar ?? 100,
+      fasting_blood_sugar: nextFbs,
       resting_ecg: assessment.resting_ecg,
-      max_heart_rate: assessment.max_heart_rate,
+      max_heart_rate: nextHr,
       exercise_angina: assessment.exercise_angina,
       st_depression: assessment.st_depression,
       st_slope: assessment.st_slope,
@@ -405,9 +417,12 @@ export const usePreviewAssessmentStore = create<PreviewAssessmentState>((set) =>
     });
 
     const delta = Number((simulated.scorePct - assessment.cad_likelihood_percent).toFixed(2));
-    const bpShift = Math.abs(nextBp - assessment.resting_bp) / 60;
-    const cholShift = Math.abs(nextChol - assessment.serum_cholesterol) / 140;
-    const feasibility = Number(Math.max(0.25, Math.min(0.98, 1 - (bpShift + cholShift) * 0.45)).toFixed(2));
+    const l1Dist =
+      Math.abs(nextBp - assessment.resting_bp) / 30 +
+      Math.abs(nextChol - assessment.serum_cholesterol) / 60 +
+      Math.abs(nextFbs - baseFbs) / 40 +
+      Math.abs(nextHr - assessment.max_heart_rate) / 30;
+    const feasibility = Number(Math.max(0.0, Math.min(1.0, 1.0 / (1.0 + l1Dist))).toFixed(3));
 
     return {
       assessment_id: assessment.id,

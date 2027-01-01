@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart2, Table as TableIcon } from 'lucide-react';
+import { BarChart2, Info, Table as TableIcon } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -8,6 +8,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Tooltip,
+  TooltipProvider,
 } from '@/components/ui';
 import type { ShapExplanationResponse } from '@/types';
 
@@ -62,7 +64,8 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
         </div>
 
         {!showTable ? (
-          <div className="space-y-3" aria-label="TreeSHAP horizontal attribution chart">
+          <TooltipProvider>
+            <div className="space-y-3" aria-label="TreeSHAP horizontal attribution chart">
             {topFeatures.map((feat) => {
               const halfWidthPct = Math.max(
                 6,
@@ -74,15 +77,28 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
                   key={feat.feature_name}
                   className="grid grid-cols-12 items-center gap-3 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-slate-50"
                 >
-                  <div className="col-span-4 truncate font-medium text-slate-800">
-                    <span className="font-semibold text-slate-900">{feat.feature_name}</span>{' '}
-                    <span className="font-mono text-slate-500">
-                      ({feat.raw_patient_value}
-                      {feat.unit && feat.unit !== 'flag' && feat.unit !== 'category'
-                        ? ` ${feat.unit}`
-                        : ''}
-                      )
+                  <div className="col-span-4 flex items-center gap-1.5 truncate font-medium text-slate-800">
+                    <span className="truncate">
+                      <span className="font-semibold text-slate-900">{feat.feature_name}</span>{' '}
+                      <span className="font-mono text-slate-500">
+                        ({feat.raw_patient_value}
+                        {feat.unit && feat.unit !== 'flag' && feat.unit !== 'category'
+                          ? ` ${feat.unit}`
+                          : ''}
+                        )
+                      </span>
                     </span>
+                    <Tooltip
+                      content={`UCI Cleveland Cohort Mean: ${feat.cohort_average_value}. ${feat.plain_language_explanation}`}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Attribution details for ${feat.feature_name}`}
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                      >
+                        <Info className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </Tooltip>
                   </div>
                   {/* Bipolar centered divergence bar */}
                   <div className="col-span-5 grid grid-cols-2 items-center gap-0.5 rounded-md bg-slate-100/90 p-1">
@@ -112,7 +128,8 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
                 </div>
               );
             })}
-          </div>
+            </div>
+          </TooltipProvider>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full border-collapse text-left text-xs">

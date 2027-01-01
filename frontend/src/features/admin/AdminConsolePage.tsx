@@ -145,16 +145,40 @@ export const AdminConsolePage: React.FC = () => {
       </div>
 
       {!isAuthenticated && (
-        <Alert
-          severity="info"
-          title="Open Preview Mode — Protected Admin Actions Paused"
-          description="Live audit logs and user suspension endpoints stay gated server-side (zero 401 calls while auth is paused). Explore the audited model registry below or inspect calibration curves in Calibration Explorer."
-          action={
-            <Button size="sm" variant="outline" asChild>
-              <Link to="/models">Open Calibration &amp; Fairness Explorer</Link>
-            </Button>
-          }
-        />
+        <div className="space-y-4">
+          <Alert
+            severity="info"
+            title="Open Preview Mode — Protected Admin Actions Paused"
+            description="Live audit logs and user suspension endpoints stay gated server-side (zero 401 calls while auth is paused). Explore the audited model registry below or inspect calibration curves in Calibration Explorer."
+            action={
+              <Button size="sm" variant="outline" asChild>
+                <Link to="/models">Open Calibration &amp; Fairness Explorer</Link>
+              </Button>
+            }
+          />
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle as="h2" className="text-base">
+                Immutable Security Event Taxonomy (DEC-005 Audited)
+              </CardTitle>
+              <CardDescription>
+                Sample append-only PostgreSQL audit schema recorded automatically on protected mutations.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 text-xs sm:grid-cols-3">
+              {[
+                { code: 'SYNTHETIC_ASSESSMENT_CREATED', desc: 'Logs Task A score execution with RFC 9562 UUIDv7 correlation.' },
+                { code: 'CONSENT_GRANT_REVOKED', desc: 'Records patient revocation timestamp blocking clinician access.' },
+                { code: 'CLINICAL_NOTE_BLOCKED_DEC005', desc: 'Captures blocked free-text note attempts enforcing synthetic-only MVP.' },
+              ].map((ev) => (
+                <div key={ev.code} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                  <p className="font-mono text-[11px] font-bold text-slate-900">{ev.code}</p>
+                  <p className="mt-1 leading-relaxed text-slate-600">{ev.desc}</p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {error && <Alert severity="warning" title="Access Restricted" description={error} />}

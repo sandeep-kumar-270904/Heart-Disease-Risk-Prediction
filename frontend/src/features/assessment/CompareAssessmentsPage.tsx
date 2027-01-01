@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRightLeft, Printer } from 'lucide-react';
 import {
   Alert,
@@ -12,6 +12,8 @@ import {
   Select,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
+import { apiFetch } from '@/services/apiClient';
+import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse } from '@/types';
 
 const BIOMARKER_ROWS: Array<{
@@ -38,8 +40,36 @@ const BIOMARKER_ROWS: Array<{
 ];
 
 export const CompareAssessmentsPage: React.FC = () => {
-  const assessments = usePreviewAssessmentStore((s) => s.assessments);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const previewAssessments = usePreviewAssessmentStore((s) => s.assessments);
   const shapById = usePreviewAssessmentStore((s) => s.shapById);
+  const [liveRuns, setLiveRuns] = useState<AssessmentDetailResponse[]>([]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLiveRuns([]);
+      return;
+    }
+    let active = true;
+    (async () => {
+      try {
+        const res = await apiFetch<AssessmentDetailResponse[]>('/assessments');
+        if (active && Array.isArray(res)) {
+          setLiveRuns(res);
+        }
+      } catch {
+        // Ignore gracefully and retain preview fixtures
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  const assessments = useMemo(
+    () => (liveRuns.length > 0 ? [...liveRuns, ...previewAssessments] : previewAssessments),
+    [liveRuns, previewAssessments]
+  );
 
   const [runAId, setRunAId] = useState<string>(assessments[0]?.id ?? '');
   const [runBId, setRunBId] = useState<string>(assessments[2]?.id ?? assessments[1]?.id ?? '');
