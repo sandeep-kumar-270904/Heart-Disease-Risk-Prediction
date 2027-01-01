@@ -19,10 +19,68 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 );
 Card.displayName = 'Card';
 
-export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col space-y-2 p-6 pb-4', className)} {...props} />
-  )
+export interface CardHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+  readonly icon?: React.ReactNode;
+  readonly title?: React.ReactNode;
+  readonly titleAs?: 'h1' | 'h2' | 'h3' | 'h4';
+  readonly description?: React.ReactNode;
+  readonly action?: React.ReactNode;
+  readonly divided?: boolean;
+}
+
+export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
+  (
+    {
+      className,
+      icon,
+      title,
+      titleAs = 'h2',
+      description,
+      action,
+      divided = true,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const hasStructuredProps = title !== undefined || icon !== undefined || description !== undefined;
+
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          'flex items-start justify-between gap-4 p-6 pb-4',
+          divided && 'border-b border-border',
+          !hasStructuredProps && 'flex-col items-stretch space-y-2',
+          className
+        )}
+        {...props}
+      >
+        {hasStructuredProps ? (
+          <>
+            <div className="flex min-w-0 items-start gap-3">
+              {icon && (
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border bg-canvas text-primary"
+                >
+                  {icon}
+                </span>
+              )}
+              <div className="min-w-0 space-y-1">
+                {title !== undefined && <CardTitle as={titleAs}>{title}</CardTitle>}
+                {description !== undefined && <CardDescription>{description}</CardDescription>}
+                {children}
+              </div>
+            </div>
+            {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+          </>
+        ) : (
+          children
+        )}
+      </div>
+    );
+  }
 );
 CardHeader.displayName = 'CardHeader';
 
@@ -51,13 +109,13 @@ export const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('font-sans text-body text-muted', className)} {...props} />
+  <p ref={ref} className={cn('font-sans text-label text-muted', className)} {...props} />
 ));
 CardDescription.displayName = 'CardDescription';
 
 export const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('p-6 pt-0', className)} {...props} />
+    <div ref={ref} className={cn('p-6 pt-4', className)} {...props} />
   )
 );
 CardContent.displayName = 'CardContent';

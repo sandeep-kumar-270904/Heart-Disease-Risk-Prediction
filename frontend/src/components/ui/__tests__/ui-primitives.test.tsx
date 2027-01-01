@@ -31,6 +31,9 @@ describe('HeartXAI UI Component Library (WCAG 2.2 AA & Functionality)', () => {
         <Button variant="secondary">Cancel</Button>
         <Button variant="outline">Details</Button>
         <Button variant="ghost">Dismiss</Button>
+        <Button variant="icon" aria-label="Icon action">
+          *
+        </Button>
         <Button variant="danger">Delete</Button>
         <Button isLoading loadingText="Computing...">
           Submit

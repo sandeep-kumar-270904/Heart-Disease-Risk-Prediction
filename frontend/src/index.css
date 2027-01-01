@@ -109,3 +109,28 @@ kbd,
 pre {
   font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 }
+
+/* Unified Button family sizing: 40px desktop, 44px on touch devices */
+.hx-btn {
+  min-height: 40px;
+}
+
+.hx-btn-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (pointer: coarse) {
+  .hx-btn {
+    min-height: 44px;
+  }
+
+  .hx-btn-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

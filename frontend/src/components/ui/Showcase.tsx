@@ -6,10 +6,8 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
   Input,
   Modal,
   Select,
@@ -68,13 +66,12 @@ export const DesignSystemShowcase: React.FC = () => {
         </section>
 
         <section aria-labelledby="showcase-controls">
-          <Card elevated>
-            <CardHeader>
-              <CardTitle>Biomarker Form & Interactive Primitives</CardTitle>
-              <CardDescription>
-                Accessible inputs with unit affixes, tooltips, and Radix Select dropdowns.
-              </CardDescription>
-            </CardHeader>
+          <Card>
+            <CardHeader
+              icon={<Activity className="h-5 w-5" aria-hidden="true" />}
+              title="Biomarker Form & Interactive Primitives"
+              description="Accessible inputs with unit affixes, tooltips, and Radix Select dropdowns."
+            />
             <CardContent className="grid gap-6 md:grid-cols-2">
               <Input
                 label="Serum Cholesterol"

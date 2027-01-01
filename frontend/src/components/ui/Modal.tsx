@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
 
             <DialogPrimitive.Close
               aria-label="Close dialog"
-              className="inline-flex h-12 w-12 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="hx-btn-icon inline-flex shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-transform duration-150 hover:bg-canvas hover:border-primary hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </DialogPrimitive.Close>
