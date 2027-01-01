@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -9,8 +9,10 @@ import {
   ListChecks,
   Lock,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-react';
 import {
   Alert,
@@ -19,7 +21,7 @@ import {
   Card,
   CardContent,
   CardHeader,
-  Input,
+  SectionState,
 } from '@/components/ui';
 import { TechnicalDetailsDrawer } from '@/components/layout/TechnicalDetailsDrawer';
 import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
@@ -71,44 +73,49 @@ export const AdminConsolePage: React.FC = () => {
   const [logFilter, setLogFilter] = useState<string>('');
   const [eventTypesOpen, setEventTypesOpen] = useState<boolean>(false);
   const [copiedSha, setCopiedSha] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadAdminData = useCallback(async (): Promise<void> => {
     if (!isAuthenticated) {
       setModelCard(AUDITED_MODEL_TELEMETRY);
       setLogs([]);
       setUsers([]);
+      setError(null);
+      setIsLoading(false);
       return;
     }
 
-    let active = true;
-    (async () => {
-      try {
-        const [logsRes, usersRes, modelRes] = await Promise.all([
-          apiFetch<AuditRow[]>('/admin/audit-logs?limit=25'),
-          apiFetch<AdminUserRow[]>('/admin/users'),
-          apiFetch<ModelRegistryCard | ModelRegistryCard[]>('/admin/models'),
-        ]);
-        if (!active) return;
-        setLogs(Array.isArray(logsRes) ? logsRes : []);
-        setUsers(Array.isArray(usersRes) ? usersRes : []);
-        setModelCard(
-          modelRes && !Array.isArray(modelRes) && modelRes.model_version ? modelRes : null
-        );
-      } catch (err) {
-        if (!active) return;
-        setError(
-          err instanceof ApiClientError
-            ? err.message
-            : 'Administrator sign-in is required to view live account and audit logs.'
-        );
-      }
-    })();
-    return () => {
-      active = false;
-    };
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [logsRes, usersRes, modelRes] = await Promise.all([
+        apiFetch<AuditRow[]>('/admin/audit-logs?limit=25'),
+        apiFetch<AdminUserRow[]>('/admin/users'),
+        apiFetch<ModelRegistryCard | ModelRegistryCard[]>('/admin/models'),
+      ]);
+      setLogs(Array.isArray(logsRes) ? logsRes : []);
+      setUsers(Array.isArray(usersRes) ? usersRes : []);
+      setModelCard(
+        modelRes && !Array.isArray(modelRes) && modelRes.model_version ? modelRes : null
+      );
+    } catch (err) {
+      setLogs([]);
+      setUsers([]);
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Administrator sign-in is required to view live account and audit logs.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    void loadAdminData();
+  }, [loadAdminData]);
 
   const handleToggleUserStatus = async (target: AdminUserRow): Promise<void> => {
     setActionMsg(null);
@@ -147,6 +154,13 @@ export const AdminConsolePage: React.FC = () => {
         String(row.status_code).includes(q)
     );
   }, [logs, logFilter]);
+
+  const hasSearchQuery = logFilter.trim().length > 0;
+  const sectionErrorReason = error
+    ? error.includes('ADMINISTRATOR')
+      ? 'Administrator permissions are required to view this section.'
+      : error
+    : '';
 
   return (
     <div className="space-y-8">
@@ -187,70 +201,122 @@ export const AdminConsolePage: React.FC = () => {
       {actionMsg && <Alert severity="info" title="Account Updated" description={actionMsg} />}
 
       {/* 2. Model Registry */}
-      {modelCard && (
-        <Card className="overflow-hidden">
-          <CardHeader
-            icon={<Cpu className="h-5 w-5" aria-hidden="true" />}
-            title={`Active Model Registry (${modelCard.model_version})`}
-            description="Experimental retrospective classification model evaluated on held-out research data (non-diagnostic)."
-            action={
-              <Badge variant="low" className="font-mono">
-                Holdout N = {modelCard.holdout_test_metrics?.n_samples ?? 61}
-              </Badge>
-            }
-          />
-          <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-control border border-border bg-canvas p-4">
-              <p className="font-sans text-meta uppercase tracking-wider text-muted">Holdout AUROC</p>
-              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
-                {modelCard.holdout_test_metrics?.auroc?.toFixed(4) ?? '—'}
-              </p>
+      <Card className="overflow-hidden">
+        <CardHeader
+          icon={<Cpu className="h-5 w-5" aria-hidden="true" />}
+          title={`Active Model Registry (${modelCard?.model_version ?? 'v2.0.0'})`}
+          description="Experimental retrospective classification model evaluated on held-out research data (non-diagnostic)."
+          action={
+            <Badge variant="neutral" className="font-mono">
+              Small test set: {modelCard?.holdout_test_metrics?.n_samples ?? 61}
+            </Badge>
+          }
+        />
+        <CardContent className="pt-6">
+          {isLoading ? (
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label="Loading model registry metrics"
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-28 animate-pulse rounded-control border border-border bg-canvas"
+                />
+              ))}
             </div>
-            <div className="rounded-control border border-border bg-canvas p-4">
-              <p className="font-sans text-meta uppercase tracking-wider text-muted">Holdout Brier</p>
-              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
-                {modelCard.holdout_test_metrics?.brier_score?.toFixed(4) ?? '—'}
-              </p>
-            </div>
-            <div className="rounded-control border border-border bg-canvas p-4">
-              <p className="font-sans text-meta uppercase tracking-wider text-muted">
-                Calibration Error (ECE)
-              </p>
-              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
-                {modelCard.holdout_test_metrics?.ece?.toFixed(4) ?? '—'}
-              </p>
-            </div>
-            <div className="rounded-control border border-border bg-canvas p-4">
-              <p className="font-sans text-meta uppercase tracking-wider text-muted">
-                Artifact SHA-256
-              </p>
-              <div className="mt-2 flex items-center gap-2">
-                <p
-                  className="min-w-0 flex-1 truncate rounded-control border border-border bg-surface px-3 py-2 font-mono text-meta text-muted"
-                  title={modelCard.artifact_sha256}
-                >
-                  {modelCard.artifact_sha256 ?? '—'}
+          ) : error && !modelCard ? (
+            <SectionState
+              tone="warning"
+              icon={<ShieldAlert className="h-5 w-5" />}
+              title="Model registry unavailable"
+              reason={sectionErrorReason}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void loadAdminData()}>
+                  Retry
+                </Button>
+              }
+            />
+          ) : !modelCard ? (
+            <SectionState
+              icon={<Cpu className="h-5 w-5" />}
+              title="No active model loaded"
+              reason="No model benchmark card was returned by the server."
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void loadAdminData()}>
+                  Refresh registry
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
+                  Holdout AUROC
                 </p>
-                {modelCard.artifact_sha256 && (
-                  <Button
-                    variant="icon"
-                    size="icon"
-                    onClick={() => void handleCopySha(modelCard.artifact_sha256)}
-                    aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
-                    title={copiedSha ? 'Copied' : 'Copy SHA-256'}
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
+                  {modelCard.holdout_test_metrics?.auroc?.toFixed(4) ?? '—'}
+                </p>
+                <p className="mt-2 font-sans text-meta text-muted">
+                  How often positive cases rank above negative ones (1.00 = perfect).
+                </p>
+              </div>
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
+                  Holdout Brier
+                </p>
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
+                  {modelCard.holdout_test_metrics?.brier_score?.toFixed(4) ?? '—'}
+                </p>
+                <p className="mt-2 font-sans text-meta text-muted">
+                  Mean squared probability error vs actual outcomes (0.00 = exact).
+                </p>
+              </div>
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
+                  Calibration Error (ECE)
+                </p>
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
+                  {modelCard.holdout_test_metrics?.ece?.toFixed(4) ?? '—'}
+                </p>
+                <p className="mt-2 font-sans text-meta text-muted">
+                  Average confidence vs outcome gap (target under 0.05; small test set).
+                </p>
+              </div>
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
+                  Artifact SHA-256
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <p
+                    className="min-w-0 flex-1 truncate rounded-control border border-border bg-surface px-3 py-2 font-mono text-meta text-muted"
+                    title={modelCard.artifact_sha256}
                   >
-                    {copiedSha ? (
-                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                )}
+                    {modelCard.artifact_sha256 ?? '—'}
+                  </p>
+                  {modelCard.artifact_sha256 && (
+                    <Button
+                      variant="icon"
+                      size="icon"
+                      onClick={() => void handleCopySha(modelCard.artifact_sha256)}
+                      aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
+                      title={copiedSha ? 'Copied' : 'Copy SHA-256'}
+                    >
+                      {copiedSha ? (
+                        <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </CardContent>
+      </Card>
 
       {/* 3. Audit Log */}
       <Card>
@@ -260,54 +326,153 @@ export const AdminConsolePage: React.FC = () => {
           description="Permanent record of account and data-access events; editing or deleting entries is disabled."
           className="flex-col sm:flex-row sm:items-center"
           action={
-            <div className="w-full sm:w-72">
-              <Input
-                label="Filter Audit Events"
-                placeholder="Search event, role, endpoint..."
-                leftIcon={<Search className="h-4 w-4" />}
-                value={logFilter}
-                onChange={(e) => setLogFilter(e.target.value)}
-              />
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <div className="relative flex w-full items-center sm:w-72">
+                <label htmlFor="audit-search-input" className="sr-only">
+                  Filter Audit Events
+                </label>
+                <Search
+                  className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="audit-search-input"
+                  type="text"
+                  placeholder="Search event, role, endpoint..."
+                  value={logFilter}
+                  onChange={(e) => setLogFilter(e.target.value)}
+                  className="hx-btn w-full rounded-control border border-border bg-surface py-2 pl-10 pr-3 font-sans text-label text-ink placeholder:text-muted transition-colors hover:border-primary focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                />
+              </div>
+              {hasSearchQuery && (
+                <Button
+                  variant="icon"
+                  size="icon"
+                  aria-label="Clear audit search"
+                  title="Clear search"
+                  onClick={() => setLogFilter('')}
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              )}
             </div>
           }
         />
         <CardContent className="pt-6">
-          {filteredLogs.length === 0 ? (
-            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
-              {isAuthenticated
-                ? 'No audit events match the current filter.'
-                : 'Sign in with an administrator account to inspect recorded security events.'}
-            </p>
-          ) : (
-            <div className="overflow-x-auto rounded-control border border-border">
-              <table className="w-full border-collapse text-left font-sans text-label">
-                <thead>
-                  <tr className="border-b border-border bg-canvas text-ink">
-                    <th className="p-3 font-sans text-meta">Timestamp</th>
-                    <th className="p-3 font-sans text-meta">Role</th>
-                    <th className="p-3 font-sans text-meta">Action</th>
-                    <th className="p-3 font-sans text-meta">Endpoint</th>
-                    <th className="p-3 font-sans text-meta">Status</th>
+          <div className="overflow-x-auto rounded-control border border-border">
+            <table className="w-full border-collapse text-left font-sans text-label">
+              <thead>
+                <tr className="border-b border-border bg-canvas text-ink">
+                  <th className="p-3 font-sans text-meta">Timestamp</th>
+                  <th className="p-3 font-sans text-meta">Role</th>
+                  <th className="p-3 font-sans text-meta">Action</th>
+                  <th className="p-3 font-sans text-meta">Endpoint</th>
+                  <th className="p-3 font-sans text-meta">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {isLoading ? (
+                  [1, 2, 3].map((row) => (
+                    <tr key={row} aria-busy="true">
+                      <td colSpan={5} className="p-3">
+                        <div className="h-6 w-full animate-pulse rounded-control bg-canvas" />
+                      </td>
+                    </tr>
+                  ))
+                ) : hasSearchQuery && filteredLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        icon={<Search className="h-5 w-5" />}
+                        title="No matching audit events"
+                        reason={`No recorded audit events matched "${logFilter}".`}
+                        action={
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setLogFilter('')}
+                          >
+                            Clear search
+                          </Button>
+                        }
+                      />
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredLogs.map((row) => (
+                ) : error ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        tone="warning"
+                        icon={<ShieldAlert className="h-5 w-5" />}
+                        title="Unable to load audit log"
+                        reason={sectionErrorReason}
+                        action={
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void loadAdminData()}
+                          >
+                            Retry
+                          </Button>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : !isAuthenticated ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        icon={<Lock className="h-5 w-5" />}
+                        title="Preview mode active"
+                        reason="Sign in with an administrator account to inspect recorded security events. No simulated audit rows are shown."
+                        action={
+                          <Button variant="secondary" size="sm" asChild>
+                            <Link to="/login">Sign in as administrator</Link>
+                          </Button>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : filteredLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        icon={<ShieldCheck className="h-5 w-5" />}
+                        title="No audit events yet"
+                        reason="Protected account, assessment, and sharing actions will appear here automatically."
+                        action={
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void loadAdminData()}
+                          >
+                            Refresh audit log
+                          </Button>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  filteredLogs.map((row) => (
                     <tr key={row.id} className="transition-colors hover:bg-canvas">
                       <td className="p-3 font-mono text-meta text-muted">{row.timestamp}</td>
                       <td className="p-3 font-sans text-label text-ink">{row.role}</td>
                       <td className="p-3 font-sans text-label text-ink">{row.action_type}</td>
                       <td className="p-3 font-mono text-meta text-muted">{row.endpoint}</td>
                       <td className="p-3">
-                        <Badge variant={row.status_code < 400 ? 'low' : 'elevated'} className="font-mono">
+                        <Badge
+                          variant={row.status_code < 400 ? 'low' : 'elevated'}
+                          className="font-mono"
+                        >
                           {row.status_code}
                         </Badge>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
 
@@ -324,26 +489,78 @@ export const AdminConsolePage: React.FC = () => {
           }
         />
         <CardContent className="pt-6">
-          {users.length === 0 ? (
-            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
-              {isAuthenticated
-                ? 'No demonstration user accounts found.'
-                : 'Sign in with an administrator account to view and manage demonstration users.'}
-            </p>
-          ) : (
-            <div className="overflow-x-auto rounded-control border border-border">
-              <table className="w-full border-collapse text-left font-sans text-label">
-                <thead>
-                  <tr className="border-b border-border bg-canvas text-ink">
-                    <th className="p-3 font-sans text-meta">Demo Email</th>
-                    <th className="p-3 font-sans text-meta">Role</th>
-                    <th className="p-3 font-sans text-meta">Region</th>
-                    <th className="p-3 font-sans text-meta">Status</th>
-                    <th className="p-3 font-sans text-meta">Action</th>
+          <div className="overflow-x-auto rounded-control border border-border">
+            <table className="w-full border-collapse text-left font-sans text-label">
+              <thead>
+                <tr className="border-b border-border bg-canvas text-ink">
+                  <th className="p-3 font-sans text-meta">Demo Email</th>
+                  <th className="p-3 font-sans text-meta">Role</th>
+                  <th className="p-3 font-sans text-meta">Region</th>
+                  <th className="p-3 font-sans text-meta">Status</th>
+                  <th className="p-3 font-sans text-meta">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {isLoading ? (
+                  [1, 2, 3].map((row) => (
+                    <tr key={row} aria-busy="true">
+                      <td colSpan={5} className="p-3">
+                        <div className="h-6 w-full animate-pulse rounded-control bg-canvas" />
+                      </td>
+                    </tr>
+                  ))
+                ) : error ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        tone="warning"
+                        icon={<ShieldAlert className="h-5 w-5" />}
+                        title="Unable to load user accounts"
+                        reason={sectionErrorReason}
+                        action={
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void loadAdminData()}
+                          >
+                            Retry
+                          </Button>
+                        }
+                      />
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {users.map((u) => {
+                ) : !isAuthenticated ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        icon={<Users className="h-5 w-5" />}
+                        title="Preview mode active"
+                        reason="Sign in with an administrator account to view and manage demonstration users."
+                        action={
+                          <Button variant="secondary" size="sm" asChild>
+                            <Link to="/login">Sign in as administrator</Link>
+                          </Button>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : users.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-4">
+                      <SectionState
+                        icon={<Users className="h-5 w-5" />}
+                        title="No demonstration user accounts"
+                        reason="No seeded or registered demonstration accounts were found."
+                        action={
+                          <Button variant="secondary" size="sm" asChild>
+                            <Link to="/register">Create Demo Account</Link>
+                          </Button>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  users.map((u) => {
                     const isSelf = currentUser?.id === u.id;
                     return (
                       <tr key={u.id} className="transition-colors hover:bg-canvas">
@@ -374,11 +591,11 @@ export const AdminConsolePage: React.FC = () => {
                         </td>
                       </tr>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
 

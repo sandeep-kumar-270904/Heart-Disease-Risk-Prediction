@@ -90,11 +90,14 @@ export const ModelExplorerPage: React.FC = () => {
               </Badge>
             }
           />
-          <CardContent className="grid grid-cols-3 gap-4 pt-6">
+          <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase text-muted">AUROC</p>
               <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.auroc.toFixed(4)}
+              </p>
+              <p className="mt-2 font-sans text-meta text-muted">
+                How often positive cases rank above negative ones.
               </p>
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
@@ -102,11 +105,17 @@ export const ModelExplorerPage: React.FC = () => {
               <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.brier_score.toFixed(4)}
               </p>
+              <p className="mt-2 font-sans text-meta text-muted">
+                Mean squared gap between predicted probability and outcome.
+              </p>
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase text-muted">10-Bin ECE</p>
               <p className="mt-1 font-mono text-heading tabular-clinical text-primary">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.ece.toFixed(4)}
+              </p>
+              <p className="mt-2 font-sans text-meta text-muted">
+                Average gap between confidence and outcomes (target under 0.05).
               </p>
             </div>
           </CardContent>
@@ -119,15 +128,18 @@ export const ModelExplorerPage: React.FC = () => {
             description="Strictly isolated test split; ECE (0.1120) exceeds provisional 0.05 target."
             action={
               <Badge variant="neutral" className="font-mono">
-                N = {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.n_samples}
+                Small test set: {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.n_samples}
               </Badge>
             }
           />
-          <CardContent className="grid grid-cols-3 gap-4 pt-6">
+          <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase text-muted">AUROC</p>
               <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.auroc.toFixed(4)}
+              </p>
+              <p className="mt-2 font-sans text-meta text-muted">
+                How often positive cases rank above negative ones.
               </p>
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
@@ -135,11 +147,17 @@ export const ModelExplorerPage: React.FC = () => {
               <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.brier_score.toFixed(4)}
               </p>
+              <p className="mt-2 font-sans text-meta text-muted">
+                Mean squared gap between predicted probability and outcome.
+              </p>
             </div>
             <div className="rounded-control border border-warning-ink bg-warning-surface p-4">
               <p className="font-sans text-meta uppercase text-warning-ink">10-Bin ECE</p>
               <p className="mt-1 font-mono text-heading tabular-clinical text-warning-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.ece.toFixed(4)}
+              </p>
+              <p className="mt-2 font-sans text-meta text-warning-ink">
+                Average gap between confidence and outcomes; above 0.05 target.
               </p>
             </div>
           </CardContent>

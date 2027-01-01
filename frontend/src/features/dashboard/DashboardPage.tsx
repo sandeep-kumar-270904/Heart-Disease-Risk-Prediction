@@ -10,17 +10,19 @@ import {
   Gauge,
   History,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Sliders,
   Stethoscope,
 } from 'lucide-react';
 import {
-  Alert,
   Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
+  SectionState,
+  SkeletonRows,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
@@ -449,9 +451,33 @@ export const DashboardPage: React.FC = () => {
         />
 
         <CardContent className="space-y-4 pt-6">
-          {loadError && <Alert severity="warning" title="History Notice" description={loadError} />}
-
-          <div className="grid gap-4 md:grid-cols-2">
+          {isLoadingRuns ? (
+            <SkeletonRows rows={3} label="Loading synthetic runs" />
+          ) : loadError ? (
+            <SectionState
+              tone="warning"
+              icon={<ShieldAlert className="h-5 w-5" />}
+              title="Unable to load saved runs"
+              reason={loadError}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void loadLiveAssessments()}>
+                  Retry
+                </Button>
+              }
+            />
+          ) : displayedRuns.length === 0 ? (
+            <SectionState
+              icon={<History className="h-5 w-5" />}
+              title="No assessment runs recorded"
+              reason="Complete a guided 13-measurement synthetic assessment to see scores here."
+              action={
+                <Button variant="primary" size="sm" asChild>
+                  <Link to="/intake">Start New Assessment</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
             {displayedRuns.slice(0, 6).map((item) => (
               <div
                 key={item.id}
@@ -480,7 +506,8 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   BookOpen,
   Building2,
   Check,
@@ -24,9 +25,11 @@ import {
   CardContent,
   CardHeader,
   Input,
+  SectionState,
   Select,
+  SkeletonRows,
 } from '@/components/ui';
-import { apiFetch } from '@/services/apiClient';
+import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { copyToClipboard } from '@/lib/clipboard';
 import type {
@@ -56,6 +59,7 @@ export const DirectoryPage: React.FC = () => {
   const [city, setCity] = useState<string>('');
   const [biomarkerFilter, setBiomarkerFilter] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [doctors, setDoctors] = useState<DoctorProfileDto[]>([]);
@@ -73,6 +77,7 @@ export const DirectoryPage: React.FC = () => {
     biomarkerQuery: string
   ): Promise<void> => {
     setIsLoading(true);
+    setLoadError(null);
     const params = new URLSearchParams();
     if (selectedCountry) params.set('country_code', selectedCountry);
     if (cityQuery.trim()) params.set('city', cityQuery.trim());
@@ -94,11 +99,14 @@ export const DirectoryPage: React.FC = () => {
       setHospitals(Array.isArray(hosps) ? hosps : []);
       setInsuranceList(Array.isArray(ins) ? ins : []);
       setResources(Array.isArray(edu) ? edu : []);
-    } catch {
+    } catch (err) {
       setDoctors([]);
       setHospitals([]);
       setInsuranceList([]);
       setResources([]);
+      setLoadError(
+        err instanceof ApiClientError ? err.message : 'Unable to reach directory service.'
+      );
     } finally {
       setIsLoading(false);
     }
@@ -307,33 +315,45 @@ export const DirectoryPage: React.FC = () => {
               />
               <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
-                  <div className="space-y-4" aria-label="Loading specialists">
-                    {[1, 2].map((n) => (
-                      <div
-                        key={n}
-                        className="h-24 animate-pulse rounded-control border border-border bg-canvas"
-                      />
-                    ))}
-                  </div>
+                  <SkeletonRows rows={2} label="Loading specialists" />
+                ) : loadError ? (
+                  <SectionState
+                    tone="warning"
+                    icon={<AlertTriangle className="h-5 w-5" />}
+                    title="Specialists unavailable"
+                    reason={loadError}
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void loadDirectory(country, city, biomarkerFilter)}
+                      >
+                        Retry
+                      </Button>
+                    }
+                  />
                 ) : doctors.length === 0 ? (
-                  <div className="rounded-control border border-dashed border-border bg-canvas p-6 text-center">
-                    <p className="font-sans text-label text-muted">
-                      No specialists matched current filters.
-                    </p>
-                    {city.trim() && (
+                  <SectionState
+                    icon={<Stethoscope className="h-5 w-5" />}
+                    title={city.trim() ? 'No matching specialists' : 'No specialists listed'}
+                    reason={
+                      city.trim()
+                        ? `No cardiology specialists matched "${city}" in region ${country}.`
+                        : `No demonstration specialists are seeded for region ${country}.`
+                    }
+                    action={
                       <Button
                         size="sm"
-                        variant="outline"
-                        className="mt-4"
+                        variant="secondary"
                         onClick={() => {
                           setCity('');
                           void loadDirectory(country, '', biomarkerFilter);
                         }}
                       >
-                        Clear City Filter
+                        {city.trim() ? 'Clear City Filter' : 'Refresh directory'}
                       </Button>
-                    )}
-                  </div>
+                    }
+                  />
                 ) : (
                   doctors.map((doc) => (
                     <article
@@ -387,20 +407,45 @@ export const DirectoryPage: React.FC = () => {
               />
               <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
-                  <div className="space-y-4" aria-label="Loading facilities">
-                    {[1, 2].map((n) => (
-                      <div
-                        key={n}
-                        className="h-24 animate-pulse rounded-control border border-border bg-canvas"
-                      />
-                    ))}
-                  </div>
+                  <SkeletonRows rows={2} label="Loading facilities" />
+                ) : loadError ? (
+                  <SectionState
+                    tone="warning"
+                    icon={<AlertTriangle className="h-5 w-5" />}
+                    title="Facilities unavailable"
+                    reason={loadError}
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void loadDirectory(country, city, biomarkerFilter)}
+                      >
+                        Retry
+                      </Button>
+                    }
+                  />
                 ) : hospitals.length === 0 ? (
-                  <div className="rounded-control border border-dashed border-border bg-canvas p-6 text-center">
-                    <p className="font-sans text-label text-muted">
-                      No facilities matched current filters.
-                    </p>
-                  </div>
+                  <SectionState
+                    icon={<Building2 className="h-5 w-5" />}
+                    title={city.trim() ? 'No matching hospitals' : 'No facilities listed'}
+                    reason={
+                      city.trim()
+                        ? `No emergency cardiac facilities matched "${city}" in region ${country}.`
+                        : `No demonstration facilities are seeded for region ${country}.`
+                    }
+                    action={
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setCity('');
+                          void loadDirectory(country, '', biomarkerFilter);
+                        }}
+                      >
+                        {city.trim() ? 'Clear City Filter' : 'Refresh directory'}
+                      </Button>
+                    }
+                  />
                 ) : (
                   hospitals.map((hosp) => {
                     const copyKey = `hosp-${hosp.id}`;
@@ -456,10 +501,47 @@ export const DirectoryPage: React.FC = () => {
           aria-labelledby="tab-insurance"
           className="grid gap-6 md:grid-cols-2 xl:gap-8"
         >
-          {insuranceList.length === 0 ? (
+          {isLoading ? (
+            <div className="md:col-span-2">
+              <SkeletonRows rows={2} label="Loading coverage guidance" />
+            </div>
+          ) : loadError ? (
             <Card className="md:col-span-2">
-              <CardContent className="p-8 text-center font-sans text-body text-muted">
-                No coverage guidance records loaded for {country}.
+              <CardContent className="p-6">
+                <SectionState
+                  tone="warning"
+                  icon={<AlertTriangle className="h-5 w-5" />}
+                  title="Coverage guidance unavailable"
+                  reason={loadError}
+                  action={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void loadDirectory(country, city, biomarkerFilter)}
+                    >
+                      Retry
+                    </Button>
+                  }
+                />
+              </CardContent>
+            </Card>
+          ) : insuranceList.length === 0 ? (
+            <Card className="md:col-span-2">
+              <CardContent className="p-6">
+                <SectionState
+                  icon={<FileCheck2 className="h-5 w-5" />}
+                  title="No coverage records listed"
+                  reason={`No preventative coverage records loaded for region ${country}.`}
+                  action={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void loadDirectory(country, city, biomarkerFilter)}
+                    >
+                      Refresh directory
+                    </Button>
+                  }
+                />
               </CardContent>
             </Card>
           ) : (
@@ -540,10 +622,51 @@ export const DirectoryPage: React.FC = () => {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 xl:gap-8">
-            {resources.length === 0 ? (
+            {isLoading ? (
+              <div className="md:col-span-2">
+                <SkeletonRows rows={2} label="Loading biomarker guides" />
+              </div>
+            ) : loadError ? (
               <Card className="md:col-span-2">
-                <CardContent className="p-8 text-center font-sans text-body text-muted">
-                  No educational resources found for the selected filter.
+                <CardContent className="p-6">
+                  <SectionState
+                    tone="warning"
+                    icon={<AlertTriangle className="h-5 w-5" />}
+                    title="Biomarker guides unavailable"
+                    reason={loadError}
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void loadDirectory(country, city, biomarkerFilter)}
+                      >
+                        Retry
+                      </Button>
+                    }
+                  />
+                </CardContent>
+              </Card>
+            ) : resources.length === 0 ? (
+              <Card className="md:col-span-2">
+                <CardContent className="p-6">
+                  <SectionState
+                    icon={<BookOpen className="h-5 w-5" />}
+                    title={biomarkerFilter ? 'No matching biomarker guides' : 'No education guides listed'}
+                    reason={
+                      biomarkerFilter
+                        ? `No educational guides matched biomarker "${biomarkerFilter}".`
+                        : 'No biomarker literacy guides were loaded.'
+                    }
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setBiomarkerFilter('')}
+                      >
+                        {biomarkerFilter ? 'Show all guides' : 'Refresh guides'}
+                      </Button>
+                    }
+                  />
                 </CardContent>
               </Card>
             ) : (

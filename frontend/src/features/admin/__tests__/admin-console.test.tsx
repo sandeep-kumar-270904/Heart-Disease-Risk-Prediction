@@ -100,7 +100,19 @@ describe('Milestone 17: Admin Console, User Oversight & Model Registry View', ()
     );
 
     expect(await screen.findByText(/Active Model Registry \(v2\.0\.0\)/i)).toBeInTheDocument();
+    expect(screen.getByText('Small test set: 61')).toBeInTheDocument();
+    expect(screen.getByText(/How often positive cases rank above negative ones/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mean squared probability error vs actual outcomes/i)).toBeInTheDocument();
+    expect(screen.getByText(/Average confidence vs outcome gap/i)).toBeInTheDocument();
     expect(screen.getByText('0.9502')).toBeInTheDocument();
+    expect(screen.getByText('SYNTHETIC_ASSESSMENT_CREATED')).toBeInTheDocument();
+
+    // Filter Audit Log -> no results state + Clear search button
+    const searchInput = screen.getByLabelText(/Filter Audit Events/i);
+    await userEvent.type(searchInput, 'NONEXISTENT_ACTION');
+    expect(await screen.findByText(/No matching audit events/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Clear audit search/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Clear audit search/i }));
     expect(screen.getByText('SYNTHETIC_ASSESSMENT_CREATED')).toBeInTheDocument();
 
     const suspendButtons = screen.getAllByRole('button', { name: 'Suspend' });
@@ -184,6 +196,47 @@ describe('Milestone 17: Admin Console, User Oversight & Model Registry View', ()
     expect(writeText).toHaveBeenCalledWith(
       '5f7ef04726fd985109a44927f8718697a94e096dd0734473da3246e3d4372086'
     );
+
+    // Table column headers stay rendered in preview state with no invented audit records
+    expect(screen.getByRole('columnheader', { name: 'Timestamp' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Demo Email' })).toBeInTheDocument();
+    expect(screen.getAllByText(/Preview mode active/i)).toHaveLength(2);
+    expect(screen.getByText('Small test set: 61')).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('renders empty table states with column headers, icon, title, reason, and single action', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              model_version: 'v2.0.0',
+              holdout_test_metrics: { n_samples: 61, auroc: 0.9502, brier_score: 0.0927, ece: 0.112 },
+            }),
+            { status: 200 }
+          )
+        )
+    );
+
+    const { container } = render(
+      <MemoryRouter>
+        <AdminConsolePage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText(/No audit events yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/No demonstration user accounts/i)).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Timestamp' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Demo Email' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Refresh audit log/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Create Demo Account/i })).toBeInTheDocument();
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();

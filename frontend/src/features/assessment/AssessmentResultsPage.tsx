@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { Activity, ArrowRightLeft, Download, Printer, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowRightLeft, Download, Printer, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -8,6 +8,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  SectionState,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { ApiClientError, apiFetch, apiFetchBlob } from '@/services/apiClient';
@@ -82,14 +83,35 @@ export const AssessmentResultsPage: React.FC = () => {
   }, [id, isAuthenticated, previewAssessments, previewShapById]);
 
   if (loadError && !assessment) {
-    return <Alert severity="warning" title="Assessment Unavailable" description={loadError} />;
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <SectionState
+            tone="warning"
+            icon={<ShieldAlert className="h-5 w-5" />}
+            title="Assessment unavailable"
+            reason={loadError}
+            action={
+              <Button variant="secondary" size="sm" asChild>
+                <Link to="/dashboard">Back to Workspace</Link>
+              </Button>
+            }
+          />
+        </CardContent>
+      </Card>
+    );
   }
 
   if (!assessment) {
     return (
       <Card>
-        <CardContent className="py-12 text-center font-sans text-body text-muted">
-          Loading Task A assessment results...
+        <CardContent className="space-y-6 p-6" role="status" aria-busy="true" aria-label="Loading assessment results">
+          <div className="h-12 w-2/3 animate-pulse rounded-control bg-canvas" />
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-24 animate-pulse rounded-control border border-border bg-canvas" />
+            ))}
+          </div>
         </CardContent>
       </Card>
     );

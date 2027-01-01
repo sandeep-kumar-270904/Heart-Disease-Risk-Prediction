@@ -1,6 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, KeyRound, ShieldCheck, ShieldOff, Stethoscope } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Clock,
+  KeyRound,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldOff,
+  Stethoscope,
+} from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -9,6 +17,8 @@ import {
   CardContent,
   CardHeader,
   Input,
+  SectionState,
+  SkeletonRows,
 } from '@/components/ui';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
@@ -28,31 +38,43 @@ export const DoctorPortalPage: React.FC = () => {
   const [grants, setGrants] = useState<GrantSummary[]>([]);
   const [sharedAssessments, setSharedAssessments] = useState<AssessmentDetailResponse[]>([]);
   const [doctorIdInput, setDoctorIdInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const isClinician = user?.role === 'CLINICIAN';
 
-  useEffect(() => {
+  const loadConsentRecords = useCallback(async (): Promise<void> => {
     if (!isAuthenticated) {
       setGrants([]);
       setSharedAssessments([]);
+      setLoadError(null);
+      setIsLoading(false);
       return;
     }
 
-    (async () => {
-      try {
-        if (isClinician) {
-          const shared = await apiFetch<AssessmentDetailResponse[]>('/consents/doctor/shared');
-          setSharedAssessments(Array.isArray(shared) ? shared : []);
-        } else {
-          const myGrants = await apiFetch<GrantSummary[]>('/consents');
-          setGrants(Array.isArray(myGrants) ? myGrants : []);
-        }
-      } catch {
-        // Handled cleanly
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      if (isClinician) {
+        const shared = await apiFetch<AssessmentDetailResponse[]>('/consents/doctor/shared');
+        setSharedAssessments(Array.isArray(shared) ? shared : []);
+      } else {
+        const myGrants = await apiFetch<GrantSummary[]>('/consents');
+        setGrants(Array.isArray(myGrants) ? myGrants : []);
       }
-    })();
+    } catch (err) {
+      setLoadError(
+        err instanceof ApiClientError ? err.message : 'Unable to load sharing records.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, [isAuthenticated, isClinician]);
+
+  useEffect(() => {
+    void loadConsentRecords();
+  }, [loadConsentRecords]);
 
   const handleIssueGrant = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
@@ -185,10 +207,42 @@ export const DoctorPortalPage: React.FC = () => {
               }
             />
             <CardContent className="space-y-4 pt-6">
-              {grants.length === 0 ? (
-                <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
-                  No clinician consent grants issued.
-                </p>
+              {isLoading ? (
+                <SkeletonRows rows={2} label="Loading clinician grants" />
+              ) : loadError ? (
+                <SectionState
+                  tone="warning"
+                  icon={<ShieldAlert className="h-5 w-5" />}
+                  title="Unable to load sharing grants"
+                  reason={loadError}
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => void loadConsentRecords()}>
+                      Retry
+                    </Button>
+                  }
+                />
+              ) : !isAuthenticated ? (
+                <SectionState
+                  icon={<KeyRound className="h-5 w-5" />}
+                  title="Preview mode active"
+                  reason="Sign in with a synthetic patient account to create and inspect 72-hour sharing links."
+                  action={
+                    <Button variant="secondary" size="sm" asChild>
+                      <Link to="/login">Sign in</Link>
+                    </Button>
+                  }
+                />
+              ) : grants.length === 0 ? (
+                <SectionState
+                  icon={<Clock className="h-5 w-5" />}
+                  title="No sharing grants yet"
+                  reason="Use the form above to grant a verified clinician temporary 72-hour view access."
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => void loadConsentRecords()}>
+                      Refresh list
+                    </Button>
+                  }
+                />
               ) : (
                 grants.map((grant) => (
                   <div
@@ -231,10 +285,31 @@ export const DoctorPortalPage: React.FC = () => {
             description="Read-only synthetic review view. Free-text clinician notes are disabled in this synthetic demonstration."
           />
           <CardContent className="space-y-4 pt-6">
-            {sharedAssessments.length === 0 ? (
-              <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
-                No active consented assessments shared.
-              </p>
+            {isLoading ? (
+              <SkeletonRows rows={2} label="Loading consented assessments" />
+            ) : loadError ? (
+              <SectionState
+                tone="warning"
+                icon={<ShieldAlert className="h-5 w-5" />}
+                title="Unable to load shared assessments"
+                reason={loadError}
+                action={
+                  <Button variant="secondary" size="sm" onClick={() => void loadConsentRecords()}>
+                    Retry
+                  </Button>
+                }
+              />
+            ) : sharedAssessments.length === 0 ? (
+              <SectionState
+                icon={<Stethoscope className="h-5 w-5" />}
+                title="No shared assessments yet"
+                reason="Patient records shared with this clinician account during an active 72-hour window will appear here."
+                action={
+                  <Button variant="secondary" size="sm" onClick={() => void loadConsentRecords()}>
+                    Refresh shared records
+                  </Button>
+                }
+              />
             ) : (
               sharedAssessments.map((item) => (
                 <div
