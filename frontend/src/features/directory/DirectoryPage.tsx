@@ -135,26 +135,24 @@ export const DirectoryPage: React.FC = () => {
   const hasActiveFilter = city.trim().length > 0 || country !== defaultCountry;
 
   return (
-    <div className="space-y-8 xl:space-y-10">
-      {/* Compact Page Header with Inline Governance Metadata (Above-the-Fold Priority) */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-5">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Complete Care Hub &amp; Regional Directory
-            </h1>
-          </div>
-          <p className="max-w-2xl text-sm text-slate-600">
+    <div className="space-y-8">
+      {/* Compact Page Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">
+            Complete Care Hub &amp; Regional Directory
+          </h1>
+          <p className="max-w-2xl font-sans text-body text-muted">
             Curated synthetic specialists, emergency cardiac facilities, preventative coverage
             checklists, and biomarker literacy guides for region{' '}
-            <span className="font-mono font-semibold text-slate-800">{country}</span>.
+            <span className="font-mono text-meta text-ink">{country}</span>.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="neutral">Synthetic Seeded Registry (DEC-004)</Badge>
           <Badge
             variant="verified"
-            icon={<Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+            icon={<Globe className="h-4 w-4 shrink-0" aria-hidden="true" />}
           >
             Region Adapter: {country}
           </Badge>
@@ -165,7 +163,7 @@ export const DirectoryPage: React.FC = () => {
       <div
         role="tablist"
         aria-label="Care Hub Sections"
-        className="inline-flex w-full flex-wrap gap-1 rounded-2xl border border-slate-200/90 bg-slate-100/85 p-1.5 sm:w-auto"
+        className="inline-flex w-full flex-wrap gap-1 rounded-control border border-border bg-surface p-1 sm:w-auto"
       >
         {[
           {
@@ -199,20 +197,20 @@ export const DirectoryPage: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
               className={cn(
-                'inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-150 sm:flex-initial',
+                'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 py-2 font-sans text-label transition-colors duration-150 sm:flex-initial',
                 isSelected
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
-                  : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                  ? 'bg-primary text-surface'
+                  : 'bg-surface text-muted hover:bg-canvas hover:text-ink'
               )}
             >
-              <span className={cn(isSelected ? 'text-sky-600' : 'text-slate-500')}>{tab.icon}</span>
+              <span>{tab.icon}</span>
               <span>{tab.label}</span>
               <span
                 className={cn(
-                  'rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-clinical',
+                  'rounded-control border px-2 py-1 font-mono text-meta tabular-clinical',
                   isSelected
-                    ? 'bg-sky-50 text-sky-800 ring-1 ring-sky-200/80'
-                    : 'bg-slate-200/70 text-slate-700'
+                    ? 'border-surface bg-surface text-primary'
+                    : 'border-border bg-canvas text-ink'
                 )}
               >
                 {tab.count}
@@ -227,11 +225,11 @@ export const DirectoryPage: React.FC = () => {
           id="panel-providers"
           role="tabpanel"
           aria-labelledby="tab-providers"
-          className="space-y-7"
+          className="space-y-8"
         >
           {/* Compact Single-Row Toolbar Filter */}
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -257,7 +255,7 @@ export const DirectoryPage: React.FC = () => {
                     placeholder="Filter by city (e.g., Boston, New Delhi, London)"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    leftIcon={<MapPin className="h-4 w-4 text-slate-400" />}
+                    leftIcon={<MapPin className="h-4 w-4 text-muted" />}
                   />
                 </div>
                 <div className="flex items-center gap-2 sm:col-span-3 sm:justify-end">
@@ -279,7 +277,7 @@ export const DirectoryPage: React.FC = () => {
                         setCountry(defaultCountry);
                         void loadDirectory(defaultCountry, '', biomarkerFilter);
                       }}
-                      leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                      leftIcon={<RotateCcw className="h-4 w-4" />}
                     >
                       Reset
                     </Button>
@@ -291,14 +289,14 @@ export const DirectoryPage: React.FC = () => {
 
           <div className="grid gap-6 lg:grid-cols-2 xl:gap-8">
             {/* Specialist Directory */}
-            <Card elevated>
-              <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-100 pb-4">
-                <div className="min-w-0 space-y-0.5">
-                  <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <Stethoscope className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 border-b border-border pb-4">
+                <div className="min-w-0 space-y-1">
+                  <CardTitle as="h2" className="flex items-center gap-2">
+                    <Stethoscope className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                     <span>Cardiology Specialists</span>
                   </CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardDescription>
                     Synthetic clinical reviewers synced to region {country}.
                   </CardDescription>
                 </div>
@@ -306,26 +304,26 @@ export const DirectoryPage: React.FC = () => {
                   {doctors.length} listed
                 </Badge>
               </CardHeader>
-              <CardContent className="space-y-4 pt-5">
+              <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
-                  <div className="space-y-3" aria-label="Loading specialists">
+                  <div className="space-y-4" aria-label="Loading specialists">
                     {[1, 2].map((n) => (
                       <div
                         key={n}
-                        className="h-24 animate-pulse rounded-xl border border-slate-200/70 bg-slate-50"
+                        className="h-24 animate-pulse rounded-control border border-border bg-canvas"
                       />
                     ))}
                   </div>
                 ) : doctors.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
-                    <p className="text-sm font-medium text-slate-700">
+                  <div className="rounded-control border border-dashed border-border bg-canvas p-6 text-center">
+                    <p className="font-sans text-label text-muted">
                       No specialists matched current filters.
                     </p>
                     {city.trim() && (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="mt-3"
+                        className="mt-4"
                         onClick={() => {
                           setCity('');
                           void loadDirectory(country, '', biomarkerFilter);
@@ -339,32 +337,29 @@ export const DirectoryPage: React.FC = () => {
                   doctors.map((doc) => (
                     <article
                       key={doc.id}
-                      className="group rounded-xl border border-slate-200/90 bg-white p-4 transition-all duration-150 hover:border-sky-300/90 hover:shadow-sm"
+                      className="rounded-control border border-border bg-canvas p-4 transition-colors duration-150 hover:border-primary"
                     >
-                      <div className="flex items-start gap-3.5">
+                      <div className="flex items-start gap-4">
                         <div
                           aria-hidden="true"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-200/80 bg-sky-50 font-display text-xs font-bold text-sky-800"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border bg-surface font-mono text-meta text-primary"
                         >
                           {getDoctorInitials(doc.full_name)}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="truncate font-display text-sm font-semibold text-slate-900">
+                            <p className="truncate font-sans text-label text-ink">
                               {doc.full_name}
                             </p>
-                            <Badge variant="verified" hideDefaultIcon className="shrink-0">
+                            <Badge variant="verified" hideDefaultIcon className="shrink-0 font-mono">
                               {doc.country_code}
                             </Badge>
                           </div>
-                          <p className="mt-0.5 text-xs font-medium text-sky-700">
+                          <p className="mt-1 font-sans text-meta text-primary">
                             {doc.specialization}
                           </p>
-                          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-600">
-                            <MapPin
-                              className="h-3.5 w-3.5 shrink-0 text-slate-400"
-                              aria-hidden="true"
-                            />
+                          <p className="mt-2 inline-flex items-center gap-2 font-sans text-meta text-muted">
+                            <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                             <span className="truncate">
                               {doc.hospital_affiliation} • {doc.city}
                             </span>
@@ -378,14 +373,14 @@ export const DirectoryPage: React.FC = () => {
             </Card>
 
             {/* Cardiac Facilities */}
-            <Card elevated>
-              <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-100 pb-4">
-                <div className="min-w-0 space-y-0.5">
-                  <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <Building2 className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 border-b border-border pb-4">
+                <div className="min-w-0 space-y-1">
+                  <CardTitle as="h2" className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                     <span>Cardiac Emergency Hospitals</span>
                   </CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardDescription>
                     Accredited synthetic emergency facilities for region {country}.
                   </CardDescription>
                 </div>
@@ -393,19 +388,19 @@ export const DirectoryPage: React.FC = () => {
                   {hospitals.length} listed
                 </Badge>
               </CardHeader>
-              <CardContent className="space-y-4 pt-5">
+              <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
-                  <div className="space-y-3" aria-label="Loading facilities">
+                  <div className="space-y-4" aria-label="Loading facilities">
                     {[1, 2].map((n) => (
                       <div
                         key={n}
-                        className="h-24 animate-pulse rounded-xl border border-slate-200/70 bg-slate-50"
+                        className="h-24 animate-pulse rounded-control border border-border bg-canvas"
                       />
                     ))}
                   </div>
                 ) : hospitals.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
-                    <p className="text-sm font-medium text-slate-700">
+                  <div className="rounded-control border border-dashed border-border bg-canvas p-6 text-center">
+                    <p className="font-sans text-label text-muted">
                       No facilities matched current filters.
                     </p>
                   </div>
@@ -416,15 +411,13 @@ export const DirectoryPage: React.FC = () => {
                     return (
                       <article
                         key={hosp.id}
-                        className="rounded-xl border border-slate-200/90 bg-white p-4 transition-all duration-150 hover:border-sky-300/90 hover:shadow-sm"
+                        className="rounded-control border border-border bg-canvas p-4 transition-colors duration-150 hover:border-primary"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="space-y-0.5">
-                            <p className="font-display text-sm font-semibold text-slate-900">
-                              {hosp.name}
-                            </p>
-                            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <div className="space-y-1">
+                            <p className="font-sans text-label text-ink">{hosp.name}</p>
+                            <p className="inline-flex items-center gap-2 font-sans text-meta text-primary">
+                              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                               <span>{hosp.accreditation}</span>
                             </p>
                           </div>
@@ -432,28 +425,19 @@ export const DirectoryPage: React.FC = () => {
                             type="button"
                             onClick={() => void handleCopyPhone(copyKey, hosp.emergency_phone)}
                             title="Copy facility emergency helpline"
-                            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-100"
+                            className="inline-flex h-8 items-center gap-2 rounded-control border border-warning-ink bg-warning-surface px-3 py-1 font-mono text-meta text-warning-ink transition-colors hover:bg-surface"
                           >
-                            <Phone
-                              className="h-3 w-3 shrink-0 text-crimson-600"
-                              aria-hidden="true"
-                            />
+                            <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{hosp.emergency_phone}</span>
                             {isCopied ? (
-                              <Check
-                                className="h-3 w-3 shrink-0 text-emerald-600"
-                                aria-hidden="true"
-                              />
+                              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                             ) : (
-                              <Copy
-                                className="h-3 w-3 shrink-0 text-slate-400"
-                                aria-hidden="true"
-                              />
+                              <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
                             )}
                           </button>
                         </div>
-                        <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-slate-600">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                        <p className="mt-3 inline-flex items-center gap-2 font-sans text-meta text-muted">
+                          <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                           <span>
                             {hosp.address}, {hosp.city} ({hosp.country_code})
                           </span>
@@ -477,34 +461,32 @@ export const DirectoryPage: React.FC = () => {
         >
           {insuranceList.length === 0 ? (
             <Card className="md:col-span-2">
-              <CardContent className="p-8 text-center text-sm text-slate-500">
+              <CardContent className="p-8 text-center font-sans text-body text-muted">
                 No coverage guidance records loaded for {country}.
               </CardContent>
             </Card>
           ) : (
             insuranceList.map((policy) => (
-              <Card key={`${policy.country_code}-${policy.regulatory_authority}`} elevated>
-                <CardHeader className="border-b border-slate-100 pb-4">
+              <Card key={`${policy.country_code}-${policy.regulatory_authority}`}>
+                <CardHeader className="border-b border-border pb-4">
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle as="h2" className="text-base">
-                      {policy.regulatory_authority}
-                    </CardTitle>
-                    <Badge variant="verified" hideDefaultIcon>
+                    <CardTitle as="h2">{policy.regulatory_authority}</CardTitle>
+                    <Badge variant="verified" hideDefaultIcon className="font-mono">
                       {policy.country_code}
                     </Badge>
                   </div>
                   <CardDescription>{policy.diagnostic_coverage_summary}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 pt-5 text-xs">
+                <CardContent className="space-y-4 pt-6">
                   <div>
-                    <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="mb-3 font-sans text-meta uppercase tracking-wider text-muted">
                       Documentation Checklist
                     </p>
                     <ul className="space-y-2">
                       {policy.claims_checklist.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-slate-700">
+                        <li key={item} className="flex items-start gap-2 font-sans text-label text-ink">
                           <CheckCircle2
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                            className="mt-1 h-4 w-4 shrink-0 text-primary"
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -512,11 +494,9 @@ export const DirectoryPage: React.FC = () => {
                       ))}
                     </ul>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
-                    <span className="text-xs font-medium text-slate-600">Reference Helpline</span>
-                    <span className="font-mono text-xs font-semibold text-slate-900">
-                      {policy.authorized_helpline}
-                    </span>
+                  <div className="flex items-center justify-between gap-2 rounded-control border border-border bg-canvas px-4 py-3">
+                    <span className="font-sans text-meta text-muted">Reference Helpline</span>
+                    <span className="font-mono text-meta text-ink">{policy.authorized_helpline}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -530,10 +510,10 @@ export const DirectoryPage: React.FC = () => {
           id="panel-education"
           role="tabpanel"
           aria-labelledby="tab-education"
-          className="space-y-5"
+          className="space-y-6"
         >
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/85 bg-white px-4 py-3 shadow-sm">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="flex flex-wrap items-center gap-2 rounded-control border border-border bg-surface px-4 py-3">
+            <span className="mr-2 font-sans text-meta uppercase tracking-wider text-muted">
               Biomarker Scope:
             </span>
             {[
@@ -549,10 +529,10 @@ export const DirectoryPage: React.FC = () => {
                   type="button"
                   onClick={() => setBiomarkerFilter(chip.code)}
                   className={cn(
-                    'inline-flex min-h-[34px] items-center rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors',
+                    'inline-flex h-8 items-center rounded-control border px-3 py-1 font-sans text-meta transition-colors',
                     selected
-                      ? 'border-sky-600 bg-sky-700 text-white shadow-sm'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                      ? 'border-primary bg-primary text-surface'
+                      : 'border-border bg-canvas text-ink hover:bg-surface'
                   )}
                 >
                   {chip.label}
@@ -564,50 +544,43 @@ export const DirectoryPage: React.FC = () => {
           <div className="grid gap-6 md:grid-cols-2 xl:gap-8">
             {resources.length === 0 ? (
               <Card className="md:col-span-2">
-                <CardContent className="p-8 text-center text-sm text-slate-500">
+                <CardContent className="p-8 text-center font-sans text-body text-muted">
                   No educational resources found for the selected filter.
                 </CardContent>
               </Card>
             ) : (
               resources.map((res) => (
-                <Card key={res.id} elevated>
-                  <CardHeader className="border-b border-slate-100 pb-4">
+                <Card key={res.id}>
+                  <CardHeader className="border-b border-border pb-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <CardTitle as="h2" className="text-base">
-                          {res.title}
-                        </CardTitle>
-                        <CardDescription className="text-xs">
-                          {res.guideline_source}
-                        </CardDescription>
+                        <CardTitle as="h2">{res.title}</CardTitle>
+                        <CardDescription>{res.guideline_source}</CardDescription>
                       </div>
                       <Badge variant="neutral" className="shrink-0 font-mono">
                         {res.biomarker_code}
                       </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4 pt-5 text-xs">
-                    <p className="text-sm leading-relaxed text-slate-700">{res.summary}</p>
-                    <div className="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-                      <div className="space-y-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-                        <p className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                  <CardContent className="space-y-4 pt-6">
+                    <p className="font-sans text-body text-ink">{res.summary}</p>
+                    <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+                      <div className="space-y-2 rounded-control border border-border bg-canvas p-4">
+                        <p className="inline-flex items-center gap-2 font-sans text-label text-ink">
                           <HeartHandshake
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                            className="h-4 w-4 shrink-0 text-primary"
                             aria-hidden="true"
                           />
                           <span>Nutrition Note</span>
                         </p>
-                        <p className="leading-relaxed text-slate-600">{res.diet_plan_summary}</p>
+                        <p className="font-sans text-label text-muted">{res.diet_plan_summary}</p>
                       </div>
-                      <div className="space-y-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-                        <p className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                          <Activity
-                            className="h-3.5 w-3.5 shrink-0 text-sky-600"
-                            aria-hidden="true"
-                          />
+                      <div className="space-y-2 rounded-control border border-border bg-canvas p-4">
+                        <p className="inline-flex items-center gap-2 font-sans text-label text-ink">
+                          <Activity className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                           <span>Activity Context</span>
                         </p>
-                        <p className="leading-relaxed text-slate-600">
+                        <p className="font-sans text-label text-muted">
                           {res.exercise_tips_summary} {res.lifestyle_guidance}
                         </p>
                       </div>

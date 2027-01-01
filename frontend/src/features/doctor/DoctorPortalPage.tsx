@@ -91,16 +91,16 @@ export const DoctorPortalPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">
             {isClinician ? 'Clinician Shared Review Portal' : 'Patient Consent & Access Grants'}
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="font-sans text-body text-muted">
             Zero-trust time-bounded consent control enforced server-side in UTC across all
             assessment, TreeSHAP, simulation, and PDF endpoints.
           </p>
         </div>
-        <Badge variant="verified" icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+        <Badge variant="verified" icon={<Clock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
           72-Hour UTC Window
         </Badge>
       </div>
@@ -113,24 +113,38 @@ export const DoctorPortalPage: React.FC = () => {
             description="72-hour patient-to-clinician token issuance and revocation remain protected server-side (zero 401 calls while auth is paused)."
           />
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle as="h2" className="text-base">
-                72-Hour Zero-Trust Consent Architecture
-              </CardTitle>
+            <CardHeader className="pb-4">
+              <CardTitle as="h2">72-Hour Zero-Trust Consent Architecture</CardTitle>
               <CardDescription>
-                Server-enforced access control validated across every assessment, TreeSHAP, simulation, and PDF route.
+                Server-enforced access control validated across every assessment, TreeSHAP,
+                simulation, and PDF route.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 text-xs sm:grid-cols-4">
+            <CardContent className="grid gap-4 sm:grid-cols-4">
               {[
-                { step: '1. Grant Issued', detail: 'Patient selects verified clinician UUID for an exact 72h UTC window.' },
-                { step: '2. Scope Enforced', detail: 'Authoritative check validates patient_id, doctor_id, ACTIVE status & expiry.' },
-                { step: '3. Instant Revoke', detail: 'Single-click revocation sets revoked_at and rejects subsequent fetches (403).' },
-                { step: '4. DEC-005 Notes Lock', detail: 'Arbitrary clinician free-text notes remain disabled (422) to prevent PHI.' },
+                {
+                  step: '1. Grant Issued',
+                  detail: 'Patient selects verified clinician UUID for an exact 72h UTC window.',
+                },
+                {
+                  step: '2. Scope Enforced',
+                  detail:
+                    'Authoritative check validates patient_id, doctor_id, ACTIVE status & expiry.',
+                },
+                {
+                  step: '3. Instant Revoke',
+                  detail:
+                    'Single-click revocation sets revoked_at and rejects subsequent fetches (403).',
+                },
+                {
+                  step: '4. DEC-005 Notes Lock',
+                  detail:
+                    'Arbitrary clinician free-text notes remain disabled (422) to prevent PHI.',
+                },
               ].map((node) => (
-                <div key={node.step} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                  <p className="font-semibold text-sky-900">{node.step}</p>
-                  <p className="mt-1 leading-relaxed text-slate-600">{node.detail}</p>
+                <div key={node.step} className="rounded-control border border-border bg-canvas p-4">
+                  <p className="font-sans text-label text-primary">{node.step}</p>
+                  <p className="mt-1 font-sans text-meta text-muted">{node.detail}</p>
                 </div>
               ))}
             </CardContent>
@@ -142,10 +156,10 @@ export const DoctorPortalPage: React.FC = () => {
 
       {!isClinician ? (
         <div className="space-y-6">
-          <Card elevated>
-            <CardHeader className="border-b border-slate-100 pb-4">
+          <Card>
+            <CardHeader className="border-b border-border pb-4">
               <CardTitle as="h2" className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-sky-600" aria-hidden="true" />
+                <KeyRound className="h-5 w-5 text-primary" aria-hidden="true" />
                 <span>Grant 72-Hour Clinician Access</span>
               </CardTitle>
               <CardDescription>
@@ -153,8 +167,8 @@ export const DoctorPortalPage: React.FC = () => {
                 click.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-5">
-              <form onSubmit={handleIssueGrant} className="flex flex-wrap items-end gap-3">
+            <CardContent className="pt-6">
+              <form onSubmit={handleIssueGrant} className="flex flex-wrap items-end gap-4">
                 <div className="min-w-[260px] flex-1">
                   <Input
                     label="Verified Clinician ID"
@@ -171,27 +185,25 @@ export const DoctorPortalPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card elevated>
-            <CardHeader className="border-b border-slate-100 pb-4">
+          <Card>
+            <CardHeader className="border-b border-border pb-4">
               <CardTitle as="h2">Active &amp; Historical Sharing Grants ({grants.length})</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 pt-5">
+            <CardContent className="space-y-4 pt-6">
               {grants.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+                <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
                   No clinician consent grants issued.
                 </p>
               ) : (
                 grants.map((grant) => (
                   <div
                     key={grant.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-colors hover:bg-white"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:bg-surface"
                   >
                     <div className="space-y-1">
-                      <p className="font-mono text-xs font-semibold text-slate-800">
-                        Doctor ID: {grant.doctor_id}
-                      </p>
-                      <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <p className="font-mono text-meta text-ink">Doctor ID: {grant.doctor_id}</p>
+                      <p className="inline-flex items-center gap-2 font-sans text-meta text-muted">
+                        <Clock className="h-4 w-4" aria-hidden="true" />
                         <span>Expires (UTC): {grant.expires_at}</span>
                       </p>
                     </div>
@@ -204,7 +216,7 @@ export const DoctorPortalPage: React.FC = () => {
                           variant="danger"
                           size="sm"
                           onClick={() => void handleRevoke(grant.id)}
-                          leftIcon={<ShieldOff className="h-3.5 w-3.5" />}
+                          leftIcon={<ShieldOff className="h-4 w-4" />}
                         >
                           Revoke Access
                         </Button>
@@ -217,10 +229,10 @@ export const DoctorPortalPage: React.FC = () => {
           </Card>
         </div>
       ) : (
-        <Card elevated>
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
             <CardTitle as="h2" className="flex items-center gap-2">
-              <Stethoscope className="h-5 w-5 text-sky-600" aria-hidden="true" />
+              <Stethoscope className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>Consented Patient Assessments ({sharedAssessments.length})</span>
             </CardTitle>
             <CardDescription>
@@ -228,33 +240,33 @@ export const DoctorPortalPage: React.FC = () => {
               the synthetic-only MVP (DEC-005).
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 pt-5">
+          <CardContent className="space-y-4 pt-6">
             {sharedAssessments.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+              <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
                 No active consented assessments shared.
               </p>
             ) : (
               sharedAssessments.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-all hover:border-sky-300 hover:bg-white hover:shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:border-primary hover:bg-surface"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-mono text-label text-ink">
                         Assessment {item.id.slice(0, 8)}…
                       </p>
-                      <Badge variant="verified">
+                      <Badge variant="verified" className="font-mono">
                         {item.cad_likelihood_percent.toFixed(1)}% Task A
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-600">{item.plain_language_summary}</p>
+                    <p className="font-sans text-meta text-muted">{item.plain_language_summary}</p>
                   </div>
                   <Button
                     variant="outline"
                     size="sm"
                     asChild
-                    rightIcon={<ArrowUpRight className="h-3.5 w-3.5" />}
+                    rightIcon={<ArrowUpRight className="h-4 w-4" />}
                   >
                     <Link to={`/assessments/${item.id}`}>Review Assessment</Link>
                   </Button>

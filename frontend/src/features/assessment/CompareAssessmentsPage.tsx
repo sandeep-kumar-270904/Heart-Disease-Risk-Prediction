@@ -22,21 +22,61 @@ const BIOMARKER_ROWS: Array<{
   pick: (r: AssessmentDetailResponse) => string | number;
   numeric?: (r: AssessmentDetailResponse) => number;
 }> = [
-  { label: 'Task A Model Score', unit: '%', pick: (r) => r.cad_likelihood_percent.toFixed(1), numeric: (r) => r.cad_likelihood_percent },
+  {
+    label: 'Task A Model Score',
+    unit: '%',
+    pick: (r) => r.cad_likelihood_percent.toFixed(1),
+    numeric: (r) => r.cad_likelihood_percent,
+  },
   { label: 'Age', unit: 'years', pick: (r) => r.age, numeric: (r) => r.age },
   { label: 'Resting Systolic BP', unit: 'mmHg', pick: (r) => r.resting_bp, numeric: (r) => r.resting_bp },
-  { label: 'Serum Cholesterol', unit: 'mg/dL', pick: (r) => r.serum_cholesterol, numeric: (r) => r.serum_cholesterol },
+  {
+    label: 'Serum Cholesterol',
+    unit: 'mg/dL',
+    pick: (r) => r.serum_cholesterol,
+    numeric: (r) => r.serum_cholesterol,
+  },
   {
     label: 'Fasting Blood Sugar',
     unit: 'mg/dL',
-    pick: (r) => (r.fasting_blood_sugar !== null ? r.fasting_blood_sugar : r.fasting_blood_sugar_gt_120 ? '>120' : '<=120'),
+    pick: (r) =>
+      r.fasting_blood_sugar !== null
+        ? r.fasting_blood_sugar
+        : r.fasting_blood_sugar_gt_120
+          ? '>120'
+          : '<=120',
     numeric: (r) => r.fasting_blood_sugar ?? (r.fasting_blood_sugar_gt_120 ? 125 : 95),
   },
-  { label: 'Max Heart Rate', unit: 'bpm', pick: (r) => r.max_heart_rate, numeric: (r) => r.max_heart_rate },
-  { label: 'Exercise Angina', unit: 'flag', pick: (r) => (r.exercise_angina === 1 ? 'Yes (1)' : 'No (0)'), numeric: (r) => r.exercise_angina },
-  { label: 'ST Depression (Oldpeak)', unit: 'mm', pick: (r) => r.st_depression, numeric: (r) => r.st_depression },
-  { label: 'Major Vessels (Fluoroscopy)', unit: 'vessels', pick: (r) => r.major_vessels ?? 'Imputed', numeric: (r) => r.major_vessels ?? 0 },
-  { label: 'Thallium Scintigraphy', unit: 'category', pick: (r) => r.thallium_stress ?? 'Imputed', numeric: (r) => r.thallium_stress ?? 1 },
+  {
+    label: 'Max Heart Rate',
+    unit: 'bpm',
+    pick: (r) => r.max_heart_rate,
+    numeric: (r) => r.max_heart_rate,
+  },
+  {
+    label: 'Exercise Angina',
+    unit: 'flag',
+    pick: (r) => (r.exercise_angina === 1 ? 'Yes (1)' : 'No (0)'),
+    numeric: (r) => r.exercise_angina,
+  },
+  {
+    label: 'ST Depression (Oldpeak)',
+    unit: 'mm',
+    pick: (r) => r.st_depression,
+    numeric: (r) => r.st_depression,
+  },
+  {
+    label: 'Major Vessels (Fluoroscopy)',
+    unit: 'vessels',
+    pick: (r) => r.major_vessels ?? 'Imputed',
+    numeric: (r) => r.major_vessels ?? 0,
+  },
+  {
+    label: 'Thallium Scintigraphy',
+    unit: 'category',
+    pick: (r) => r.thallium_stress ?? 'Imputed',
+    numeric: (r) => r.thallium_stress ?? 1,
+  },
 ];
 
 export const CompareAssessmentsPage: React.FC = () => {
@@ -109,17 +149,20 @@ export const CompareAssessmentsPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">
             Multi-Assessment Comparison &amp; Summary
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="font-sans text-body text-muted">
             Side-by-side comparison of biomarker shifts and TreeSHAP log-odds deltas across
             synthetic Category B runs.
           </p>
         </div>
         <div className="flex items-center gap-2 print:hidden">
-          <Badge variant="verified" icon={<ArrowRightLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+          <Badge
+            variant="verified"
+            icon={<ArrowRightLeft className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          >
             Side-by-Side Diff
           </Badge>
           <Button
@@ -139,12 +182,12 @@ export const CompareAssessmentsPage: React.FC = () => {
         description="Score comparisons represent differences in retrospective UCI Cleveland model outputs across synthetic profiles; never medical diagnosis."
       />
 
-      <Card elevated className="print:hidden">
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card className="print:hidden">
+        <CardHeader className="border-b border-border pb-4">
           <CardTitle as="h2">Select Runs to Compare</CardTitle>
           <CardDescription>Choose any two synthetic runs from the active workbench.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 pt-5 sm:grid-cols-2">
+        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
           <Select label="Baseline Run A" value={runA?.id} onValueChange={setRunAId} options={selectOptions} />
           <Select label="Comparison Run B" value={runB?.id} onValueChange={setRunBId} options={selectOptions} />
         </CardContent>
@@ -152,39 +195,39 @@ export const CompareAssessmentsPage: React.FC = () => {
 
       {runA && runB && (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
             <Card>
-              <CardContent className="space-y-1 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <CardContent className="space-y-2 p-6">
+                <p className="font-mono text-meta uppercase tracking-wider text-muted">
                   Run A ({runA.id})
                 </p>
-                <p className="font-mono text-3xl font-bold tabular-clinical text-slate-900">
+                <p className="font-mono text-display tabular-clinical text-ink">
                   {runA.cad_likelihood_percent.toFixed(1)}%
                 </p>
-                <p className="text-xs text-slate-600">
+                <p className="font-mono text-meta text-muted">
                   BP {runA.resting_bp} mmHg • Chol {runA.serum_cholesterol} mg/dL
                 </p>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="space-y-1 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <CardContent className="space-y-2 p-6">
+                <p className="font-mono text-meta uppercase tracking-wider text-muted">
                   Run B ({runB.id})
                 </p>
-                <p className="font-mono text-3xl font-bold tabular-clinical text-slate-900">
+                <p className="font-mono text-display tabular-clinical text-ink">
                   {runB.cad_likelihood_percent.toFixed(1)}%
                 </p>
-                <p className="text-xs text-slate-600">
+                <p className="font-mono text-meta text-muted">
                   BP {runB.resting_bp} mmHg • Chol {runB.serum_cholesterol} mg/dL
                 </p>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="space-y-2 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <CardContent className="space-y-2 p-6">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
                   Model Score Shift (B − A)
                 </p>
-                <p className="font-mono text-3xl font-bold tabular-clinical text-sky-800">
+                <p className="font-mono text-display tabular-clinical text-primary">
                   {scoreDelta >= 0 ? `+${scoreDelta.toFixed(1)}` : scoreDelta.toFixed(1)}%
                 </p>
                 <Badge variant={scoreDelta > 0 ? 'elevated' : scoreDelta < 0 ? 'low' : 'neutral'}>
@@ -194,22 +237,22 @@ export const CompareAssessmentsPage: React.FC = () => {
             </Card>
           </div>
 
-          <Card elevated>
-            <CardHeader className="border-b border-slate-100 pb-4">
+          <Card>
+            <CardHeader className="border-b border-border pb-4">
               <CardTitle as="h2">Biomarker Delta Matrix</CardTitle>
             </CardHeader>
-            <CardContent className="pt-5">
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
-                <table className="w-full border-collapse text-left text-xs">
+            <CardContent className="pt-6">
+              <div className="overflow-x-auto rounded-control border border-border">
+                <table className="w-full border-collapse text-left font-sans text-label">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-800">
-                      <th className="p-3 font-semibold">Biomarker</th>
-                      <th className="p-3 font-semibold">Run A</th>
-                      <th className="p-3 font-semibold">Run B</th>
-                      <th className="p-3 font-semibold">Delta (B − A)</th>
+                    <tr className="border-b border-border bg-canvas text-ink">
+                      <th className="p-3 font-sans text-meta">Biomarker</th>
+                      <th className="p-3 font-sans text-meta">Run A</th>
+                      <th className="p-3 font-sans text-meta">Run B</th>
+                      <th className="p-3 font-sans text-meta">Delta (B − A)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {BIOMARKER_ROWS.map((row) => {
                       const valA = row.pick(runA);
                       const valB = row.pick(runB);
@@ -218,14 +261,14 @@ export const CompareAssessmentsPage: React.FC = () => {
                           ? Number((row.numeric(runB) - row.numeric(runA)).toFixed(2))
                           : null;
                       return (
-                        <tr key={row.label} className="hover:bg-slate-50/70">
-                          <td className="p-3 font-semibold text-slate-900">
+                        <tr key={row.label} className="hover:bg-canvas">
+                          <td className="p-3 font-sans text-label text-ink">
                             {row.label}{' '}
-                            <span className="font-mono font-normal text-slate-500">({row.unit})</span>
+                            <span className="font-mono text-meta text-muted">({row.unit})</span>
                           </td>
-                          <td className="p-3 font-mono tabular-clinical">{valA}</td>
-                          <td className="p-3 font-mono tabular-clinical">{valB}</td>
-                          <td className="p-3 font-mono font-semibold tabular-clinical text-sky-800">
+                          <td className="p-3 font-mono text-meta tabular-clinical">{valA}</td>
+                          <td className="p-3 font-mono text-meta tabular-clinical">{valB}</td>
+                          <td className="p-3 font-mono text-meta tabular-clinical text-primary">
                             {diff === null ? '—' : diff >= 0 ? `+${diff}` : diff}
                           </td>
                         </tr>
@@ -238,37 +281,37 @@ export const CompareAssessmentsPage: React.FC = () => {
           </Card>
 
           {shapPairs.length > 0 && (
-            <Card elevated>
-              <CardHeader className="border-b border-slate-100 pb-4">
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
                 <CardTitle as="h2">TreeSHAP Log-Odds Attribution Comparison</CardTitle>
                 <CardDescription>
                   Comparing statistical feature attribution shifts between Run A and Run B.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-5">
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full border-collapse text-left text-xs">
+              <CardContent className="pt-6">
+                <div className="overflow-x-auto rounded-control border border-border">
+                  <table className="w-full border-collapse text-left font-sans text-label">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-slate-800">
-                        <th className="p-3 font-semibold">Feature</th>
-                        <th className="p-3 font-semibold">Run A SHAP</th>
-                        <th className="p-3 font-semibold">Run B SHAP</th>
-                        <th className="p-3 font-semibold">Shift (B − A)</th>
+                      <tr className="border-b border-border bg-canvas text-ink">
+                        <th className="p-3 font-sans text-meta">Feature</th>
+                        <th className="p-3 font-sans text-meta">Run A SHAP</th>
+                        <th className="p-3 font-sans text-meta">Run B SHAP</th>
+                        <th className="p-3 font-sans text-meta">Shift (B − A)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {shapPairs.map((pair) => (
-                        <tr key={pair.feature_name} className="hover:bg-slate-50/70">
-                          <td className="p-3 font-semibold text-slate-900">{pair.feature_name}</td>
-                          <td className="p-3 font-mono tabular-clinical">
+                        <tr key={pair.feature_name} className="hover:bg-canvas">
+                          <td className="p-3 font-sans text-label text-ink">{pair.feature_name}</td>
+                          <td className="p-3 font-mono text-meta tabular-clinical">
                             {pair.valA >= 0 ? '+' : ''}
                             {pair.valA.toFixed(4)}
                           </td>
-                          <td className="p-3 font-mono tabular-clinical">
+                          <td className="p-3 font-mono text-meta tabular-clinical">
                             {pair.valB >= 0 ? '+' : ''}
                             {pair.valB.toFixed(4)}
                           </td>
-                          <td className="p-3 font-mono font-bold tabular-clinical">
+                          <td className="p-3 font-mono text-meta tabular-clinical">
                             <Badge variant={pair.diff > 0 ? 'elevated' : pair.diff < 0 ? 'low' : 'neutral'}>
                               {pair.diff >= 0 ? `+${pair.diff.toFixed(4)}` : pair.diff.toFixed(4)}
                             </Badge>

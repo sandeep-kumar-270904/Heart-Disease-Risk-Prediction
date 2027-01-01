@@ -92,7 +92,6 @@ export const DashboardPage: React.FC = () => {
     };
   }, [displayedRuns]);
 
-  // SVG Timeline Geometry
   const svgWidth = 560;
   const svgHeight = 160;
   const padX = 36;
@@ -107,42 +106,26 @@ export const DashboardPage: React.FC = () => {
     return { run, x, y, pct };
   });
   const polylinePath = chartPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const areaPath =
-    chartPoints.length > 0
-      ? `M ${chartPoints[0]!.x.toFixed(1)},${svgHeight - padY} L ${chartPoints
-          .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-          .join(' L ')} L ${chartPoints[chartPoints.length - 1]!.x.toFixed(1)},${svgHeight - padY} Z`
-      : '';
 
   return (
-    <div className="space-y-8 xl:space-y-10">
-      {/* Executive Workspace Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-7 text-white shadow-lg sm:p-8 lg:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl"
-        />
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div className="space-y-8">
+      {/* Flat Surface Workspace Hero Card */}
+      <Card>
+        <CardContent className="flex flex-col justify-between gap-6 p-8 lg:flex-row lg:items-center">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-200">
-                <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {isAuthenticated
-                    ? `${user?.role ?? 'PATIENT'} WORKSPACE`
-                    : 'OPEN PREVIEW WORKBENCH'}
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Adapter: {countryCode} • Category B Synthetic</span>
-              </span>
+              <Badge variant="verified" icon={<Activity className="h-4 w-4" aria-hidden="true" />}>
+                {isAuthenticated ? `${user?.role ?? 'PATIENT'} WORKSPACE` : 'OPEN PREVIEW WORKBENCH'}
+              </Badge>
+              <Badge variant="neutral">
+                Adapter: {countryCode} • Category B Synthetic
+              </Badge>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="font-display text-display text-ink">
               Cardiovascular Health Workspace
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="max-w-2xl font-sans text-body text-muted">
               {isAuthenticated && user?.full_name
                 ? `Welcome, ${user.full_name}. `
                 : 'Sign-in gate is temporarily paused in Open Preview mode. '}
@@ -155,69 +138,57 @@ export const DashboardPage: React.FC = () => {
             <Button size="md" asChild>
               <Link to="/intake">Start New Assessment</Link>
             </Button>
-            <Button
-              variant="outline"
-              size="md"
-              asChild
-              className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
-            >
+            <Button variant="outline" size="md" asChild>
               <Link to="/compare">Compare Runs</Link>
             </Button>
-            <Button
-              variant="outline"
-              size="md"
-              asChild
-              className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
-            >
+            <Button variant="outline" size="md" asChild>
               <Link to="/models">Calibration Explorer</Link>
             </Button>
           </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
       {/* Architecture & Cohort Telemetry Strip */}
       <section
         aria-label="Platform Telemetry"
-        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6"
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
       >
         {[
           {
             label: 'Active Runs Loaded',
             value: `${displayedRuns.length} Synthetic`,
             sub: `Mean Task A score: ${cohortStats.avgScore.toFixed(1)}%`,
-            icon: <Activity className="h-4 w-4 text-sky-600" aria-hidden="true" />,
+            icon: <Activity className="h-5 w-5 text-primary" aria-hidden="true" />,
           },
           {
             label: 'Mean Cohort Vitals',
             value: `${cohortStats.avgBp} mmHg`,
             sub: `Chol ${cohortStats.avgChol} mg/dL • HR ${cohortStats.avgHr} bpm`,
-            icon: <Database className="h-4 w-4 text-emerald-600" aria-hidden="true" />,
+            icon: <Database className="h-5 w-5 text-primary" aria-hidden="true" />,
           },
           {
             label: 'Calibrated Model',
             value: 'XGBoost v2.0.0',
             sub: 'Holdout AUROC 0.9502 (N=61)',
-            icon: <Cpu className="h-4 w-4 text-sky-600" aria-hidden="true" />,
+            icon: <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />,
           },
           {
             label: 'Governance Scope',
             value: 'Task A Only',
             sub: 'Non-diagnostic • DEC-005 Safe',
-            icon: <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />,
+            icon: <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />,
           },
         ].map((stat) => (
-          <Card key={stat.label} className="transition-shadow hover:shadow-md">
-            <CardContent className="flex items-start justify-between gap-3 p-5">
+          <Card key={stat.label}>
+            <CardContent className="flex items-start justify-between gap-4 p-6">
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
                   {stat.label}
                 </p>
-                <p className="font-mono text-lg font-bold tabular-clinical text-slate-900">
-                  {stat.value}
-                </p>
-                <p className="text-xs text-slate-600">{stat.sub}</p>
+                <p className="font-mono text-heading tabular-clinical text-ink">{stat.value}</p>
+                <p className="font-sans text-meta text-muted">{stat.sub}</p>
               </div>
-              <div className="rounded-xl bg-slate-100 p-2.5">{stat.icon}</div>
+              <div className="rounded-control border border-border bg-canvas p-2">{stat.icon}</div>
             </CardContent>
           </Card>
         ))}
@@ -225,33 +196,29 @@ export const DashboardPage: React.FC = () => {
 
       {/* Score Progression Analytics & Active Run Spotlight */}
       <section className="grid gap-6 lg:grid-cols-12 xl:gap-8">
-        <Card elevated className="lg:col-span-7">
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card className="lg:col-span-7">
+          <CardHeader className="border-b border-border pb-4">
             <CardTitle as="h2" className="flex items-center gap-2">
-              <Gauge className="h-5 w-5 text-sky-600" aria-hidden="true" />
+              <Gauge className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>Task A Score Progression Across Synthetic Runs</span>
             </CardTitle>
             <CardDescription>
               Interactive score series across current synthetic runs (click any point to inspect).
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-5">
+          <CardContent className="pt-6">
             {chartPoints.length === 0 ? (
-              <p className="py-10 text-center text-sm text-slate-500">No runs to plot.</p>
+              <p className="py-10 text-center font-sans text-body text-muted">
+                No runs to plot.
+              </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <svg
                   viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                   className="h-44 w-full overflow-visible"
                   role="img"
                   aria-label="Task A likelihood progression chart"
                 >
-                  <defs>
-                    <linearGradient id="scoreAreaGrad" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#0284c7" stopOpacity="0.24" />
-                      <stop offset="100%" stopColor="#0284c7" stopOpacity="0.01" />
-                    </linearGradient>
-                  </defs>
                   {[25, 50, 75].map((tick) => {
                     const y = svgHeight - padY - (tick / 100) * (svgHeight - padY * 2);
                     return (
@@ -261,26 +228,26 @@ export const DashboardPage: React.FC = () => {
                           x2={svgWidth - padX}
                           y1={y}
                           y2={y}
-                          stroke="#e2e8f0"
+                          stroke="#E2E8F0"
                           strokeDasharray="4 4"
                         />
                         <text
-                          x={6}
+                          x={4}
                           y={y + 4}
-                          fontSize="10"
-                          fill="#64748b"
-                          fontFamily="monospace"
+                          fontSize="12"
+                          fontWeight="600"
+                          fill="#475569"
+                          fontFamily="JetBrains Mono Variable, monospace"
                         >
                           {tick}%
                         </text>
                       </g>
                     );
                   })}
-                  {areaPath && <path d={areaPath} fill="url(#scoreAreaGrad)" />}
                   {chartPoints.length > 1 && (
                     <polyline
                       fill="none"
-                      stroke="#0284c7"
+                      stroke="#0369A1"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -299,18 +266,18 @@ export const DashboardPage: React.FC = () => {
                           cx={x}
                           cy={y}
                           r={isSelected ? 7 : 5}
-                          fill={isSelected ? '#0369a1' : '#ffffff'}
-                          stroke="#0284c7"
-                          strokeWidth="2.5"
+                          fill={isSelected ? '#0369A1' : '#FFFFFF'}
+                          stroke="#0369A1"
+                          strokeWidth="2"
                         />
                         <text
                           x={x}
-                          y={y - 11}
+                          y={y - 12}
                           textAnchor="middle"
-                          fontSize="10"
-                          fontWeight="700"
-                          fill="#0f172a"
-                          fontFamily="monospace"
+                          fontSize="12"
+                          fontWeight="600"
+                          fill="#0B1633"
+                          fontFamily="JetBrains Mono Variable, monospace"
                         >
                           {pct.toFixed(1)}%
                         </text>
@@ -318,7 +285,7 @@ export const DashboardPage: React.FC = () => {
                     );
                   })}
                 </svg>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-sans text-meta text-muted">
                   <span>Showing {chartPoints.length} most recent synthetic runs</span>
                   <span className="font-mono">Y-axis: Experimental Task A Score (%)</span>
                 </div>
@@ -327,48 +294,50 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card elevated className="lg:col-span-5">
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card className="lg:col-span-5">
+          <CardHeader className="border-b border-border pb-4">
             <CardTitle as="h2">Selected Run Spotlight</CardTitle>
             <CardDescription>
               Quick inspection and direct navigation to TreeSHAP &amp; What-If exploration.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pt-5">
+          <CardContent className="space-y-4 pt-6">
             {activeRun ? (
               <>
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center justify-between rounded-control border border-border bg-canvas p-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="font-sans text-meta uppercase tracking-wider text-muted">
                       Task A Experimental Score
                     </p>
-                    <p className="mt-1 font-mono text-3xl font-bold tabular-clinical text-slate-900">
+                    <p className="mt-1 font-mono text-display tabular-clinical text-ink">
                       {activeRun.cad_likelihood_percent.toFixed(1)}%
                     </p>
                   </div>
-                  <Badge variant="neutral">ID: {activeRun.id.slice(0, 12)}</Badge>
+                  <Badge variant="neutral" className="font-mono">
+                    ID: {activeRun.id.slice(0, 12)}
+                  </Badge>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="rounded-lg bg-slate-50 p-2.5 ring-1 ring-slate-200/70">
-                    <span className="text-slate-500">BP</span>
-                    <p className="font-mono font-semibold text-slate-900">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-control border border-border bg-canvas p-3">
+                    <span className="font-sans text-meta text-muted">BP</span>
+                    <p className="font-mono text-label text-ink">
                       {activeRun.resting_bp} mmHg
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 p-2.5 ring-1 ring-slate-200/70">
-                    <span className="text-slate-500">Cholesterol</span>
-                    <p className="font-mono font-semibold text-slate-900">
+                  <div className="rounded-control border border-border bg-canvas p-3">
+                    <span className="font-sans text-meta text-muted">Cholesterol</span>
+                    <p className="font-mono text-label text-ink">
                       {activeRun.serum_cholesterol} mg/dL
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 p-2.5 ring-1 ring-slate-200/70">
-                    <span className="text-slate-500">Max HR</span>
-                    <p className="font-mono font-semibold text-slate-900">
+                  <div className="rounded-control border border-border bg-canvas p-3">
+                    <span className="font-sans text-meta text-muted">Max HR</span>
+                    <p className="font-mono text-label text-ink">
                       {activeRun.max_heart_rate} bpm
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-2">
                   <Button size="sm" asChild>
                     <Link to={`/assessments/${activeRun.id}`} state={{ assessment: activeRun }}>
                       Inspect TreeSHAP &amp; Simulate
@@ -385,10 +354,10 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* Full Workbench Modules Grid */}
-      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="flex flex-col justify-between transition-all hover:border-sky-300 hover:shadow-md">
+      <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
           <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
               <Sliders className="h-5 w-5" aria-hidden="true" />
             </div>
             <CardTitle as="h2">13-Biomarker Intake</CardTitle>
@@ -399,7 +368,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-0">
             <Link
               to="/intake"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-800"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
             >
               <span>Launch Intake</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -407,9 +376,9 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-all hover:border-sky-300 hover:shadow-md">
+        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
           <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
               <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
             </div>
             <CardTitle as="h2">Multi-Run Comparator</CardTitle>
@@ -420,7 +389,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-0">
             <Link
               to="/compare"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-800"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
             >
               <span>Open Comparator</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -428,9 +397,9 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-all hover:border-sky-300 hover:shadow-md">
+        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
           <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
               <Gauge className="h-5 w-5" aria-hidden="true" />
             </div>
             <CardTitle as="h2">Calibration &amp; Fairness</CardTitle>
@@ -441,7 +410,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-0">
             <Link
               to="/models"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-800"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
             >
               <span>Open Explorer</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -449,9 +418,9 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-all hover:border-sky-300 hover:shadow-md">
+        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
           <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </div>
             <CardTitle as="h2">Complete Care Hub</CardTitle>
@@ -462,16 +431,16 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="flex flex-wrap gap-4 pt-0">
             <Link
               to="/directory"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-sky-700 hover:text-sky-800"
+              className="inline-flex items-center gap-1 font-sans text-label text-primary hover:underline"
             >
               <span>Open Care Hub</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/doctor"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-900"
+              className="inline-flex items-center gap-1 font-sans text-label text-muted hover:text-ink"
             >
-              <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
+              <Stethoscope className="h-4 w-4" aria-hidden="true" />
               <span>Consents</span>
             </Link>
           </CardContent>
@@ -479,11 +448,11 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* Synthetic Assessment Runs List */}
-      <Card elevated>
-        <CardHeader className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <Card>
+        <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle as="h2" className="flex items-center gap-2">
-              <History className="h-5 w-5 text-sky-600" aria-hidden="true" />
+              <History className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>
                 {isAuthenticated ? 'Saved Account Assessment Runs' : 'Open Preview Synthetic Runs'}
               </span>
@@ -508,23 +477,25 @@ export const DashboardPage: React.FC = () => {
           )}
         </CardHeader>
 
-        <CardContent className="space-y-3 pt-5">
+        <CardContent className="space-y-4 pt-6">
           {loadError && <Alert severity="warning" title="History Notice" description={loadError} />}
 
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {displayedRuns.slice(0, 6).map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-all hover:border-sky-300 hover:bg-white hover:shadow-sm"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:border-primary"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-lg font-bold tabular-clinical text-slate-900">
+                    <span className="font-mono text-heading tabular-clinical text-ink">
                       {item.cad_likelihood_percent.toFixed(1)}%
                     </span>
-                    <Badge variant="neutral">{item.model_version}</Badge>
+                    <Badge variant="neutral" className="font-mono">
+                      {item.model_version}
+                    </Badge>
                   </div>
-                  <p className="truncate font-mono text-xs text-slate-500">
+                  <p className="truncate font-mono text-meta text-muted">
                     ID: {item.id.slice(0, 14)} • BP {item.resting_bp} • Chol{' '}
                     {item.serum_cholesterol}
                   </p>

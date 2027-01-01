@@ -131,34 +131,32 @@ export const IntakeWizardPage: React.FC = () => {
   const progressPct = Math.round(((step + 1) / STEPS.length) * 100);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7">
+    <div className="mx-auto max-w-6xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Clinical Intake Wizard
-          </h1>
-          <p className="text-sm text-slate-600">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">Clinical Intake Wizard</h1>
+          <p className="font-sans text-body text-muted">
             13-biomarker intake with real-time unit normalization and safety guardrails (Category B
             synthetic inputs only).
           </p>
         </div>
-        <Badge variant="verified">
+        <Badge variant="verified" className="font-mono">
           Step {step + 1} of {STEPS.length}: {STEPS[step]}
         </Badge>
       </div>
 
       {/* Category B Quick-Fill Synthetic Clinical Personas */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle as="h2" className="flex items-center gap-2 text-base">
-            <UserCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
+        <CardHeader className="pb-4">
+          <CardTitle as="h2" className="flex items-center gap-2">
+            <UserCheck className="h-5 w-5 text-primary" aria-hidden="true" />
             <span>Quick-Fill Category B Synthetic Persona Presets</span>
           </CardTitle>
           <CardDescription>
             Load an illustrative synthetic persona profile or enter custom Category B values below.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-3">
           {SYNTHETIC_PERSONA_PRESETS.map((preset) => {
             const selected = activePresetId === preset.id;
             return (
@@ -167,69 +165,67 @@ export const IntakeWizardPage: React.FC = () => {
                 type="button"
                 onClick={() => applyPreset(preset)}
                 className={cn(
-                  'rounded-xl border p-3.5 text-left transition-all',
+                  'rounded-control border p-4 text-left transition-colors duration-150',
                   selected
-                    ? 'border-sky-600 bg-sky-50/90 shadow-sm'
-                    : 'border-slate-200 bg-slate-50/60 hover:border-sky-300 hover:bg-white'
+                    ? 'border-primary bg-surface'
+                    : 'border-border bg-canvas hover:border-primary hover:bg-surface'
                 )}
               >
-                <p className="text-xs font-bold text-slate-900">{preset.label}</p>
-                <p className="mt-0.5 font-mono text-[11px] font-semibold text-sky-700">
-                  {preset.tag}
-                </p>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-                  {preset.description}
-                </p>
+                <p className="font-sans text-label text-ink">{preset.label}</p>
+                <p className="mt-1 font-mono text-meta text-primary">{preset.tag}</p>
+                <p className="mt-2 font-sans text-meta text-muted">{preset.description}</p>
               </button>
             );
           })}
         </CardContent>
       </Card>
 
-      {/* Modern Multi-Step Visual Stepper */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
-        <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {STEPS.map((label, idx) => {
-            const isActive = idx === step;
-            const isCompleted = idx < step;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setStep(idx)}
-                className={cn(
-                  'flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all',
-                  isActive
-                    ? 'border-sky-600 bg-sky-50 text-sky-900 shadow-sm'
-                    : isCompleted
-                      ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-50'
-                      : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:bg-slate-100'
-                )}
-              >
-                <span
+      {/* Visual Multi-Step Stepper */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="mb-4 h-2 w-full overflow-hidden rounded-control bg-border">
+            <div
+              className="h-full rounded-control bg-primary transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {STEPS.map((label, idx) => {
+              const isActive = idx === step;
+              const isCompleted = idx < step;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setStep(idx)}
                   className={cn(
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                    'flex min-h-[44px] items-center gap-2 rounded-control border px-3 py-2 text-left font-sans text-meta transition-colors duration-150',
                     isActive
-                      ? 'bg-sky-600 text-white'
+                      ? 'border-primary bg-primary text-surface'
                       : isCompleted
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-200 text-slate-700'
+                        ? 'border-primary bg-surface text-primary'
+                        : 'border-border bg-canvas text-muted hover:text-ink'
                   )}
                 >
-                  {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : idx + 1}
-                </span>
-                <span className="truncate">{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                  <span
+                    className={cn(
+                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-control border font-mono text-meta',
+                      isActive
+                        ? 'border-surface bg-surface text-primary'
+                        : isCompleted
+                          ? 'border-primary bg-primary text-surface'
+                          : 'border-border bg-surface text-muted'
+                    )}
+                  >
+                    {isCompleted ? <Check className="h-4 w-4" aria-hidden="true" /> : idx + 1}
+                  </span>
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       <Alert
         severity="info"
@@ -245,18 +241,18 @@ export const IntakeWizardPage: React.FC = () => {
         Step {step + 1} of {STEPS.length}: {STEPS[step]} loaded.
       </div>
 
-      <Card elevated>
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card>
+        <CardHeader className="border-b border-border pb-4">
           <CardTitle as="h2" className="flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5 text-sky-600" aria-hidden="true" />
+            <ClipboardCheck className="h-5 w-5 text-primary" aria-hidden="true" />
             <span>{STEPS[step]}</span>
           </CardTitle>
           <CardDescription>Synthetic values remain in memory only until submitted.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-5 pt-6">
+        <CardContent className="space-y-6 pt-6">
           {step === 0 && (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <Input
                 label="Chronological Age"
                 type="number"
@@ -281,7 +277,7 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 1 && (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <Input
                 label="Resting Systolic Blood Pressure"
                 type="number"
@@ -308,9 +304,9 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 2 && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                <span className="text-sm font-semibold text-slate-900">
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border bg-canvas p-4">
+                <span className="font-sans text-label text-ink">
                   Lipid &amp; Glucose Measurement Units:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -330,7 +326,7 @@ export const IntakeWizardPage: React.FC = () => {
                   </Button>
                 </div>
               </div>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <Input
                   label="Serum Cholesterol"
                   type="number"
@@ -360,7 +356,7 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 3 && (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <Select
                 label="Resting ECG Result"
                 value={String(values.resting_ecg)}
@@ -413,8 +409,8 @@ export const IntakeWizardPage: React.FC = () => {
           )}
 
           {step === 4 && (
-            <div className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <Select
                   label="Major Vessels (Fluoroscopy)"
                   value={values.major_vessels === null ? 'none' : String(values.major_vessels)}
@@ -447,34 +443,32 @@ export const IntakeWizardPage: React.FC = () => {
               </div>
 
               {/* Pre-Submit Biomarker Summary Review Grid */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-                <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  <Sparkles className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="mb-3 flex items-center gap-2 font-sans text-meta uppercase tracking-wider text-muted">
+                  <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>Synthetic Biomarker Snapshot Ready for Task A Model</span>
                 </p>
-                <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <span className="text-slate-500">Age / Sex</span>
-                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-control border border-border bg-surface p-3">
+                    <span className="font-sans text-meta text-muted">Age / Sex</span>
+                    <p className="mt-1 font-mono text-label text-ink">
                       {values.age}y / {values.sex === 1 ? 'Male' : 'Female'}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <span className="text-slate-500">Resting BP</span>
-                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
-                      {values.resting_bp} mmHg
-                    </p>
+                  <div className="rounded-control border border-border bg-surface p-3">
+                    <span className="font-sans text-meta text-muted">Resting BP</span>
+                    <p className="mt-1 font-mono text-label text-ink">{values.resting_bp} mmHg</p>
                   </div>
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <span className="text-slate-500">Cholesterol / FBS</span>
-                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                  <div className="rounded-control border border-border bg-surface p-3">
+                    <span className="font-sans text-meta text-muted">Cholesterol / FBS</span>
+                    <p className="mt-1 font-mono text-label text-ink">
                       {values.serum_cholesterol} / {values.fasting_blood_sugar}{' '}
                       {values.unit_system === 'metric' ? 'mmol/L' : 'mg/dL'}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <span className="text-slate-500">Max HR / Oldpeak</span>
-                    <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                  <div className="rounded-control border border-border bg-surface p-3">
+                    <span className="font-sans text-meta text-muted">Max HR / Oldpeak</span>
+                    <p className="mt-1 font-mono text-label text-ink">
                       {values.max_heart_rate} bpm / {values.st_depression} mm
                     </p>
                   </div>

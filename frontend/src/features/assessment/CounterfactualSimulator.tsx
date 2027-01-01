@@ -29,7 +29,9 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
   const [bp, setBp] = useState<number>(assessment.resting_bp);
   const [chol, setChol] = useState<number>(assessment.serum_cholesterol);
   const [fbs, setFbs] = useState<number>(baselineFbs);
-  const [maxHr, setMaxHr] = useState<number>(Math.min(210, Math.max(60, assessment.max_heart_rate)));
+  const [maxHr, setMaxHr] = useState<number>(
+    Math.min(210, Math.max(60, assessment.max_heart_rate))
+  );
   const [result, setResult] = useState<ScenarioResultDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
@@ -88,12 +90,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
   const hrDelta = maxHr - assessment.max_heart_rate;
 
   return (
-    <Card elevated>
-      <CardHeader className="border-b border-slate-100 pb-4">
+    <Card>
+      <CardHeader className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <CardTitle as="h2" className="flex items-center gap-2">
-              <Sliders className="h-5 w-5 text-sky-600" aria-hidden="true" />
+              <Sliders className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>Hypothetical What-If Model Input Simulator</span>
             </CardTitle>
             <CardDescription className="mt-1">
@@ -102,13 +104,13 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
               prescriptions.
             </CardDescription>
           </div>
-          <Badge variant="neutral" icon={<Lock className="h-3 w-3 shrink-0" aria-hidden="true" />}>
+          <Badge variant="neutral" icon={<Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
             Age {assessment.age} • ECG/Imaging Frozen
           </Badge>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="space-y-6 pt-6">
         {error && <Alert severity="warning" title="Simulation Notice" description={error} />}
         {result?.is_biological_clamp_violated && result.violation_message && (
           <Alert
@@ -120,12 +122,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
 
         <div className="grid gap-4 md:grid-cols-2">
           {/* 1. Resting Systolic BP */}
-          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor="sim-bp-slider" className="font-semibold text-slate-900">
+          <div className="space-y-3 rounded-control border border-border bg-canvas p-4">
+            <div className="flex items-center justify-between font-sans text-label">
+              <label htmlFor="sim-bp-slider" className="text-ink">
                 Resting Systolic BP (Floor: 90 mmHg)
               </label>
-              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+              <span className="rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta tabular-clinical text-primary">
                 {bp} mmHg ({bpDelta >= 0 ? `+${bpDelta}` : bpDelta})
               </span>
             </div>
@@ -160,12 +162,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           </div>
 
           {/* 2. Serum Cholesterol */}
-          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor="sim-chol-slider" className="font-semibold text-slate-900">
+          <div className="space-y-3 rounded-control border border-border bg-canvas p-4">
+            <div className="flex items-center justify-between font-sans text-label">
+              <label htmlFor="sim-chol-slider" className="text-ink">
                 Serum Cholesterol (Floor: 120 mg/dL)
               </label>
-              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+              <span className="rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta tabular-clinical text-primary">
                 {chol} mg/dL ({cholDelta >= 0 ? `+${cholDelta}` : cholDelta})
               </span>
             </div>
@@ -200,12 +202,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           </div>
 
           {/* 3. Fasting Blood Sugar */}
-          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor="sim-fbs-slider" className="font-semibold text-slate-900">
+          <div className="space-y-3 rounded-control border border-border bg-canvas p-4">
+            <div className="flex items-center justify-between font-sans text-label">
+              <label htmlFor="sim-fbs-slider" className="text-ink">
                 Fasting Blood Sugar (70–350 mg/dL)
               </label>
-              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+              <span className="rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta tabular-clinical text-primary">
                 {fbs} mg/dL ({fbsDelta >= 0 ? `+${fbsDelta}` : fbsDelta})
               </span>
             </div>
@@ -240,12 +242,12 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           </div>
 
           {/* 4. Max Heart Rate Achieved */}
-          <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor="sim-hr-slider" className="font-semibold text-slate-900">
+          <div className="space-y-3 rounded-control border border-border bg-canvas p-4">
+            <div className="flex items-center justify-between font-sans text-label">
+              <label htmlFor="sim-hr-slider" className="text-ink">
                 Max Heart Rate (60–210 bpm)
               </label>
-              <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
+              <span className="rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta tabular-clinical text-primary">
                 {maxHr} bpm ({hrDelta >= 0 ? `+${hrDelta}` : hrDelta})
               </span>
             </div>
@@ -293,47 +295,52 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           <div
             role="status"
             aria-live="polite"
-            className="space-y-4 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-emerald-50/50 p-5"
+            className="space-y-4 rounded-control border border-primary bg-canvas p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1 text-sm">
-                <p className="text-base font-bold text-slate-900">
-                  Hypothetical Simulated Model Score: {result.simulated_likelihood_percent.toFixed(1)}%
+              <div className="space-y-1">
+                <p className="font-display text-heading text-ink">
+                  Hypothetical Simulated Model Score:{' '}
+                  {result.simulated_likelihood_percent.toFixed(1)}%
                 </p>
-                <p className="text-xs text-slate-700">
+                <p className="font-sans text-label text-muted">
                   Model delta from baseline ({result.baseline_likelihood_percent.toFixed(1)}%):{' '}
-                  <span className="font-mono font-bold text-slate-900">
+                  <span className="font-mono text-ink">
                     {result.delta_percent >= 0 ? '+' : ''}
                     {result.delta_percent.toFixed(2)}%
                   </span>
                 </p>
               </div>
-              <Badge variant="verified">
+              <Badge variant="verified" className="font-mono">
                 Feasibility: {(result.feasibility_score * 100).toFixed(0)}%
               </Badge>
             </div>
 
-            <div className="grid gap-3 rounded-lg bg-white/80 p-3.5 text-xs ring-1 ring-sky-200/70 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <div className="flex justify-between font-semibold text-slate-700">
+            <div className="grid gap-4 rounded-control border border-border bg-surface p-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <div className="flex justify-between font-sans text-meta text-muted">
                   <span>Baseline Task A Score</span>
-                  <span className="font-mono">{result.baseline_likelihood_percent.toFixed(1)}%</span>
+                  <span className="font-mono text-ink">
+                    {result.baseline_likelihood_percent.toFixed(1)}%
+                  </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="h-2 w-full overflow-hidden rounded-control bg-border">
                   <div
-                    className="h-full rounded-full bg-slate-500"
+                    className="h-full rounded-control bg-muted"
                     style={{ width: `${Math.min(100, result.baseline_likelihood_percent)}%` }}
                   />
                 </div>
               </div>
-              <div className="space-y-1.5">
-                <div className="flex justify-between font-semibold text-sky-900">
+              <div className="space-y-2">
+                <div className="flex justify-between font-sans text-meta text-primary">
                   <span>Simulated What-If Score</span>
-                  <span className="font-mono">{result.simulated_likelihood_percent.toFixed(1)}%</span>
+                  <span className="font-mono text-primary">
+                    {result.simulated_likelihood_percent.toFixed(1)}%
+                  </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-sky-100">
+                <div className="h-2 w-full overflow-hidden rounded-control bg-border">
                   <div
-                    className="h-full rounded-full bg-sky-600"
+                    className="h-full rounded-control bg-primary"
                     style={{ width: `${Math.min(100, result.simulated_likelihood_percent)}%` }}
                   />
                 </div>

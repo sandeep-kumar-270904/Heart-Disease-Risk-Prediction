@@ -57,56 +57,49 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="mx-auto grid max-w-5xl items-stretch gap-6 py-4 md:grid-cols-12">
       {/* Data Governance & Synthetic Scope Panel */}
-      <aside className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-sky-950 to-emerald-950 p-8 text-white shadow-xl md:col-span-5">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 -left-16 h-60 w-60 rounded-full bg-emerald-500/15 blur-2xl"
-        />
-        <div className="relative space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>DEC-005 Synthetic MVP Boundary</span>
-          </div>
+      <aside className="flex flex-col justify-between rounded-card border border-border bg-surface p-8 shadow-card md:col-span-5">
+        <div className="space-y-6">
+          <Badge variant="verified" icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
+            DEC-005 Synthetic MVP Boundary
+          </Badge>
 
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold tracking-tight text-white">
+            <h2 className="font-display text-heading text-ink">
               Controlled Synthetic Persona Provisioning
             </h2>
-            <p className="text-sm leading-relaxed text-slate-300">
+            <p className="font-sans text-body text-muted">
               Create an isolated Category B persona account to test biomarker unit normalization,
               TreeSHAP waterfall visualizations, counterfactual scenarios, and 72h doctor grants.
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-amber-300/25 bg-amber-500/10 p-4 text-xs text-amber-100">
-            <div className="flex items-center gap-2 font-semibold text-amber-200">
+          <div className="space-y-2 rounded-control border border-warning-ink bg-warning-surface p-4 text-warning-ink">
+            <div className="flex items-center gap-2 font-sans text-label text-warning-ink">
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Category C Real PHI Prohibited</span>
             </div>
-            <p className="leading-relaxed text-amber-100/90">
+            <p className="font-sans text-label text-warning-ink">
               Registration accepts only non-routable RFC 2606 demonstration domains (
-              <code className="font-mono text-white">@example.com</code>,{' '}
-              <code className="font-mono text-white">@example.org</code>,{' '}
-              <code className="font-mono text-white">@example.net</code>).
+              <code className="font-mono">@example.com</code>,{' '}
+              <code className="font-mono">@example.org</code>,{' '}
+              <code className="font-mono">@example.net</code>).
             </p>
           </div>
         </div>
 
-        <p className="relative mt-8 font-mono text-[11px] text-slate-400">
+        <p className="mt-8 font-mono text-meta text-muted">
           PostgreSQL 16 UUIDv7 • Argon2id • Localized US/IN/UK Units
         </p>
       </aside>
 
       {/* Registration Card */}
-      <Card elevated className="flex flex-col justify-center md:col-span-7">
+      <Card className="flex flex-col justify-center md:col-span-7">
         <CardHeader className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Badge variant="low">Category B Demo</Badge>
-            <span className="font-mono text-xs text-slate-500">RFC 2606 Domain Enforced</span>
+            <span className="font-mono text-meta text-muted">RFC 2606 Domain Enforced</span>
           </div>
-          <CardTitle as="h1" className="text-2xl">
-            Create Synthetic Demo Account
-          </CardTitle>
+          <CardTitle as="h1">Create Synthetic Demo Account</CardTitle>
           <CardDescription>
             Do NOT enter real patient health information (Category C prohibited).
           </CardDescription>
@@ -161,14 +154,14 @@ export const RegisterPage: React.FC = () => {
               />
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-700 transition-colors hover:bg-slate-100/70">
+            <label className="flex cursor-pointer items-start gap-3 rounded-control border border-border bg-canvas p-4 font-sans text-label text-ink transition-colors hover:bg-surface">
               <input
                 type="checkbox"
                 checked={consentGiven}
                 onChange={(e) => setConsentGiven(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-sky-600 focus:ring-sky-600"
+                className="mt-1 h-4 w-4 shrink-0 rounded-control border-border text-primary focus:ring-primary"
               />
-              <span className="leading-relaxed">
+              <span>
                 I acknowledge HeartXAI 2.0 is a non-diagnostic educational decision-support tool
                 operating strictly on synthetic data.
               </span>
@@ -185,12 +178,9 @@ export const RegisterPage: React.FC = () => {
               Create Account
             </Button>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 text-center text-xs text-slate-600">
+            <div className="rounded-control border border-border bg-canvas px-4 py-3 text-center font-sans text-label text-muted">
               Already registered?{' '}
-              <Link
-                to="/login"
-                className="font-semibold text-sky-700 underline decoration-sky-400 underline-offset-2 hover:text-sky-800"
-              >
+              <Link to="/login" className="font-sans text-label text-primary underline">
                 Sign in
               </Link>
             </div>

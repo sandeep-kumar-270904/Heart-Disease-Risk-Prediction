@@ -130,16 +130,16 @@ export const AdminConsolePage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">
             Administrative Console &amp; Immutable Audit Trail
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="font-sans text-body text-muted">
             Append-only security event log and synthetic account oversight. Restricted to
             ADMINISTRATOR role.
           </p>
         </div>
-        <Badge variant="verified" icon={<Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+        <Badge variant="verified" icon={<Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
           Append-Only Security Ledger
         </Badge>
       </div>
@@ -157,23 +157,31 @@ export const AdminConsolePage: React.FC = () => {
             }
           />
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle as="h2" className="text-base">
-                Immutable Security Event Taxonomy (DEC-005 Audited)
-              </CardTitle>
+            <CardHeader className="pb-4">
+              <CardTitle as="h2">Immutable Security Event Taxonomy (DEC-005 Audited)</CardTitle>
               <CardDescription>
-                Sample append-only PostgreSQL audit schema recorded automatically on protected mutations.
+                Sample append-only PostgreSQL audit schema recorded automatically on protected
+                mutations.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 text-xs sm:grid-cols-3">
+            <CardContent className="grid gap-4 sm:grid-cols-3">
               {[
-                { code: 'SYNTHETIC_ASSESSMENT_CREATED', desc: 'Logs Task A score execution with RFC 9562 UUIDv7 correlation.' },
-                { code: 'CONSENT_GRANT_REVOKED', desc: 'Records patient revocation timestamp blocking clinician access.' },
-                { code: 'CLINICAL_NOTE_BLOCKED_DEC005', desc: 'Captures blocked free-text note attempts enforcing synthetic-only MVP.' },
+                {
+                  code: 'SYNTHETIC_ASSESSMENT_CREATED',
+                  desc: 'Logs Task A score execution with RFC 9562 UUIDv7 correlation.',
+                },
+                {
+                  code: 'CONSENT_GRANT_REVOKED',
+                  desc: 'Records patient revocation timestamp blocking clinician access.',
+                },
+                {
+                  code: 'CLINICAL_NOTE_BLOCKED_DEC005',
+                  desc: 'Captures blocked free-text note attempts enforcing synthetic-only MVP.',
+                },
               ].map((ev) => (
-                <div key={ev.code} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                  <p className="font-mono text-[11px] font-bold text-slate-900">{ev.code}</p>
-                  <p className="mt-1 leading-relaxed text-slate-600">{ev.desc}</p>
+                <div key={ev.code} className="rounded-control border border-border bg-canvas p-4">
+                  <p className="font-mono text-meta text-ink">{ev.code}</p>
+                  <p className="mt-1 font-sans text-meta text-muted">{ev.desc}</p>
                 </div>
               ))}
             </CardContent>
@@ -185,48 +193,48 @@ export const AdminConsolePage: React.FC = () => {
       {actionMsg && <Alert severity="info" title="Account Oversight" description={actionMsg} />}
 
       {modelCard && (
-        <Card elevated className="overflow-hidden">
-          <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-sky-50/50 pb-4">
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border bg-canvas pb-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <CardTitle as="h2" className="flex items-center gap-2">
-                  <Cpu className="h-5 w-5 text-sky-600" aria-hidden="true" />
+                  <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />
                   <span>Active Model Registry ({modelCard.model_version})</span>
                 </CardTitle>
                 <CardDescription>
                   {modelCard.task_scope ?? 'Task A Retrospective CAD Model'}
                 </CardDescription>
               </div>
-              <Badge variant="low">
+              <Badge variant="low" className="font-mono">
                 Holdout N = {modelCard.holdout_test_metrics?.n_samples ?? 61}
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="grid gap-4 pt-5 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="font-semibold uppercase tracking-wider text-slate-500">Holdout AUROC</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+          <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase tracking-wider text-muted">Holdout AUROC</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {modelCard.holdout_test_metrics?.auroc?.toFixed(4) ?? '—'}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="font-semibold uppercase tracking-wider text-slate-500">Holdout Brier</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase tracking-wider text-muted">Holdout Brier</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {modelCard.holdout_test_metrics?.brier_score?.toFixed(4) ?? '—'}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="font-semibold uppercase tracking-wider text-slate-500">10-Bin ECE</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase tracking-wider text-muted">10-Bin ECE</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {modelCard.holdout_test_metrics?.ece?.toFixed(4) ?? '—'}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase tracking-wider text-muted">
                 Artifact SHA-256
               </p>
               <p
-                className="mt-2 truncate rounded-md bg-white px-2.5 py-1.5 font-mono text-xs text-slate-700 ring-1 ring-slate-200"
+                className="mt-2 truncate rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta text-muted"
                 title={modelCard.artifact_sha256}
               >
                 {modelCard.artifact_sha256 ?? '—'}
@@ -236,50 +244,50 @@ export const AdminConsolePage: React.FC = () => {
         </Card>
       )}
 
-      <Card elevated>
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card>
+        <CardHeader className="border-b border-border pb-4">
           <CardTitle as="h2" className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-sky-600" aria-hidden="true" />
+            <Users className="h-5 w-5 text-primary" aria-hidden="true" />
             <span>Synthetic User Account Oversight ({users.length})</span>
           </CardTitle>
           <CardDescription>
             Manage Category B account active status (self-suspension disabled).
           </CardDescription>
         </CardHeader>
-        <CardContent className="pt-5">
+        <CardContent className="pt-6">
           {users.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
               {isAuthenticated
                 ? 'No user accounts loaded.'
                 : 'Account roster paused during Open Preview mode.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full border-collapse text-left text-xs">
+            <div className="overflow-x-auto rounded-control border border-border">
+              <table className="w-full border-collapse text-left font-sans text-label">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-800">
-                    <th className="p-3 font-semibold">Email (RFC 2606)</th>
-                    <th className="p-3 font-semibold">Role</th>
-                    <th className="p-3 font-semibold">Country</th>
-                    <th className="p-3 font-semibold">Status</th>
-                    <th className="p-3 font-semibold">Action</th>
+                  <tr className="border-b border-border bg-canvas text-ink">
+                    <th className="p-3 font-sans text-meta">Email (RFC 2606)</th>
+                    <th className="p-3 font-sans text-meta">Role</th>
+                    <th className="p-3 font-sans text-meta">Country</th>
+                    <th className="p-3 font-sans text-meta">Status</th>
+                    <th className="p-3 font-sans text-meta">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {users.map((u) => {
                     const isSelf = currentUser?.id === u.id;
                     return (
-                      <tr key={u.id} className="transition-colors hover:bg-slate-50/80">
-                        <td className="p-3 font-mono font-medium text-slate-900">
+                      <tr key={u.id} className="transition-colors hover:bg-canvas">
+                        <td className="p-3 font-mono text-meta text-ink">
                           {u.email}
                           {isSelf && (
-                            <span className="ml-2 rounded bg-sky-50 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-sky-700">
+                            <span className="ml-2 rounded-control border border-border bg-canvas px-2 py-1 font-sans text-meta text-primary">
                               You
                             </span>
                           )}
                         </td>
-                        <td className="p-3 font-medium text-slate-700">{u.role}</td>
-                        <td className="p-3 font-mono text-slate-700">{u.country_code}</td>
+                        <td className="p-3 font-sans text-label text-muted">{u.role}</td>
+                        <td className="p-3 font-mono text-meta text-muted">{u.country_code}</td>
                         <td className="p-3">
                           <Badge variant={u.is_active ? 'low' : 'elevated'}>
                             {u.is_active ? 'ACTIVE' : 'SUSPENDED'}
@@ -305,11 +313,11 @@ export const AdminConsolePage: React.FC = () => {
         </CardContent>
       </Card>
 
-      <Card elevated>
-        <CardHeader className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <Card>
+        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <CardTitle as="h2" className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>Security &amp; Access Audit Log ({filteredLogs.length})</span>
             </CardTitle>
             <CardDescription>
@@ -326,34 +334,34 @@ export const AdminConsolePage: React.FC = () => {
             />
           </div>
         </CardHeader>
-        <CardContent className="pt-5">
+        <CardContent className="pt-6">
           {filteredLogs.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
               {isAuthenticated
                 ? 'No audit entries available.'
                 : 'Audit trail ledger paused during Open Preview mode.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full border-collapse text-left text-xs">
+            <div className="overflow-x-auto rounded-control border border-border">
+              <table className="w-full border-collapse text-left font-sans text-label">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-800">
-                    <th className="p-3 font-semibold">Timestamp</th>
-                    <th className="p-3 font-semibold">Role</th>
-                    <th className="p-3 font-semibold">Action</th>
-                    <th className="p-3 font-semibold">Endpoint</th>
-                    <th className="p-3 font-semibold">Status</th>
+                  <tr className="border-b border-border bg-canvas text-ink">
+                    <th className="p-3 font-sans text-meta">Timestamp</th>
+                    <th className="p-3 font-sans text-meta">Role</th>
+                    <th className="p-3 font-sans text-meta">Action</th>
+                    <th className="p-3 font-sans text-meta">Endpoint</th>
+                    <th className="p-3 font-sans text-meta">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {filteredLogs.map((row) => (
-                    <tr key={row.id} className="transition-colors hover:bg-slate-50/80">
-                      <td className="p-3 font-mono text-slate-600">{row.timestamp}</td>
-                      <td className="p-3 font-medium text-slate-800">{row.role}</td>
-                      <td className="p-3 font-semibold text-slate-900">{row.action_type}</td>
-                      <td className="p-3 font-mono text-slate-700">{row.endpoint}</td>
+                    <tr key={row.id} className="transition-colors hover:bg-canvas">
+                      <td className="p-3 font-mono text-meta text-muted">{row.timestamp}</td>
+                      <td className="p-3 font-sans text-label text-ink">{row.role}</td>
+                      <td className="p-3 font-sans text-label text-ink">{row.action_type}</td>
+                      <td className="p-3 font-mono text-meta text-muted">{row.endpoint}</td>
                       <td className="p-3">
-                        <Badge variant={row.status_code < 400 ? 'low' : 'elevated'}>
+                        <Badge variant={row.status_code < 400 ? 'low' : 'elevated'} className="font-mono">
                           {row.status_code}
                         </Badge>
                       </td>

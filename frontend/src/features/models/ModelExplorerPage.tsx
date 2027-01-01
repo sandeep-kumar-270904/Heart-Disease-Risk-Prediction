@@ -17,7 +17,6 @@ export const ModelExplorerPage: React.FC = () => {
   const [selectedBinIdx, setSelectedBinIdx] = useState<number>(bins.length - 1);
   const activeBin = bins[selectedBinIdx] ?? bins[0]!;
 
-  // Reliability SVG plot geometry (square plot in 360x260 viewBox)
   const plotLeft = 48;
   const plotTop = 20;
   const plotW = 290;
@@ -33,16 +32,23 @@ export const ModelExplorerPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="space-y-2">
+          <h1 className="font-display text-display text-ink">
             Model Calibration, Reliability &amp; Subgroup Explorer
           </h1>
-          <p className="text-sm text-slate-600">
-            Audited evaluation telemetry for {AUDITED_MODEL_TELEMETRY.model_version} (
-            {AUDITED_MODEL_TELEMETRY.task_scope}).
+          <p className="font-sans text-body text-muted">
+            Audited evaluation telemetry for{' '}
+            <span className="font-mono text-meta text-ink">
+              {AUDITED_MODEL_TELEMETRY.model_version}
+            </span>{' '}
+            ({AUDITED_MODEL_TELEMETRY.task_scope}).
           </p>
         </div>
-        <Badge variant="verified" icon={<Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+        <Badge
+          variant="verified"
+          icon={<Gauge className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          className="font-mono"
+        >
           {AUDITED_MODEL_TELEMETRY.model_version} Verified Registry
         </Badge>
       </div>
@@ -55,62 +61,66 @@ export const ModelExplorerPage: React.FC = () => {
 
       {/* Training OOF vs Holdout Test Side-by-Side */}
       <div className="grid gap-6 md:grid-cols-2">
-        <Card elevated>
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
             <div className="flex items-center justify-between gap-2">
               <CardTitle as="h2">Training Out-of-Fold (OOF)</CardTitle>
-              <Badge variant="low">N = {AUDITED_MODEL_TELEMETRY.training_oof_metrics.n_samples}</Badge>
+              <Badge variant="low" className="font-mono">
+                N = {AUDITED_MODEL_TELEMETRY.training_oof_metrics.n_samples}
+              </Badge>
             </div>
             <CardDescription>5-fold cross-validation calibration baseline (uncontaminated).</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3 pt-5">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">AUROC</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+          <CardContent className="grid grid-cols-3 gap-4 pt-6">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase text-muted">AUROC</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.auroc.toFixed(4)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Brier Score</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase text-muted">Brier Score</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.brier_score.toFixed(4)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">10-Bin ECE</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-emerald-700">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase text-muted">10-Bin ECE</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-primary">
                 {AUDITED_MODEL_TELEMETRY.training_oof_metrics.ece.toFixed(4)}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card elevated>
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
             <div className="flex items-center justify-between gap-2">
               <CardTitle as="h2">Isolated Holdout Evaluation</CardTitle>
-              <Badge variant="neutral">N = {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.n_samples}</Badge>
+              <Badge variant="neutral" className="font-mono">
+                N = {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.n_samples}
+              </Badge>
             </div>
             <CardDescription>
               Strictly isolated test split; ECE (0.1120) exceeds provisional 0.05 target.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3 pt-5">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">AUROC</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+          <CardContent className="grid grid-cols-3 gap-4 pt-6">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase text-muted">AUROC</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.auroc.toFixed(4)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Brier Score</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-slate-900">
+            <div className="rounded-control border border-border bg-canvas p-4">
+              <p className="font-sans text-meta uppercase text-muted">Brier Score</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.brier_score.toFixed(4)}
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-amber-800">10-Bin ECE</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-clinical text-amber-900">
+            <div className="rounded-control border border-warning-ink bg-warning-surface p-4">
+              <p className="font-sans text-meta uppercase text-warning-ink">10-Bin ECE</p>
+              <p className="mt-1 font-mono text-heading tabular-clinical text-warning-ink">
                 {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.ece.toFixed(4)}
               </p>
             </div>
@@ -120,22 +130,21 @@ export const ModelExplorerPage: React.FC = () => {
 
       {/* Interactive Calibration Reliability Curve + Selected Bin Detail */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card elevated className="lg:col-span-7">
-          <CardHeader className="border-b border-slate-100 pb-4">
+        <Card className="lg:col-span-7">
+          <CardHeader className="border-b border-border pb-4">
             <CardTitle as="h2">10-Bin Holdout Reliability Curve</CardTitle>
             <CardDescription>
               Predicted probability vs. empirical holdout frequency (click any point to inspect bin
               count).
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pt-5">
+          <CardContent className="space-y-4 pt-6">
             <svg
               viewBox="0 0 360 250"
               className="h-64 w-full"
               role="img"
               aria-label="10-bin calibration reliability diagram"
             >
-              {/* Grid lines */}
               {[0, 0.25, 0.5, 0.75, 1.0].map((v) => (
                 <g key={v}>
                   <line
@@ -143,35 +152,34 @@ export const ModelExplorerPage: React.FC = () => {
                     x2={plotLeft + plotW}
                     y1={toY(v)}
                     y2={toY(v)}
-                    stroke="#e2e8f0"
+                    stroke="#E2E8F0"
                     strokeDasharray="3 3"
                   />
                   <text
                     x={plotLeft - 8}
-                    y={toY(v) + 3}
+                    y={toY(v) + 4}
                     textAnchor="end"
-                    fontSize="9"
-                    fill="#64748b"
-                    fontFamily="monospace"
+                    fontSize="12"
+                    fontWeight="600"
+                    fill="#475569"
+                    fontFamily="JetBrains Mono Variable, monospace"
                   >
                     {(v * 100).toFixed(0)}%
                   </text>
                 </g>
               ))}
-              {/* Ideal y = x diagonal */}
               <line
                 x1={toX(0)}
                 y1={toY(0)}
                 x2={toX(1)}
                 y2={toY(1)}
-                stroke="#94a3b8"
+                stroke="#475569"
                 strokeWidth="1.5"
                 strokeDasharray="5 5"
               />
-              {/* Model empirical reliability curve */}
               <polyline
                 fill="none"
-                stroke="#0284c7"
+                stroke="#0369A1"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -191,8 +199,8 @@ export const ModelExplorerPage: React.FC = () => {
                       cx={cx}
                       cy={cy}
                       r={active ? 6.5 : 4.5}
-                      fill={active ? '#0284c7' : '#ffffff'}
-                      stroke="#0284c7"
+                      fill={active ? '#0369A1' : '#FFFFFF'}
+                      stroke="#0369A1"
                       strokeWidth="2"
                     />
                   </g>
@@ -200,23 +208,27 @@ export const ModelExplorerPage: React.FC = () => {
               })}
               <text
                 x={plotLeft + plotW / 2}
-                y={242}
+                y={244}
                 textAnchor="middle"
-                fontSize="10"
+                fontSize="12"
+                fontWeight="600"
                 fill="#475569"
+                fontFamily="Inter Variable, sans-serif"
               >
                 Mean Predicted Probability (Bin Center)
               </text>
             </svg>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-primary bg-canvas p-4">
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-sans text-label text-ink">
                   Selected Bin [{activeBin.bin_low.toFixed(1)} – {activeBin.bin_high.toFixed(1)}]
                 </p>
-                <p className="text-slate-600">Holdout Samples in Bin: N = {activeBin.count}</p>
+                <p className="font-sans text-meta text-muted">
+                  Holdout Samples in Bin: <span className="font-mono">N = {activeBin.count}</span>
+                </p>
               </div>
-              <div className="flex gap-4 font-mono">
+              <div className="flex gap-4 font-mono text-meta text-ink">
                 <span>
                   Pred: <strong>{(activeBin.mean_predicted_prob * 100).toFixed(1)}%</strong>
                 </span>
@@ -230,17 +242,17 @@ export const ModelExplorerPage: React.FC = () => {
 
         {/* Subgroup Evaluation & Hyperparameters */}
         <div className="space-y-6 lg:col-span-5">
-          <Card elevated>
-            <CardHeader className="border-b border-slate-100 pb-4">
+          <Card>
+            <CardHeader className="border-b border-border pb-4">
               <CardTitle as="h2" className="flex items-center gap-2">
-                <Scale className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <Scale className="h-5 w-5 text-primary" aria-hidden="true" />
                 <span>Subgroup Holdout Evaluation (Sex)</span>
               </CardTitle>
               <CardDescription>
                 Descriptive small-N stratification only; not statistical fairness certification.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4 pt-5 text-xs">
+            <CardContent className="space-y-4 pt-6">
               {[
                 {
                   name: 'Female Subgroup',
@@ -253,24 +265,26 @@ export const ModelExplorerPage: React.FC = () => {
               ].map((grp) => (
                 <div
                   key={grp.name}
-                  className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
+                  className="space-y-2 rounded-control border border-border bg-canvas p-4"
                 >
-                  <div className="flex items-center justify-between font-semibold text-slate-900">
+                  <div className="flex items-center justify-between font-sans text-label text-ink">
                     <span>
                       {grp.name} (N = {grp.n})
                     </span>
-                    <span className="font-mono text-sky-800">AUROC {grp.auroc.toFixed(4)}</span>
+                    <span className="font-mono text-meta text-primary">
+                      AUROC {grp.auroc.toFixed(4)}
+                    </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="h-2 w-full overflow-hidden rounded-control bg-border">
                     <div
                       className={cn(
-                        'h-full rounded-full',
-                        grp.n === 20 ? 'bg-emerald-600' : 'bg-sky-600'
+                        'h-full rounded-control',
+                        grp.n === 20 ? 'bg-ink' : 'bg-primary'
                       )}
                       style={{ width: `${Math.round(grp.auroc * 100)}%` }}
                     />
                   </div>
-                  <p className="font-mono text-slate-600">
+                  <p className="font-mono text-meta text-muted">
                     Holdout Brier Score: {grp.brier_score.toFixed(4)}
                   </p>
                 </div>
@@ -278,35 +292,33 @@ export const ModelExplorerPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card elevated>
-            <CardHeader className="border-b border-slate-100 pb-4">
-              <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                <SlidersHorizontal className="h-4 w-4 text-sky-600" aria-hidden="true" />
+          <Card>
+            <CardHeader className="border-b border-border pb-4">
+              <CardTitle as="h2" className="flex items-center gap-2">
+                <SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden="true" />
                 <span>XGBoost Model Provenance &amp; Hyperparameters</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 pt-4 text-xs">
-              <div className="rounded-lg bg-slate-50 p-3 font-mono ring-1 ring-slate-200">
-                <p className="text-[11px] font-sans font-semibold uppercase text-slate-500">
-                  Artifact SHA-256
-                </p>
-                <p className="mt-1 break-all text-slate-800">
+            <CardContent className="space-y-4 pt-6">
+              <div className="rounded-control border border-border bg-canvas p-3">
+                <p className="font-sans text-meta uppercase text-muted">Artifact SHA-256</p>
+                <p className="mt-1 break-all font-mono text-meta text-ink">
                   {AUDITED_MODEL_TELEMETRY.artifact_sha256}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 font-mono">
+              <div className="grid grid-cols-2 gap-2 font-mono text-meta">
                 {Object.entries(AUDITED_MODEL_TELEMETRY.hyperparameters).map(([k, v]) => (
                   <div
                     key={k}
-                    className="flex items-center justify-between rounded-md bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200/70"
+                    className="flex items-center justify-between rounded-control border border-border bg-canvas px-3 py-2"
                   >
-                    <span className="text-slate-600">{k}</span>
-                    <span className="font-semibold text-slate-900">{String(v)}</span>
+                    <span className="text-muted">{k}</span>
+                    <span className="text-ink">{String(v)}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-600">
-                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+              <div className="flex items-start gap-2 rounded-control border border-border bg-warning-surface p-3 font-sans text-meta text-warning-ink">
+                <ShieldAlert className="mt-1 h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
                 <span>{AUDITED_MODEL_TELEMETRY.non_diagnostic_disclaimer}</span>
               </div>
             </CardContent>
@@ -315,12 +327,13 @@ export const ModelExplorerPage: React.FC = () => {
       </div>
 
       <Card>
-        <CardContent className="flex items-center justify-between gap-4 p-4 text-xs text-slate-600">
-          <span className="inline-flex items-center gap-2 font-medium">
-            <Cpu className="h-4 w-4 text-sky-600" aria-hidden="true" />
-            All metrics above reflect exact reproducible values from `ml/registry/evaluation_report.json`.
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 font-sans text-meta text-muted">
+          <span className="inline-flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
+            All metrics above reflect exact reproducible values from{' '}
+            <code className="font-mono text-ink">ml/registry/evaluation_report.json</code>.
           </span>
-          <span className="font-mono">{AUDITED_MODEL_TELEMETRY.generated_at}</span>
+          <span className="font-mono text-ink">{AUDITED_MODEL_TELEMETRY.generated_at}</span>
         </CardContent>
       </Card>
     </div>

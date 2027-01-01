@@ -90,7 +90,7 @@ export const AssessmentResultsPage: React.FC = () => {
   if (!assessment) {
     return (
       <Card>
-        <CardContent className="py-12 text-center text-sm text-slate-600">
+        <CardContent className="py-12 text-center font-sans text-body text-muted">
           Loading Task A assessment results...
         </CardContent>
       </Card>
@@ -140,16 +140,16 @@ export const AssessmentResultsPage: React.FC = () => {
         <Alert severity="warning" title="PDF Export Notice" description={exportError} />
       )}
 
-      <Card elevated className="overflow-hidden">
-        <CardHeader className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-sky-50/50 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
+      <Card className="overflow-hidden">
+        <CardHeader className="flex flex-col gap-4 border-b border-border bg-canvas pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="verified">Model {assessment.model_version}</Badge>
+              <Badge variant="verified" className="font-mono">
+                Model {assessment.model_version}
+              </Badge>
               <Badge variant="neutral">UNSTRATIFIED RESEARCH SCORE</Badge>
             </div>
-            <CardTitle as="h1" className="text-2xl">
-              Task A Cardiovascular Assessment Results
-            </CardTitle>
+            <CardTitle as="h1">Task A Cardiovascular Assessment Results</CardTitle>
             <CardDescription>{assessment.cohort_name}</CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -179,100 +179,87 @@ export const AssessmentResultsPage: React.FC = () => {
         <CardContent className="space-y-6 pt-6">
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Hero Score Gauge Card */}
-            <div className="flex items-center gap-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 lg:col-span-5">
+            <div className="flex items-center gap-6 rounded-control border border-border bg-canvas p-6 lg:col-span-5">
               <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
                 <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="8" />
                   <circle
                     cx="50"
                     cy="50"
                     r={radius}
                     fill="none"
-                    stroke="#e2e8f0"
-                    strokeWidth="9"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r={radius}
-                    fill="none"
-                    stroke="#0284c7"
-                    strokeWidth="9"
-                    strokeLinecap="round"
+                    stroke="#0369A1"
+                    strokeWidth="8"
+                    strokeLinecap="butt"
                     strokeDasharray={circumference}
                     strokeDashoffset={dashOffset}
                   />
                 </svg>
-                <Activity className="absolute h-7 w-7 text-sky-600/80" aria-hidden="true" />
+                <Activity className="absolute h-6 w-6 text-primary" aria-hidden="true" />
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="font-sans text-meta uppercase tracking-wider text-muted">
                   Experimental Retrospective Task A Score
                 </p>
-                <p className="font-mono text-4xl font-bold tabular-clinical text-slate-900">
+                <p className="font-mono text-display tabular-clinical text-ink">
                   {assessment.cad_likelihood_percent.toFixed(1)}%
                 </p>
-                <p className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2 font-sans text-meta text-primary">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   <span>SHA-256 PDF Seal Ready</span>
                 </p>
               </div>
             </div>
 
             {/* Key Recorded Biomarker Snapshot */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                  Resting BP
-                </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-7">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">Resting BP</p>
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                   {assessment.resting_bp}{' '}
-                  <span className="text-xs font-normal text-slate-500">mmHg</span>
+                  <span className="font-sans text-meta text-muted">mmHg</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                  Cholesterol
-                </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">Cholesterol</p>
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                   {assessment.serum_cholesterol}{' '}
-                  <span className="text-xs font-normal text-slate-500">mg/dL</span>
+                  <span className="font-sans text-meta text-muted">mg/dL</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">
                   Fasting Glucose
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                   {assessment.fasting_blood_sugar !== null
                     ? `${assessment.fasting_blood_sugar} mg/dL`
                     : `>${assessment.fasting_blood_sugar_gt_120 ? '120' : '≤120'} flag`}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">
                   Max Heart Rate
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                   {assessment.max_heart_rate}{' '}
-                  <span className="text-xs font-normal text-slate-500">bpm</span>
+                  <span className="font-sans text-meta text-muted">bpm</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">
                   ST Depression
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
+                <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                   {assessment.st_depression}{' '}
-                  <span className="text-xs font-normal text-slate-500">mm</span>
+                  <span className="font-sans text-meta text-muted">mm</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                  Provenance
-                </p>
+              <div className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-meta uppercase tracking-wide text-muted">Provenance</p>
                 <p
-                  className="mt-1 truncate text-xs font-semibold text-slate-800"
+                  className="mt-1 truncate font-sans text-label text-ink"
                   title={assessment.data_provenance}
                 >
                   {assessment.data_provenance}
@@ -281,7 +268,7 @@ export const AssessmentResultsPage: React.FC = () => {
             </div>
           </div>
 
-          <p className="rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700">
+          <p className="rounded-control border border-border bg-canvas px-4 py-3 font-sans text-body text-ink">
             {assessment.plain_language_summary}
           </p>
         </CardContent>

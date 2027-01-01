@@ -70,11 +70,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   return (
     <TooltipProvider>
-      <div className="bg-clinical-mesh flex min-h-screen flex-col text-slate-900">
+      <div className="flex min-h-screen flex-col bg-canvas font-sans text-body text-ink">
         {/* WCAG 2.2 Bypass Blocks Skip Link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-tooltip focus:rounded-xl focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-tooltip focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:font-sans focus:text-label focus:text-surface"
         >
           Skip to main content
         </a>
@@ -82,22 +82,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {/* Top Governance & EMS Utility Strip */}
         <div
           role="status"
-          className="border-b border-slate-800 bg-slate-950 px-4 py-1.5 text-slate-200 sm:px-6 lg:px-8 xl:px-10 print:hidden"
+          className="border-b border-border bg-warning-surface px-4 py-2 text-warning-ink sm:px-6 lg:px-8 xl:px-10 print:hidden"
         >
-          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-2 text-[11px] font-medium tracking-wide">
-            <span className="inline-flex items-center gap-2 text-slate-300">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 ring-2 ring-emerald-400/20"
-                aria-hidden="true"
-              />
+          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-2 font-sans text-meta">
+            <span className="inline-flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
               <span>[TEST ENVIRONMENT — SYNTHETIC DATA ONLY — NOT FOR REAL CLINICAL USE]</span>
             </span>
             <Tooltip content="Educational synthetic workspace only. Never enter real patient symptoms or delay urgent medical care.">
               <span
                 role="note"
-                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 ring-1 ring-slate-700/80"
+                className="inline-flex items-center gap-2 rounded-control border border-warning-ink bg-surface px-3 py-1 font-sans text-meta text-warning-ink"
               >
-                <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-crimson-500" aria-hidden="true" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
                 <span>Demo Only — Medical Emergency? Call Local EMS</span>
               </span>
             </Tooltip>
@@ -106,28 +103,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         <header
           role="banner"
-          className="sticky top-0 z-header border-b border-slate-200/80 bg-white/90 backdrop-blur-md print:hidden"
+          className="sticky top-0 z-header border-b border-border bg-surface print:hidden"
         >
-          <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-4 py-2.5 sm:px-6 2xl:gap-4 2xl:px-10">
-            <div className="flex items-center gap-2.5 2xl:gap-5">
+          <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-4 py-3 sm:px-6 2xl:gap-4 2xl:px-10">
+            <div className="flex items-center gap-3 2xl:gap-5">
               <Link
                 to="/dashboard"
-                className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl pr-1 font-display text-base font-bold tracking-tight text-slate-900 2xl:text-lg"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-sky-800 text-white shadow-sm ring-1 ring-inset ring-white/15 transition-transform duration-150 group-hover:scale-105 2xl:h-9 2xl:w-9">
-                  <HeartPulse className="h-4 w-4 2xl:h-5 2xl:w-5" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-surface">
+                  <HeartPulse className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="flex flex-col leading-none">
-                  <span>HeartXAI 2.0</span>
-                  <span className="mt-0.5 hidden font-sans text-[10px] font-semibold uppercase tracking-widest text-sky-700 sm:inline">
-                    Explainable CDS
-                  </span>
-                </span>
+                <span>HeartXAI 2.0</span>
               </Link>
 
               <nav
                 aria-label="Main Navigation"
-                className="hidden items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 xl:flex 2xl:gap-1"
+                className="hidden items-center gap-1 rounded-control border border-border bg-canvas p-1 xl:flex"
               >
                 {NAV_ITEMS.map((item) => (
                   <NavLink
@@ -135,10 +127,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex min-h-[34px] items-center whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-colors duration-150 2xl:px-3',
+                        'inline-flex h-8 items-center whitespace-nowrap rounded-control px-2 font-sans text-meta transition-colors duration-150 2xl:px-3',
                         isActive
-                          ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/70'
-                          : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                          ? 'border border-border bg-surface text-primary'
+                          : 'text-muted hover:bg-surface hover:text-ink'
                       )
                     }
                   >
@@ -148,7 +140,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </nav>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 2xl:gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -157,18 +149,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   setQuickOpen(true);
                 }}
                 aria-label="Quick Jump Navigation"
-                className="min-h-[34px] shrink-0 gap-1.5 whitespace-nowrap rounded-xl border-slate-200 bg-slate-50/80 px-2 text-xs font-medium text-slate-600 hover:bg-white 2xl:px-2.5"
+                className="h-8 shrink-0 gap-2 whitespace-nowrap rounded-control border-border bg-canvas px-2 text-meta text-muted hover:bg-surface hover:text-ink"
               >
-                <Command className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <Command className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <span className="hidden sm:inline">Jump</span>
-                <kbd className="hidden whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200 sm:inline">
+                <kbd className="hidden whitespace-nowrap rounded-control border border-border bg-surface px-2 py-1 font-mono text-meta text-muted sm:inline">
                   Ctrl K
                 </kbd>
               </Button>
 
               <div className="relative flex shrink-0 items-center">
                 <Globe
-                  className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-slate-500"
+                  className="pointer-events-none absolute left-2 h-4 w-4 text-muted"
                   aria-hidden="true"
                 />
                 <label htmlFor="global-country-select" className="sr-only">
@@ -179,7 +171,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   aria-label="Select Region"
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value as 'US' | 'IN' | 'GB')}
-                  className="min-h-[34px] shrink-0 whitespace-nowrap rounded-xl border border-slate-200 bg-white py-1 pl-7 pr-1.5 text-xs font-semibold text-slate-800 shadow-sm transition-colors hover:border-slate-300"
+                  className="h-8 shrink-0 whitespace-nowrap rounded-control border border-border bg-surface py-1 pl-8 pr-2 font-sans text-meta text-ink transition-colors hover:border-primary"
                 >
                   <option value="US">US (mg/dL)</option>
                   <option value="IN">IN (mg/dL)</option>
@@ -188,17 +180,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </div>
 
               {isAuthenticated ? (
-                <div className="flex items-center gap-2 border-l border-slate-200 pl-2">
+                <div className="flex items-center gap-2 border-l border-border pl-2">
                   <div className="hidden flex-col items-end sm:flex">
-                    <span className="text-xs font-semibold text-slate-900">
+                    <span className="font-sans text-meta text-ink">
                       {user?.full_name ?? 'Synthetic User'}
                     </span>
                     {user?.role && (
-                      <Badge
-                        variant="verified"
-                        hideDefaultIcon
-                        className="mt-0.5 min-h-[18px] px-2 text-[10px]"
-                      >
+                      <Badge variant="verified" hideDefaultIcon>
                         {user.role}
                       </Badge>
                     )}
@@ -207,7 +195,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     variant="outline"
                     size="sm"
                     onClick={handleLogout}
-                    leftIcon={<LogOut className="h-3.5 w-3.5" />}
+                    leftIcon={<LogOut className="h-4 w-4" />}
                   >
                     Sign Out
                   </Button>
@@ -215,8 +203,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               ) : (
                 <Badge
                   variant="verified"
-                  icon={<Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  className="hidden shrink-0 whitespace-nowrap px-2 sm:inline-flex 2xl:px-2.5"
+                  icon={<Eye className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  className="hidden shrink-0 whitespace-nowrap sm:inline-flex"
                 >
                   <span className="hidden md:inline">Open Preview • Auth Paused</span>
                   <span className="md:hidden" aria-hidden="true">
@@ -230,7 +218,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
           <nav
             aria-label="Compact Navigation"
-            className="mx-auto flex w-full max-w-[1600px] items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 bg-slate-50/80 px-4 py-2 sm:px-6 lg:px-8 xl:hidden"
+            className="mx-auto flex w-full max-w-[1600px] items-center gap-2 overflow-x-auto border-t border-border bg-canvas px-4 py-2 sm:px-6 lg:px-8 xl:hidden"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -238,10 +226,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-3 py-1 text-xs font-semibold transition-colors',
+                    'inline-flex h-8 shrink-0 items-center rounded-control border px-3 py-1 font-sans text-meta transition-colors',
                     isActive
-                      ? 'bg-sky-700 text-white shadow-sm'
-                      : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:text-slate-900'
+                      ? 'border-primary bg-primary text-surface'
+                      : 'border-border bg-surface text-muted hover:text-ink'
                   )
                 }
               >
@@ -265,7 +253,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
             />
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div className="divide-y divide-border rounded-control border border-border bg-canvas">
               {filteredRoutes.map((route) => (
                 <button
                   key={route.to}
@@ -274,17 +262,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     setQuickOpen(false);
                     navigate(route.to);
                   }}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-white"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-control last:rounded-b-control hover:bg-surface"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{route.label}</p>
-                    <p className="text-xs text-slate-500">{route.hint}</p>
+                    <p className="font-sans text-label text-ink">{route.label}</p>
+                    <p className="font-sans text-meta text-muted">{route.hint}</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 </button>
               ))}
               {filteredRoutes.length === 0 && (
-                <p className="p-4 text-center text-xs text-slate-500">
+                <p className="p-4 text-center font-sans text-meta text-muted">
                   No matching workspace routes found.
                 </p>
               )}
@@ -294,26 +282,26 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8 xl:px-10 2xl:px-12"
+          className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8 sm:px-6 lg:px-8 xl:px-10 2xl:px-12"
         >
           {children}
         </main>
 
         <footer
           role="contentinfo"
-          className="border-t border-slate-200/80 bg-white/90 px-4 py-6 text-xs text-slate-600 backdrop-blur sm:px-6 lg:px-8 xl:px-10 2xl:px-12 print:hidden"
+          className="border-t border-border bg-surface px-4 py-6 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 print:hidden"
         >
           <div className="mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <p className="font-medium text-slate-700">
+            <p className="font-sans text-meta text-muted">
               Educational Decision-Support Platform — Non-diagnostic informational outputs only. Not
               a substitute for qualified clinical evaluation.
             </p>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-slate-600">
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-meta text-muted">
+              <span className="rounded-control border border-border bg-canvas px-2 py-1 text-ink">
                 Task A Retrospective CAD Model
               </span>
               <span>•</span>
-              <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="rounded-control border border-border bg-canvas px-2 py-1 text-primary">
                 DEC-005 Safe
               </span>
             </div>
