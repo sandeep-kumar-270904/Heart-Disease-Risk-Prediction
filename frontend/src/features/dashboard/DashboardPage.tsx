@@ -117,7 +117,7 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Executive Workspace Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 p-7 text-white shadow-lg sm:p-8">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-7 text-white shadow-lg sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl"

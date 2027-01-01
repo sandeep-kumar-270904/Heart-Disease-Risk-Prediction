@@ -11,11 +11,11 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const badgeStyles: Record<BadgeVariant, string> = {
-  low: 'bg-emerald-50 border-emerald-600 text-emerald-700',
-  moderate: 'bg-amber-50 border-amber-600 text-amber-700',
-  elevated: 'bg-crimson-50 border-crimson-600 text-crimson-700',
-  verified: 'bg-sky-50 border-sky-600 text-sky-700',
-  neutral: 'bg-slate-100 border-slate-300 text-slate-700',
+  low: 'bg-emerald-50/90 border-emerald-200/90 text-emerald-800',
+  moderate: 'bg-amber-50/90 border-amber-200/90 text-amber-800',
+  elevated: 'bg-crimson-50/90 border-crimson-200/90 text-crimson-800',
+  verified: 'bg-sky-50/90 border-sky-200/90 text-sky-800',
+  neutral: 'bg-slate-100/90 border-slate-200 text-slate-700',
 };
 
 const defaultIcons: Record<BadgeVariant, React.ReactNode> = {

@@ -9,7 +9,6 @@ import {
   LogOut,
   Search,
   ShieldAlert,
-  Sparkles,
 } from 'lucide-react';
 import { Badge, Button, Input, Modal, Tooltip, TooltipProvider } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
@@ -83,19 +82,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {/* Top Governance & EMS Utility Strip */}
         <div
           role="status"
-          className="border-b border-amber-200/90 bg-gradient-to-r from-amber-50 via-amber-50/95 to-amber-100/70 px-4 py-1.5 text-amber-950 print:hidden"
+          className="border-b border-slate-800 bg-slate-950 px-4 py-1.5 text-slate-200 print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-[11px] font-semibold tracking-wide">
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-[11px] font-medium tracking-wide">
+            <span className="inline-flex items-center gap-2 text-slate-300">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 ring-2 ring-emerald-400/20"
+                aria-hidden="true"
+              />
               <span>[TEST ENVIRONMENT — SYNTHETIC DATA ONLY — NOT FOR REAL CLINICAL USE]</span>
             </span>
             <Tooltip content="Educational synthetic workspace only. Never enter real patient symptoms or delay urgent medical care.">
               <span
                 role="note"
-                className="inline-flex items-center gap-1.5 rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-semibold text-crimson-700 ring-1 ring-crimson-200"
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 ring-1 ring-slate-700/80"
               >
-                <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-crimson-600" aria-hidden="true" />
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-crimson-500" aria-hidden="true" />
                 <span>Demo Only — Medical Emergency? Call Local EMS</span>
               </span>
             </Tooltip>
@@ -112,7 +114,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 to="/dashboard"
                 className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl pr-1 font-display text-base font-bold tracking-tight text-slate-900 xl:text-lg"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 via-sky-500 to-emerald-600 text-white shadow-sm transition-transform duration-150 group-hover:scale-105 xl:h-9 xl:w-9">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-sky-800 text-white shadow-sm ring-1 ring-inset ring-white/15 transition-transform duration-150 group-hover:scale-105 xl:h-9 xl:w-9">
                   <HeartPulse className="h-4 w-4 xl:h-5 xl:w-5" aria-hidden="true" />
                 </span>
                 <span className="flex flex-col leading-none">
@@ -135,7 +137,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       cn(
                         'inline-flex min-h-[34px] items-center whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-150',
                         isActive
-                          ? 'bg-white text-sky-800 shadow-sm'
+                          ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/70'
                           : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
                       )
                     }

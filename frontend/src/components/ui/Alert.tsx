@@ -17,30 +17,30 @@ const severityStyles: Record<
   { container: string; title: string; body: string; icon: React.ReactNode; role: 'alert' | 'status' }
 > = {
   emergency: {
-    container: 'bg-crimson-50/90 border border-crimson-200 border-l-4 border-l-crimson-600 text-crimson-900',
+    container: 'bg-crimson-50/75 border border-crimson-200/80 border-l-[3px] border-l-crimson-600 text-crimson-900',
     title: 'text-crimson-900 font-semibold',
-    body: 'text-crimson-700',
+    body: 'text-crimson-800',
     icon: <AlertOctagon className="h-5 w-5 shrink-0 text-crimson-600" aria-hidden="true" />,
     role: 'alert',
   },
   warning: {
-    container: 'bg-amber-50/90 border border-amber-200 border-l-4 border-l-amber-600 text-amber-900',
+    container: 'bg-amber-50/75 border border-amber-200/80 border-l-[3px] border-l-amber-600 text-amber-900',
     title: 'text-amber-900 font-semibold',
-    body: 'text-amber-700',
+    body: 'text-amber-800',
     icon: <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />,
     role: 'alert',
   },
   info: {
-    container: 'bg-sky-50/90 border border-sky-200 border-l-4 border-l-sky-600 text-sky-900',
+    container: 'bg-sky-50/75 border border-sky-200/80 border-l-[3px] border-l-sky-600 text-sky-900',
     title: 'text-sky-900 font-semibold',
-    body: 'text-sky-700',
+    body: 'text-slate-700',
     icon: <Info className="h-5 w-5 shrink-0 text-sky-600" aria-hidden="true" />,
     role: 'status',
   },
   success: {
-    container: 'bg-emerald-50/90 border border-emerald-200 border-l-4 border-l-emerald-600 text-emerald-900',
+    container: 'bg-emerald-50/75 border border-emerald-200/80 border-l-[3px] border-l-emerald-600 text-emerald-900',
     title: 'text-emerald-900 font-semibold',
-    body: 'text-emerald-700',
+    body: 'text-emerald-800',
     icon: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />,
     role: 'status',
   },
@@ -62,7 +62,7 @@ export const Alert: React.FC<AlertProps> = ({
     <div
       role={styles.role}
       aria-live={styles.role === 'alert' ? 'assertive' : 'polite'}
-      className={cn('flex items-start gap-3.5 rounded-xl p-4 shadow-sm', styles.container, className)}
+      className={cn('flex items-start gap-3.5 rounded-xl p-4', styles.container, className)}
       {...props}
     >
       <div className="mt-0.5">{styles.icon}</div>
