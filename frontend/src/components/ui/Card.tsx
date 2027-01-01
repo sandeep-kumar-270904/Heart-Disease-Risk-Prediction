@@ -37,7 +37,10 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ as: Heading = 'h3', className, children, ...props }, ref) => (
     <Heading
       ref={ref}
-      className={cn('text-lg font-semibold leading-snug tracking-tight text-slate-900', className)}
+      className={cn(
+        'font-display text-lg font-bold leading-snug tracking-tight text-slate-900',
+        className
+      )}
       {...props}
     >
       {children}

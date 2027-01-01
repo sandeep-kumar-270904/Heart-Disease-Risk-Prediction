@@ -83,7 +83,18 @@ const config: Config = {
         },
       },
       fontFamily: {
+        display: [
+          '"Plus Jakarta Sans Variable"',
+          '"Plus Jakarta Sans"',
+          '"Inter Variable"',
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'sans-serif',
+        ],
         sans: [
+          '"Inter Variable"',
           'Inter',
           '-apple-system',
           'BlinkMacSystemFont',
@@ -94,6 +105,7 @@ const config: Config = {
           'sans-serif',
         ],
         mono: [
+          '"JetBrains Mono Variable"',
           '"JetBrains Mono"',
           'SFMono-Regular',
           'Menlo',
