@@ -1,21 +1,41 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
+import { observeCardEntrance } from '@/lib/motion';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly elevated?: boolean;
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, elevated: _elevated = false, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        'rounded-card border border-border bg-surface text-ink shadow-card',
-        className
-      )}
-      {...props}
-    />
-  )
+  ({ className, elevated: _elevated = false, ...props }, ref) => {
+    const localRef = useRef<HTMLDivElement | null>(null);
+
+    const setRefs = (node: HTMLDivElement | null) => {
+      localRef.current = node;
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    };
+
+    useEffect(() => {
+      const node = localRef.current;
+      if (!node) return;
+      return observeCardEntrance(node);
+    }, []);
+
+    return (
+      <div
+        ref={setRefs}
+        className={cn(
+          'rounded-card border border-border bg-surface text-ink shadow-card',
+          className
+        )}
+        {...props}
+      />
+    );
+  }
 );
 Card.displayName = 'Card';
 

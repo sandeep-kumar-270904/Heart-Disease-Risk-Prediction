@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
   Command,
   Eye,
   Globe,
-  HeartPulse,
   LogOut,
   Search,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { Badge, Button, Input, Modal, TooltipProvider } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/cn';
+import { BrandLogo } from './BrandLogo';
 import { TechnicalDetailsDrawer } from './TechnicalDetailsDrawer';
 
 export interface AppShellProps {
@@ -116,15 +116,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         >
           <div className={cn(CONTAINER_CLASS, 'flex items-center justify-between gap-2 py-2')}>
             <div className="flex items-center gap-4 2xl:gap-6">
-              <Link
-                to="/dashboard"
-                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-surface">
-                  <HeartPulse className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span>HeartXAI 2.0</span>
-              </Link>
+              <BrandLogo />
 
               {/* Quiet Header Navigation Tabs with Clear Active Indicator */}
               <nav aria-label="Main Navigation" className="hidden items-center gap-1 xl:flex">
