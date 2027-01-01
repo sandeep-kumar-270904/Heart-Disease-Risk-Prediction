@@ -1,20 +1,31 @@
 import React, { useState } from 'react';
-import { Cpu, Gauge, Scale, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import {
+  Activity,
+  Check,
+  CheckCircle2,
+  Copy,
+  Cpu,
+  Gauge,
+  Scale,
+  ShieldAlert,
+  SlidersHorizontal,
+} from 'lucide-react';
 import {
   Alert,
   Badge,
+  Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui';
 import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
+import { copyToClipboard } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
 
 export const ModelExplorerPage: React.FC = () => {
   const bins = AUDITED_MODEL_TELEMETRY.reliability_bins;
   const [selectedBinIdx, setSelectedBinIdx] = useState<number>(bins.length - 1);
+  const [copiedSha, setCopiedSha] = useState<boolean>(false);
   const activeBin = bins[selectedBinIdx] ?? bins[0]!;
 
   const plotLeft = 48;
@@ -28,6 +39,13 @@ export const ModelExplorerPage: React.FC = () => {
   const curvePath = bins
     .map((b) => `${toX(b.mean_predicted_prob).toFixed(1)},${toY(b.observed_frequency).toFixed(1)}`)
     .join(' ');
+
+  const handleCopySha = async (): Promise<void> => {
+    if (await copyToClipboard(AUDITED_MODEL_TELEMETRY.artifact_sha256)) {
+      setCopiedSha(true);
+      window.setTimeout(() => setCopiedSha(false), 1800);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -62,15 +80,16 @@ export const ModelExplorerPage: React.FC = () => {
       {/* Training OOF vs Holdout Test Side-by-Side */}
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle as="h2">Training Out-of-Fold (OOF)</CardTitle>
+          <CardHeader
+            icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+            title="Training Out-of-Fold (OOF)"
+            description="5-fold cross-validation calibration baseline (uncontaminated)."
+            action={
               <Badge variant="low" className="font-mono">
                 N = {AUDITED_MODEL_TELEMETRY.training_oof_metrics.n_samples}
               </Badge>
-            </div>
-            <CardDescription>5-fold cross-validation calibration baseline (uncontaminated).</CardDescription>
-          </CardHeader>
+            }
+          />
           <CardContent className="grid grid-cols-3 gap-4 pt-6">
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase text-muted">AUROC</p>
@@ -94,17 +113,16 @@ export const ModelExplorerPage: React.FC = () => {
         </Card>
 
         <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle as="h2">Isolated Holdout Evaluation</CardTitle>
+          <CardHeader
+            icon={<Gauge className="h-5 w-5" aria-hidden="true" />}
+            title="Isolated Holdout Evaluation"
+            description="Strictly isolated test split; ECE (0.1120) exceeds provisional 0.05 target."
+            action={
               <Badge variant="neutral" className="font-mono">
                 N = {AUDITED_MODEL_TELEMETRY.holdout_test_metrics.n_samples}
               </Badge>
-            </div>
-            <CardDescription>
-              Strictly isolated test split; ECE (0.1120) exceeds provisional 0.05 target.
-            </CardDescription>
-          </CardHeader>
+            }
+          />
           <CardContent className="grid grid-cols-3 gap-4 pt-6">
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase text-muted">AUROC</p>
@@ -131,13 +149,11 @@ export const ModelExplorerPage: React.FC = () => {
       {/* Interactive Calibration Reliability Curve + Selected Bin Detail */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle as="h2">10-Bin Holdout Reliability Curve</CardTitle>
-            <CardDescription>
-              Predicted probability vs. empirical holdout frequency (click any point to inspect bin
-              count).
-            </CardDescription>
-          </CardHeader>
+          <CardHeader
+            icon={<Activity className="h-5 w-5" aria-hidden="true" />}
+            title="10-Bin Holdout Reliability Curve"
+            description="Predicted probability vs. empirical holdout frequency (click any point to inspect bin count)."
+          />
           <CardContent className="space-y-4 pt-6">
             <svg
               viewBox="0 0 360 250"
@@ -243,15 +259,11 @@ export const ModelExplorerPage: React.FC = () => {
         {/* Subgroup Evaluation & Hyperparameters */}
         <div className="space-y-6 lg:col-span-5">
           <Card>
-            <CardHeader className="border-b border-border pb-4">
-              <CardTitle as="h2" className="flex items-center gap-2">
-                <Scale className="h-5 w-5 text-primary" aria-hidden="true" />
-                <span>Subgroup Holdout Evaluation (Sex)</span>
-              </CardTitle>
-              <CardDescription>
-                Descriptive small-N stratification only; not statistical fairness certification.
-              </CardDescription>
-            </CardHeader>
+            <CardHeader
+              icon={<Scale className="h-5 w-5" aria-hidden="true" />}
+              title="Subgroup Holdout Evaluation (Sex)"
+              description="Descriptive small-N stratification only; not statistical fairness certification."
+            />
             <CardContent className="space-y-4 pt-6">
               {[
                 {
@@ -293,16 +305,30 @@ export const ModelExplorerPage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardHeader className="border-b border-border pb-4">
-              <CardTitle as="h2" className="flex items-center gap-2">
-                <SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden="true" />
-                <span>XGBoost Model Provenance &amp; Hyperparameters</span>
-              </CardTitle>
-            </CardHeader>
+            <CardHeader
+              icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
+              title="XGBoost Model Provenance & Hyperparameters"
+              description="Verified model fingerprint and training settings."
+            />
             <CardContent className="space-y-4 pt-6">
               <div className="rounded-control border border-border bg-canvas p-3">
-                <p className="font-sans text-meta uppercase text-muted">Artifact SHA-256</p>
-                <p className="mt-1 break-all font-mono text-meta text-ink">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-sans text-meta uppercase text-muted">Artifact SHA-256</p>
+                  <Button
+                    variant="icon"
+                    size="icon"
+                    onClick={() => void handleCopySha()}
+                    aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
+                    title={copiedSha ? 'Copied' : 'Copy SHA-256'}
+                  >
+                    {copiedSha ? (
+                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </Button>
+                </div>
+                <p className="mt-2 break-all font-mono text-meta text-ink">
                   {AUDITED_MODEL_TELEMETRY.artifact_sha256}
                 </p>
               </div>

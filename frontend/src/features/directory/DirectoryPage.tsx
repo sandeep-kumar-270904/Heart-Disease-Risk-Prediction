@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Stethoscope,
 } from 'lucide-react';
 import {
@@ -21,14 +22,13 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Input,
   Select,
 } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
+import { copyToClipboard } from '@/lib/clipboard';
 import type {
   DoctorProfileDto,
   EducationalResourceDto,
@@ -110,14 +110,11 @@ export const DirectoryPage: React.FC = () => {
   }, [country, biomarkerFilter]);
 
   const handleCopyPhone = async (key: string, phone: string): Promise<void> => {
-    try {
-      await navigator.clipboard?.writeText(phone);
+    if (await copyToClipboard(phone)) {
       setCopiedId(key);
       window.setTimeout(() => {
         setCopiedId((prev) => (prev === key ? null : prev));
       }, 1800);
-    } catch {
-      // Clipboard unavailable in restricted browser context; ignore gracefully
     }
   };
 
@@ -229,7 +226,30 @@ export const DirectoryPage: React.FC = () => {
         >
           {/* Compact Single-Row Toolbar Filter */}
           <Card>
-            <CardContent className="p-6">
+            <CardHeader
+              icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
+              title="Filter Providers & Hospitals"
+              description="Narrow demonstration specialists and emergency cardiac centers by region or city."
+              action={
+                hasActiveFilter ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Reset directory filters"
+                    onClick={() => {
+                      setCity('');
+                      setCountry(defaultCountry);
+                      void loadDirectory(defaultCountry, '', biomarkerFilter);
+                    }}
+                    leftIcon={<RotateCcw className="h-4 w-4" />}
+                  >
+                    Reset
+                  </Button>
+                ) : undefined
+              }
+            />
+            <CardContent className="pt-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -267,21 +287,6 @@ export const DirectoryPage: React.FC = () => {
                   >
                     Search
                   </Button>
-                  {hasActiveFilter && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      aria-label="Reset directory filters"
-                      onClick={() => {
-                        setCity('');
-                        setCountry(defaultCountry);
-                        void loadDirectory(defaultCountry, '', biomarkerFilter);
-                      }}
-                      leftIcon={<RotateCcw className="h-4 w-4" />}
-                    >
-                      Reset
-                    </Button>
-                  )}
                 </div>
               </form>
             </CardContent>
@@ -290,20 +295,16 @@ export const DirectoryPage: React.FC = () => {
           <div className="grid gap-6 lg:grid-cols-2 xl:gap-8">
             {/* Specialist Directory */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 border-b border-border pb-4">
-                <div className="min-w-0 space-y-1">
-                  <CardTitle as="h2" className="flex items-center gap-2">
-                    <Stethoscope className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>Cardiology Specialists</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Synthetic clinical reviewers synced to region {country}.
-                  </CardDescription>
-                </div>
-                <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
-                  {doctors.length} listed
-                </Badge>
-              </CardHeader>
+              <CardHeader
+                icon={<Stethoscope className="h-5 w-5" aria-hidden="true" />}
+                title="Cardiology Specialists"
+                description={`Synthetic clinical reviewers synced to region ${country}.`}
+                action={
+                  <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
+                    {doctors.length} listed
+                  </Badge>
+                }
+              />
               <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
                   <div className="space-y-4" aria-label="Loading specialists">
@@ -374,20 +375,16 @@ export const DirectoryPage: React.FC = () => {
 
             {/* Cardiac Facilities */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 border-b border-border pb-4">
-                <div className="min-w-0 space-y-1">
-                  <CardTitle as="h2" className="flex items-center gap-2">
-                    <Building2 className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>Cardiac Emergency Hospitals</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Accredited synthetic emergency facilities for region {country}.
-                  </CardDescription>
-                </div>
-                <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
-                  {hospitals.length} listed
-                </Badge>
-              </CardHeader>
+              <CardHeader
+                icon={<Building2 className="h-5 w-5" aria-hidden="true" />}
+                title="Cardiac Emergency Hospitals"
+                description={`Accredited synthetic emergency facilities for region ${country}.`}
+                action={
+                  <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
+                    {hospitals.length} listed
+                  </Badge>
+                }
+              />
               <CardContent className="space-y-4 pt-6">
                 {isLoading ? (
                   <div className="space-y-4" aria-label="Loading facilities">
@@ -468,15 +465,16 @@ export const DirectoryPage: React.FC = () => {
           ) : (
             insuranceList.map((policy) => (
               <Card key={`${policy.country_code}-${policy.regulatory_authority}`}>
-                <CardHeader className="border-b border-border pb-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle as="h2">{policy.regulatory_authority}</CardTitle>
+                <CardHeader
+                  icon={<FileCheck2 className="h-5 w-5" aria-hidden="true" />}
+                  title={policy.regulatory_authority}
+                  description={policy.diagnostic_coverage_summary}
+                  action={
                     <Badge variant="verified" hideDefaultIcon className="font-mono">
                       {policy.country_code}
                     </Badge>
-                  </div>
-                  <CardDescription>{policy.diagnostic_coverage_summary}</CardDescription>
-                </CardHeader>
+                  }
+                />
                 <CardContent className="space-y-4 pt-6">
                   <div>
                     <p className="mb-3 font-sans text-meta uppercase tracking-wider text-muted">
@@ -551,17 +549,16 @@ export const DirectoryPage: React.FC = () => {
             ) : (
               resources.map((res) => (
                 <Card key={res.id}>
-                  <CardHeader className="border-b border-border pb-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <CardTitle as="h2">{res.title}</CardTitle>
-                        <CardDescription>{res.guideline_source}</CardDescription>
-                      </div>
+                  <CardHeader
+                    icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
+                    title={res.title}
+                    description={res.guideline_source}
+                    action={
                       <Badge variant="neutral" className="shrink-0 font-mono">
                         {res.biomarker_code}
                       </Badge>
-                    </div>
-                  </CardHeader>
+                    }
+                  />
                   <CardContent className="space-y-4 pt-6">
                     <p className="font-sans text-body text-ink">{res.summary}</p>
                     <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">

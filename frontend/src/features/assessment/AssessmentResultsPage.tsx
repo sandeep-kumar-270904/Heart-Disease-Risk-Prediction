@@ -7,9 +7,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { ApiClientError, apiFetch, apiFetchBlob } from '@/services/apiClient';
@@ -141,40 +139,41 @@ export const AssessmentResultsPage: React.FC = () => {
       )}
 
       <Card className="overflow-hidden">
-        <CardHeader className="flex flex-col gap-4 border-b border-border bg-canvas pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+        <CardHeader
+          icon={<Activity className="h-5 w-5" aria-hidden="true" />}
+          title="Task A Cardiovascular Assessment Results"
+          titleAs="h1"
+          description={assessment.cohort_name}
+          className="flex-col bg-canvas sm:flex-row sm:items-center"
+          action={
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
               <Badge variant="verified" className="font-mono">
                 Model {assessment.model_version}
               </Badge>
               <Badge variant="neutral">UNSTRATIFIED RESEARCH SCORE</Badge>
+              <Button variant="secondary" size="sm" asChild leftIcon={<ArrowRightLeft className="h-4 w-4" />}>
+                <Link to="/compare">Compare</Link>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => window.print()}
+                leftIcon={<Printer className="h-4 w-4" />}
+              >
+                Print Summary
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleDownloadPdf}
+                isLoading={isExporting}
+                loadingText="Exporting PDF..."
+                leftIcon={<Download className="h-4 w-4" />}
+              >
+                Export Sealed PDF Dossier
+              </Button>
             </div>
-            <CardTitle as="h1">Task A Cardiovascular Assessment Results</CardTitle>
-            <CardDescription>{assessment.cohort_name}</CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <Button variant="outline" size="sm" asChild leftIcon={<ArrowRightLeft className="h-4 w-4" />}>
-              <Link to="/compare">Compare</Link>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => window.print()}
-              leftIcon={<Printer className="h-4 w-4" />}
-            >
-              Print Summary
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleDownloadPdf}
-              isLoading={isExporting}
-              loadingText="Exporting PDF..."
-              leftIcon={<Download className="h-4 w-4" />}
-            >
-              Export Sealed PDF Dossier
-            </Button>
-          </div>
-        </CardHeader>
+          }
+        />
 
         <CardContent className="space-y-6 pt-6">
           <div className="grid gap-6 lg:grid-cols-12">

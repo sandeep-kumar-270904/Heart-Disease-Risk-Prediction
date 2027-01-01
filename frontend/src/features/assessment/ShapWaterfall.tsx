@@ -5,9 +5,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Tooltip,
   TooltipProvider,
 } from '@/components/ui';
@@ -24,22 +22,23 @@ export const ShapWaterfall: React.FC<ShapWaterfallProps> = ({ data }) => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle as="h2">Local TreeSHAP Feature Attribution</CardTitle>
-          <CardDescription>
-            Statistical association contributions in log-odds units (not biological causation).
-          </CardDescription>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowTable((prev) => !prev)}
-          leftIcon={showTable ? <BarChart2 className="h-4 w-4" /> : <TableIcon className="h-4 w-4" />}
-        >
-          {showTable ? 'Visual Chart View' : 'Accessible Data Table'}
-        </Button>
-      </CardHeader>
+      <CardHeader
+        icon={<BarChart2 className="h-5 w-5" aria-hidden="true" />}
+        title="Local TreeSHAP Feature Attribution"
+        description="Statistical association contributions in log-odds units (not biological causation)."
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowTable((prev) => !prev)}
+            leftIcon={
+              showTable ? <BarChart2 className="h-4 w-4" /> : <TableIcon className="h-4 w-4" />
+            }
+          >
+            {showTable ? 'Visual Chart View' : 'Accessible Data Table'}
+          </Button>
+        }
+      />
 
       <CardContent className="space-y-6 pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border bg-canvas px-4 py-3 font-sans text-meta text-muted">

@@ -1,19 +1,29 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Cpu, Lock, Search, ShieldCheck, Users } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Cpu,
+  ListChecks,
+  Lock,
+  Search,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import {
   Alert,
   Badge,
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Input,
 } from '@/components/ui';
 import { TechnicalDetailsDrawer } from '@/components/layout/TechnicalDetailsDrawer';
 import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
+import { copyToClipboard } from '@/lib/clipboard';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -60,6 +70,7 @@ export const AdminConsolePage: React.FC = () => {
   );
   const [logFilter, setLogFilter] = useState<string>('');
   const [eventTypesOpen, setEventTypesOpen] = useState<boolean>(false);
+  const [copiedSha, setCopiedSha] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
@@ -117,6 +128,14 @@ export const AdminConsolePage: React.FC = () => {
     }
   };
 
+  const handleCopySha = async (sha?: string): Promise<void> => {
+    if (!sha) return;
+    if (await copyToClipboard(sha)) {
+      setCopiedSha(true);
+      window.setTimeout(() => setCopiedSha(false), 1800);
+    }
+  };
+
   const filteredLogs = useMemo(() => {
     const q = logFilter.trim().toLowerCase();
     if (!q) return logs;
@@ -170,23 +189,16 @@ export const AdminConsolePage: React.FC = () => {
       {/* 2. Model Registry */}
       {modelCard && (
         <Card className="overflow-hidden">
-          <CardHeader className="border-b border-border bg-canvas pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <CardTitle as="h2" className="flex items-center gap-2">
-                  <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <span>Active Model Registry ({modelCard.model_version})</span>
-                </CardTitle>
-                <CardDescription>
-                  Experimental retrospective classification model evaluated on held-out research
-                  data (non-diagnostic).
-                </CardDescription>
-              </div>
+          <CardHeader
+            icon={<Cpu className="h-5 w-5" aria-hidden="true" />}
+            title={`Active Model Registry (${modelCard.model_version})`}
+            description="Experimental retrospective classification model evaluated on held-out research data (non-diagnostic)."
+            action={
               <Badge variant="low" className="font-mono">
                 Holdout N = {modelCard.holdout_test_metrics?.n_samples ?? 61}
               </Badge>
-            </div>
-          </CardHeader>
+            }
+          />
           <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase tracking-wider text-muted">Holdout AUROC</p>
@@ -210,14 +222,31 @@ export const AdminConsolePage: React.FC = () => {
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase tracking-wider text-muted">
-                Artifact Fingerprint
+                Artifact SHA-256
               </p>
-              <p
-                className="mt-2 truncate rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta text-muted"
-                title={modelCard.artifact_sha256}
-              >
-                {modelCard.artifact_sha256 ?? '—'}
-              </p>
+              <div className="mt-2 flex items-center gap-2">
+                <p
+                  className="min-w-0 flex-1 truncate rounded-control border border-border bg-surface px-3 py-2 font-mono text-meta text-muted"
+                  title={modelCard.artifact_sha256}
+                >
+                  {modelCard.artifact_sha256 ?? '—'}
+                </p>
+                {modelCard.artifact_sha256 && (
+                  <Button
+                    variant="icon"
+                    size="icon"
+                    onClick={() => void handleCopySha(modelCard.artifact_sha256)}
+                    aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
+                    title={copiedSha ? 'Copied' : 'Copy SHA-256'}
+                  >
+                    {copiedSha ? (
+                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -225,27 +254,23 @@ export const AdminConsolePage: React.FC = () => {
 
       {/* 3. Audit Log */}
       <Card>
-        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Audit Log ({filteredLogs.length})</span>
-            </CardTitle>
-            <CardDescription>
-              Permanent record of account and data-access events; editing or deleting entries is
-              disabled.
-            </CardDescription>
-          </div>
-          <div className="w-full sm:w-72">
-            <Input
-              label="Filter Audit Events"
-              placeholder="Search event, role, endpoint..."
-              leftIcon={<Search className="h-4 w-4" />}
-              value={logFilter}
-              onChange={(e) => setLogFilter(e.target.value)}
-            />
-          </div>
-        </CardHeader>
+        <CardHeader
+          icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
+          title={`Audit Log (${filteredLogs.length})`}
+          description="Permanent record of account and data-access events; editing or deleting entries is disabled."
+          className="flex-col sm:flex-row sm:items-center"
+          action={
+            <div className="w-full sm:w-72">
+              <Input
+                label="Filter Audit Events"
+                placeholder="Search event, role, endpoint..."
+                leftIcon={<Search className="h-4 w-4" />}
+                value={logFilter}
+                onChange={(e) => setLogFilter(e.target.value)}
+              />
+            </div>
+          }
+        />
         <CardContent className="pt-6">
           {filteredLogs.length === 0 ? (
             <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
@@ -288,16 +313,16 @@ export const AdminConsolePage: React.FC = () => {
 
       {/* 4. User Accounts */}
       <Card>
-        <CardHeader className="border-b border-border pb-4">
-          <CardTitle as="h2" className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>User Accounts ({users.length})</span>
-          </CardTitle>
-          <CardDescription>
-            Enable or suspend synthetic demonstration accounts (administrators cannot suspend their
-            own active account).
-          </CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<Users className="h-5 w-5" aria-hidden="true" />}
+          title={`User Accounts (${users.length})`}
+          description="Enable or suspend synthetic demonstration accounts (administrators cannot suspend their own active account)."
+          action={
+            <Badge variant="neutral" className="font-mono">
+              {users.length} loaded
+            </Badge>
+          }
+        />
         <CardContent className="pt-6">
           {users.length === 0 ? (
             <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
@@ -340,7 +365,7 @@ export const AdminConsolePage: React.FC = () => {
                         <td className="p-3">
                           <Button
                             size="sm"
-                            variant={u.is_active ? 'danger' : 'outline'}
+                            variant={u.is_active ? 'danger' : 'secondary'}
                             disabled={isSelf && u.is_active}
                             onClick={() => void handleToggleUserStatus(u)}
                           >
@@ -359,61 +384,58 @@ export const AdminConsolePage: React.FC = () => {
 
       {/* 5. Event Types (Collapsed by Default) */}
       <Card>
-        <div className="p-6">
-          <button
-            type="button"
-            aria-expanded={eventTypesOpen}
-            aria-controls="admin-event-types-panel"
-            onClick={() => setEventTypesOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-4 rounded-control text-left transition-colors hover:text-primary"
-          >
-            <div className="space-y-1">
-              <h2 className="font-display text-heading text-ink">Event Types</h2>
-              <p className="font-sans text-body text-muted">
-                Categories recorded automatically in the audit ledger.
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-2 font-sans text-label text-primary">
-              <span className="font-mono text-meta">3 types</span>
-              {eventTypesOpen ? (
-                <ChevronDown className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              )}
-            </span>
-          </button>
-
-          {eventTypesOpen && (
-            <div
-              id="admin-event-types-panel"
-              className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-3"
+        <CardHeader
+          icon={<ListChecks className="h-5 w-5" aria-hidden="true" />}
+          title="Event Types"
+          description="Categories recorded automatically in the audit ledger."
+          divided={eventTypesOpen}
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={eventTypesOpen ? 'Collapse Event Types' : 'Expand Event Types'}
+              aria-expanded={eventTypesOpen}
+              aria-controls="admin-event-types-panel"
+              onClick={() => setEventTypesOpen((prev) => !prev)}
+              rightIcon={
+                eventTypesOpen ? (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                )
+              }
             >
-              {[
-                {
-                  name: 'Assessment Created',
-                  code: 'SYNTHETIC_ASSESSMENT_CREATED',
-                  desc: 'Records each experimental model score calculation for traceability.',
-                },
-                {
-                  name: 'Clinician Access Revoked',
-                  code: 'CONSENT_GRANT_REVOKED',
-                  desc: 'Records the exact time a patient ends clinician viewing permission.',
-                },
-                {
-                  name: 'Free-Text Notes Blocked',
-                  code: 'CLINICAL_NOTE_BLOCKED_DEC005',
-                  desc: 'Logs rejected free-text notes to keep real medical records out of the demo.',
-                },
-              ].map((ev) => (
-                <div key={ev.code} className="rounded-control border border-border bg-canvas p-4">
-                  <p className="font-sans text-label text-ink">{ev.name}</p>
-                  <p className="mt-1 font-mono text-meta text-muted">{ev.code}</p>
-                  <p className="mt-2 font-sans text-meta text-muted">{ev.desc}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+              3 types
+            </Button>
+          }
+        />
+        {eventTypesOpen && (
+          <CardContent id="admin-event-types-panel" className="grid gap-4 pt-6 sm:grid-cols-3">
+            {[
+              {
+                name: 'Assessment Created',
+                code: 'SYNTHETIC_ASSESSMENT_CREATED',
+                desc: 'Records each experimental model score calculation for traceability.',
+              },
+              {
+                name: 'Clinician Access Revoked',
+                code: 'CONSENT_GRANT_REVOKED',
+                desc: 'Records the exact time a patient ends clinician viewing permission.',
+              },
+              {
+                name: 'Free-Text Notes Blocked',
+                code: 'CLINICAL_NOTE_BLOCKED_DEC005',
+                desc: 'Logs rejected free-text notes to keep real medical records out of the demo.',
+              },
+            ].map((ev) => (
+              <div key={ev.code} className="rounded-control border border-border bg-canvas p-4">
+                <p className="font-sans text-label text-ink">{ev.name}</p>
+                <p className="mt-1 font-mono text-meta text-muted">{ev.code}</p>
+                <p className="mt-2 font-sans text-meta text-muted">{ev.desc}</p>
+              </div>
+            ))}
+          </CardContent>
+        )}
       </Card>
     </div>
   );

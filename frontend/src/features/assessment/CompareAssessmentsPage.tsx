@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, Printer } from 'lucide-react';
+import { ArrowRightLeft, BarChart2, Printer, SlidersHorizontal, Table as TableIcon } from 'lucide-react';
 import {
   Alert,
   Badge,
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Select,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
@@ -183,10 +181,11 @@ export const CompareAssessmentsPage: React.FC = () => {
       />
 
       <Card className="print:hidden">
-        <CardHeader className="border-b border-border pb-4">
-          <CardTitle as="h2">Select Runs to Compare</CardTitle>
-          <CardDescription>Choose any two synthetic runs from the active workbench.</CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
+          title="Select Runs to Compare"
+          description="Choose any two synthetic runs from the active workbench."
+        />
         <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
           <Select label="Baseline Run A" value={runA?.id} onValueChange={setRunAId} options={selectOptions} />
           <Select label="Comparison Run B" value={runB?.id} onValueChange={setRunBId} options={selectOptions} />
@@ -238,9 +237,11 @@ export const CompareAssessmentsPage: React.FC = () => {
           </div>
 
           <Card>
-            <CardHeader className="border-b border-border pb-4">
-              <CardTitle as="h2">Biomarker Delta Matrix</CardTitle>
-            </CardHeader>
+            <CardHeader
+              icon={<TableIcon className="h-5 w-5" aria-hidden="true" />}
+              title="Biomarker Delta Matrix"
+              description="Side-by-side differences across clinical inputs and model scores."
+            />
             <CardContent className="pt-6">
               <div className="overflow-x-auto rounded-control border border-border">
                 <table className="w-full border-collapse text-left font-sans text-label">
@@ -282,12 +283,11 @@ export const CompareAssessmentsPage: React.FC = () => {
 
           {shapPairs.length > 0 && (
             <Card>
-              <CardHeader className="border-b border-border pb-4">
-                <CardTitle as="h2">TreeSHAP Log-Odds Attribution Comparison</CardTitle>
-                <CardDescription>
-                  Comparing statistical feature attribution shifts between Run A and Run B.
-                </CardDescription>
-              </CardHeader>
+              <CardHeader
+                icon={<BarChart2 className="h-5 w-5" aria-hidden="true" />}
+                title="TreeSHAP Log-Odds Attribution Comparison"
+                description="Comparing statistical feature attribution shifts between Run A and Run B."
+              />
               <CardContent className="pt-6">
                 <div className="overflow-x-auto rounded-control border border-border">
                   <table className="w-full border-collapse text-left font-sans text-label">

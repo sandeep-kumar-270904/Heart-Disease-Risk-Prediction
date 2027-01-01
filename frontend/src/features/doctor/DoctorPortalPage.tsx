@@ -7,9 +7,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Input,
 } from '@/components/ui';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
@@ -113,13 +111,11 @@ export const DoctorPortalPage: React.FC = () => {
             description="Sign in as a synthetic patient or clinician to create or revoke time-limited sharing links."
           />
           <Card>
-            <CardHeader className="pb-4">
-              <CardTitle as="h2">72-Hour Patient Sharing Controls</CardTitle>
-              <CardDescription>
-                Server-verified permission checks across every assessment view, explanation,
-                what-if simulator, and PDF export.
-              </CardDescription>
-            </CardHeader>
+            <CardHeader
+              icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
+              title="72-Hour Patient Sharing Controls"
+              description="Server-verified permission checks across every assessment view, explanation, what-if simulator, and PDF export."
+            />
             <CardContent className="grid gap-4 sm:grid-cols-4">
               {[
                 {
@@ -154,16 +150,11 @@ export const DoctorPortalPage: React.FC = () => {
       {!isClinician ? (
         <div className="space-y-6">
           <Card>
-            <CardHeader className="border-b border-border pb-4">
-              <CardTitle as="h2" className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-primary" aria-hidden="true" />
-                <span>Grant 72-Hour Clinician Access</span>
-              </CardTitle>
-              <CardDescription>
-                Share synthetic assessments safely with a verified clinician. Revoke anytime in one
-                click.
-              </CardDescription>
-            </CardHeader>
+            <CardHeader
+              icon={<KeyRound className="h-5 w-5" aria-hidden="true" />}
+              title="Grant 72-Hour Clinician Access"
+              description="Share synthetic assessments safely with a verified clinician. Revoke anytime in one click."
+            />
             <CardContent className="pt-6">
               <form onSubmit={handleIssueGrant} className="flex flex-wrap items-end gap-4">
                 <div className="min-w-[260px] flex-1">
@@ -183,9 +174,16 @@ export const DoctorPortalPage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardHeader className="border-b border-border pb-4">
-              <CardTitle as="h2">Active &amp; Historical Sharing Grants ({grants.length})</CardTitle>
-            </CardHeader>
+            <CardHeader
+              icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+              title={`Active & Historical Sharing Grants (${grants.length})`}
+              description="Manage time-bounded synthetic viewing grants."
+              action={
+                <Badge variant="neutral" className="font-mono">
+                  {grants.length} total
+                </Badge>
+              }
+            />
             <CardContent className="space-y-4 pt-6">
               {grants.length === 0 ? (
                 <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
@@ -227,16 +225,11 @@ export const DoctorPortalPage: React.FC = () => {
         </div>
       ) : (
         <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <Stethoscope className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Consented Patient Assessments ({sharedAssessments.length})</span>
-            </CardTitle>
-            <CardDescription>
-              Read-only synthetic review view. Free-text clinician notes are disabled in this
-              synthetic demonstration.
-            </CardDescription>
-          </CardHeader>
+          <CardHeader
+            icon={<Stethoscope className="h-5 w-5" aria-hidden="true" />}
+            title={`Consented Patient Assessments (${sharedAssessments.length})`}
+            description="Read-only synthetic review view. Free-text clinician notes are disabled in this synthetic demonstration."
+          />
           <CardContent className="space-y-4 pt-6">
             {sharedAssessments.length === 0 ? (
               <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">

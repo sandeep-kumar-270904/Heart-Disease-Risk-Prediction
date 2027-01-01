@@ -6,9 +6,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
@@ -91,24 +89,16 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
 
   return (
     <Card>
-      <CardHeader className="border-b border-border pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <Sliders className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Hypothetical What-If Model Input Simulator</span>
-            </CardTitle>
-            <CardDescription className="mt-1">
-              Exploratory mathematical perturbation of 4 modifiable inputs keeping immutable features
-              frozen. Hypothetical model scenarios only — NEVER treatment advice or clinical
-              prescriptions.
-            </CardDescription>
-          </div>
+      <CardHeader
+        icon={<Sliders className="h-5 w-5" aria-hidden="true" />}
+        title="Hypothetical What-If Model Input Simulator"
+        description="Exploratory mathematical perturbation of 4 modifiable inputs keeping immutable features frozen. Hypothetical model scenarios only — NEVER treatment advice or clinical prescriptions."
+        action={
           <Badge variant="neutral" icon={<Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
             Age {assessment.age} • ECG/Imaging Frozen
           </Badge>
-        </div>
-      </CardHeader>
+        }
+      />
 
       <CardContent className="space-y-6 pt-6">
         {error && <Alert severity="warning" title="Simulation Notice" description={error} />}

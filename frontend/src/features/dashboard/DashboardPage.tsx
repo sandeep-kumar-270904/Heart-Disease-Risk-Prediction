@@ -20,9 +20,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
@@ -136,10 +134,10 @@ export const DashboardPage: React.FC = () => {
             <Button size="md" asChild>
               <Link to="/intake">Start New Assessment</Link>
             </Button>
-            <Button variant="outline" size="md" asChild>
+            <Button variant="secondary" size="md" asChild>
               <Link to="/compare">Compare Runs</Link>
             </Button>
-            <Button variant="outline" size="md" asChild>
+            <Button variant="secondary" size="md" asChild>
               <Link to="/models">Calibration Explorer</Link>
             </Button>
           </div>
@@ -195,15 +193,11 @@ export const DashboardPage: React.FC = () => {
       {/* Score Progression Analytics & Active Run Spotlight */}
       <section className="grid gap-6 lg:grid-cols-12 xl:gap-8">
         <Card className="lg:col-span-7">
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <Gauge className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Task A Score Progression Across Synthetic Runs</span>
-            </CardTitle>
-            <CardDescription>
-              Interactive score series across current synthetic runs (click any point to inspect).
-            </CardDescription>
-          </CardHeader>
+          <CardHeader
+            icon={<Gauge className="h-5 w-5" aria-hidden="true" />}
+            title="Task A Score Progression Across Synthetic Runs"
+            description="Interactive score series across current synthetic runs (click any point to inspect)."
+          />
           <CardContent className="pt-6">
             {chartPoints.length === 0 ? (
               <p className="py-10 text-center font-sans text-body text-muted">
@@ -293,12 +287,11 @@ export const DashboardPage: React.FC = () => {
         </Card>
 
         <Card className="lg:col-span-5">
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle as="h2">Selected Run Spotlight</CardTitle>
-            <CardDescription>
-              Quick inspection and direct navigation to TreeSHAP &amp; What-If exploration.
-            </CardDescription>
-          </CardHeader>
+          <CardHeader
+            icon={<Activity className="h-5 w-5" aria-hidden="true" />}
+            title="Selected Run Spotlight"
+            description="Quick inspection and direct navigation to TreeSHAP & What-If exploration."
+          />
           <CardContent className="space-y-4 pt-6">
             {activeRun ? (
               <>
@@ -341,7 +334,7 @@ export const DashboardPage: React.FC = () => {
                       Inspect TreeSHAP &amp; Simulate
                     </Link>
                   </Button>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="secondary" size="sm" asChild>
                     <Link to="/compare">Compare Two Runs</Link>
                   </Button>
                 </div>
@@ -354,16 +347,12 @@ export const DashboardPage: React.FC = () => {
       {/* Full Workbench Modules Grid */}
       <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="flex flex-col justify-between transition-colors hover:border-primary">
-          <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
-              <Sliders className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <CardTitle as="h2">13-Biomarker Intake</CardTitle>
-            <CardDescription>
-              5-step guided wizard with one-click synthetic persona presets &amp; unit converter.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
+          <CardHeader
+            icon={<Sliders className="h-5 w-5" aria-hidden="true" />}
+            title="13-Biomarker Intake"
+            description="5-step guided wizard with one-click synthetic persona presets & unit converter."
+          />
+          <CardContent className="pt-4">
             <Link
               to="/intake"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
@@ -375,16 +364,12 @@ export const DashboardPage: React.FC = () => {
         </Card>
 
         <Card className="flex flex-col justify-between transition-colors hover:border-primary">
-          <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
-              <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <CardTitle as="h2">Multi-Run Comparator</CardTitle>
-            <CardDescription>
-              Compare any two synthetic runs side-by-side on biomarkers &amp; TreeSHAP shifts.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
+          <CardHeader
+            icon={<ArrowRightLeft className="h-5 w-5" aria-hidden="true" />}
+            title="Multi-Run Comparator"
+            description="Compare any two synthetic runs side-by-side on biomarkers & TreeSHAP shifts."
+          />
+          <CardContent className="pt-4">
             <Link
               to="/compare"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
@@ -396,16 +381,12 @@ export const DashboardPage: React.FC = () => {
         </Card>
 
         <Card className="flex flex-col justify-between transition-colors hover:border-primary">
-          <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
-              <Gauge className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <CardTitle as="h2">Calibration &amp; Fairness</CardTitle>
-            <CardDescription>
-              Inspect 10-bin reliability curve, OOF vs Holdout N=61 metrics &amp; sex subgroups.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
+          <CardHeader
+            icon={<Gauge className="h-5 w-5" aria-hidden="true" />}
+            title="Calibration & Fairness"
+            description="Inspect 10-bin reliability curve, OOF vs Holdout N=61 metrics & sex subgroups."
+          />
+          <CardContent className="pt-4">
             <Link
               to="/models"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
@@ -417,16 +398,12 @@ export const DashboardPage: React.FC = () => {
         </Card>
 
         <Card className="flex flex-col justify-between transition-colors hover:border-primary">
-          <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas text-primary">
-              <Compass className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <CardTitle as="h2">Complete Care Hub</CardTitle>
-            <CardDescription>
-              Live directory providers, preventative insurance coverage &amp; biomarker education.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-4 pt-0">
+          <CardHeader
+            icon={<Compass className="h-5 w-5" aria-hidden="true" />}
+            title="Complete Care Hub"
+            description="Live directory providers, preventative insurance coverage & biomarker education."
+          />
+          <CardContent className="flex flex-wrap gap-4 pt-4">
             <Link
               to="/directory"
               className="inline-flex items-center gap-1 font-sans text-label text-primary hover:underline"
@@ -447,33 +424,29 @@ export const DashboardPage: React.FC = () => {
 
       {/* Synthetic Assessment Runs List */}
       <Card>
-        <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <History className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>
-                {isAuthenticated ? 'Saved Account Assessment Runs' : 'Open Preview Synthetic Runs'}
-              </span>
-            </CardTitle>
-            <CardDescription>
-              {isAuthenticated
-                ? 'Synced automatically from your saved demonstration history.'
-                : 'Loaded from verified synthetic sample profiles and recent local runs.'}
-            </CardDescription>
-          </div>
-          {isAuthenticated && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={loadLiveAssessments}
-              isLoading={isLoadingRuns}
-              loadingText="Refreshing..."
-              leftIcon={<RefreshCw className="h-4 w-4" />}
-            >
-              Refresh Assessments
-            </Button>
-          )}
-        </CardHeader>
+        <CardHeader
+          icon={<History className="h-5 w-5" aria-hidden="true" />}
+          title={isAuthenticated ? 'Saved Account Assessment Runs' : 'Open Preview Synthetic Runs'}
+          description={
+            isAuthenticated
+              ? 'Synced automatically from your saved demonstration history.'
+              : 'Loaded from verified synthetic sample profiles and recent local runs.'
+          }
+          action={
+            isAuthenticated ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={loadLiveAssessments}
+                isLoading={isLoadingRuns}
+                loadingText="Refreshing..."
+                leftIcon={<RefreshCw className="h-4 w-4" />}
+              >
+                Refresh Assessments
+              </Button>
+            ) : undefined
+          }
+        />
 
         <CardContent className="space-y-4 pt-6">
           {loadError && <Alert severity="warning" title="History Notice" description={loadError} />}
@@ -499,7 +472,7 @@ export const DashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="secondary" size="sm" asChild>
                     <Link to={`/assessments/${item.id}`} state={{ assessment: item }}>
                       Open Results
                     </Link>

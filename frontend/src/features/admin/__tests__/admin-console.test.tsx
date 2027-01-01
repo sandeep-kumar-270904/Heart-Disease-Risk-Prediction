@@ -172,6 +172,18 @@ describe('Milestone 17: Admin Console, User Oversight & Model Registry View', ()
     await userEvent.click(screen.getByRole('button', { name: /Technical details/i }));
     expect(await screen.findByRole('dialog', { name: /Technical & Governance Details/i })).toBeInTheDocument();
     expect(screen.getByText('DEC-003 Option A')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Close technical details/i }));
+
+    // Copy SHA-256 fingerprint button copies exact hash
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    await userEvent.click(screen.getByRole('button', { name: /Copy SHA-256 fingerprint/i }));
+    expect(writeText).toHaveBeenCalledWith(
+      '5f7ef04726fd985109a44927f8718697a94e096dd0734473da3246e3d4372086'
+    );
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();

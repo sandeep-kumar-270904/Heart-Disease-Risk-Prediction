@@ -7,10 +7,8 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
   Input,
   Select,
 } from '@/components/ui';
@@ -147,15 +145,11 @@ export const IntakeWizardPage: React.FC = () => {
 
       {/* Category B Quick-Fill Synthetic Clinical Personas */}
       <Card>
-        <CardHeader className="pb-4">
-          <CardTitle as="h2" className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>Quick-Fill Sample Demo Profiles</span>
-          </CardTitle>
-          <CardDescription>
-            Load an illustrative synthetic persona profile or enter custom Category B values below.
-          </CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<UserCheck className="h-5 w-5" aria-hidden="true" />}
+          title="Quick-Fill Sample Demo Profiles"
+          description="Load an illustrative synthetic persona profile or enter custom values below."
+        />
         <CardContent className="grid gap-4 sm:grid-cols-3">
           {SYNTHETIC_PERSONA_PRESETS.map((preset) => {
             const selected = activePresetId === preset.id;
@@ -242,13 +236,16 @@ export const IntakeWizardPage: React.FC = () => {
       </div>
 
       <Card>
-        <CardHeader className="border-b border-border pb-4">
-          <CardTitle as="h2" className="flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>{STEPS[step]}</span>
-          </CardTitle>
-          <CardDescription>Synthetic values remain in memory only until submitted.</CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<ClipboardCheck className="h-5 w-5" aria-hidden="true" />}
+          title={STEPS[step]}
+          description="Synthetic values remain in memory only until submitted."
+          action={
+            <Badge variant="neutral" className="font-mono">
+              {progressPct}% complete
+            </Badge>
+          }
+        />
 
         <CardContent className="space-y-6 pt-6">
           {step === 0 && (

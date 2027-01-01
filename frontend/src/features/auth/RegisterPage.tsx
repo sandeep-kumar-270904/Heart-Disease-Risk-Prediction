@@ -7,9 +7,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Input,
   Select,
 } from '@/components/ui';
@@ -94,18 +92,15 @@ export const RegisterPage: React.FC = () => {
 
       {/* Registration Card */}
       <Card className="flex flex-col justify-center md:col-span-7">
-        <CardHeader className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant="low">Synthetic Demo</Badge>
-            <span className="font-mono text-meta text-muted">@example.* Domains Only</span>
-          </div>
-          <CardTitle as="h1">Create Synthetic Demo Account</CardTitle>
-          <CardDescription>
-            Do NOT enter real patient health information.
-          </CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<UserIcon className="h-5 w-5" aria-hidden="true" />}
+          title="Create Synthetic Demo Account"
+          titleAs="h1"
+          description="Do NOT enter real patient health information."
+          action={<Badge variant="low">Synthetic Demo</Badge>}
+        />
 
-        <CardContent>
+        <CardContent className="pt-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && <Alert severity="warning" title="Registration Issue" description={error} />}
 

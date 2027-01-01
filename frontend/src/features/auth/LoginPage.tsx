@@ -7,9 +7,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
   Input,
 } from '@/components/ui';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
@@ -122,18 +120,15 @@ export const LoginPage: React.FC = () => {
 
       {/* Sign-In Form Card */}
       <Card className="flex flex-col justify-center md:col-span-7">
-        <CardHeader className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant="verified">Protected Session</Badge>
-            <span className="font-mono text-meta text-muted">Demo Authentication</span>
-          </div>
-          <CardTitle as="h1">Sign In to HeartXAI 2.0</CardTitle>
-          <CardDescription>
-            Use synthetic demonstration credentials (password copy/paste supported per WCAG 3.3.8).
-          </CardDescription>
-        </CardHeader>
+        <CardHeader
+          icon={<Lock className="h-5 w-5" aria-hidden="true" />}
+          title="Sign In to HeartXAI 2.0"
+          titleAs="h1"
+          description="Use synthetic demonstration credentials (password copy/paste supported per WCAG 3.3.8)."
+          action={<Badge variant="verified">Protected Session</Badge>}
+        />
 
-        <CardContent>
+        <CardContent className="pt-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && <Alert severity="emergency" title="Sign-in Failed" description={error} />}
 
