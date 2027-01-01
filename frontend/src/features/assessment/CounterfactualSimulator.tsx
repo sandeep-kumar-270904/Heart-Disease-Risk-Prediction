@@ -10,7 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
+import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
+import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse, ScenarioResultDto } from '@/types';
 
 export interface CounterfactualSimulatorProps {
@@ -18,6 +20,9 @@ export interface CounterfactualSimulatorProps {
 }
 
 export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = ({ assessment }) => {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const simulatePreviewScenario = usePreviewAssessmentStore((s) => s.simulatePreviewScenario);
+
   const [bp, setBp] = useState<number>(assessment.resting_bp);
   const [chol, setChol] = useState<number>(assessment.serum_cholesterol);
   const [result, setResult] = useState<ScenarioResultDto | null>(null);
@@ -26,6 +31,11 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
 
   const runSimulation = async (nextBp: number, nextChol: number): Promise<void> => {
     setError(null);
+    if (!isAuthenticated || assessment.id.startsWith('preview-')) {
+      setResult(simulatePreviewScenario(assessment, nextBp, nextChol));
+      return;
+    }
+
     setIsSimulating(true);
     try {
       const sim = await apiFetch<ScenarioResultDto>(`/assessments/${assessment.id}/simulate`, {
@@ -51,6 +61,9 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
     setResult(null);
     setError(null);
   };
+
+  const bpDelta = bp - assessment.resting_bp;
+  const cholDelta = chol - assessment.serum_cholesterol;
 
   return (
     <Card elevated>
@@ -83,7 +96,7 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
                 Resting Systolic BP (Floor: 90 mmHg)
               </label>
               <span className="rounded-md bg-white px-2.5 py-0.5 font-mono font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
-                {bp} mmHg
+                {bp} mmHg ({bpDelta >= 0 ? `+${bpDelta}` : bpDelta})
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -122,7 +135,7 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
                 Serum Cholesterol (Floor: 120 mg/dL)
               </label>
               <span className="rounded-md bg-white px-2.5 py-0.5 font-mono font-bold tabular-clinical text-sky-800 ring-1 ring-slate-200">
-                {chol} mg/dL
+                {chol} mg/dL ({cholDelta >= 0 ? `+${cholDelta}` : cholDelta})
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -169,21 +182,53 @@ export const CounterfactualSimulator: React.FC<CounterfactualSimulatorProps> = (
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-emerald-50/50 p-5"
+            className="space-y-4 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-emerald-50/50 p-5"
           >
-            <div className="space-y-1 text-sm">
-              <p className="text-base font-bold text-slate-900">
-                Hypothetical Simulated Model Score: {result.simulated_likelihood_percent.toFixed(1)}%
-              </p>
-              <p className="text-xs text-slate-700">
-                Model delta from baseline ({result.baseline_likelihood_percent.toFixed(1)}%):{' '}
-                <span className="font-mono font-bold text-slate-900">
-                  {result.delta_percent >= 0 ? '+' : ''}
-                  {result.delta_percent.toFixed(2)}%
-                </span>
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1 text-sm">
+                <p className="text-base font-bold text-slate-900">
+                  Hypothetical Simulated Model Score: {result.simulated_likelihood_percent.toFixed(1)}%
+                </p>
+                <p className="text-xs text-slate-700">
+                  Model delta from baseline ({result.baseline_likelihood_percent.toFixed(1)}%):{' '}
+                  <span className="font-mono font-bold text-slate-900">
+                    {result.delta_percent >= 0 ? '+' : ''}
+                    {result.delta_percent.toFixed(2)}%
+                  </span>
+                </p>
+              </div>
+              <Badge variant="verified">
+                Feasibility: {(result.feasibility_score * 100).toFixed(0)}%
+              </Badge>
             </div>
-            <Badge variant="verified">Feasibility: {(result.feasibility_score * 100).toFixed(0)}%</Badge>
+
+            {/* Visual Baseline vs Scenario Side-by-Side Comparison Bars */}
+            <div className="grid gap-3 rounded-lg bg-white/80 p-3.5 text-xs ring-1 ring-sky-200/70 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <div className="flex justify-between font-semibold text-slate-700">
+                  <span>Baseline Task A Score</span>
+                  <span className="font-mono">{result.baseline_likelihood_percent.toFixed(1)}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="h-full rounded-full bg-slate-500"
+                    style={{ width: `${Math.min(100, result.baseline_likelihood_percent)}%` }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex justify-between font-semibold text-sky-900">
+                  <span>Simulated What-If Score</span>
+                  <span className="font-mono">{result.simulated_likelihood_percent.toFixed(1)}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-sky-100">
+                  <div
+                    className="h-full rounded-full bg-sky-600"
+                    style={{ width: `${Math.min(100, result.simulated_likelihood_percent)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

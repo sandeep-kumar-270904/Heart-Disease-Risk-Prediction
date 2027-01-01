@@ -13,20 +13,28 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     vi.restoreAllMocks();
   });
 
-  it('redirects unauthenticated users from protected /dashboard to /login and passes axe', async () => {
+  it('opens /dashboard directly in Open Preview mode without forced login wall and passes axe', async () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/dashboard']}>
         <AppRoutes />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /Sign In to HeartXAI 2.0/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Cardiovascular Health Workspace/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Open Preview • Auth Paused/i)).toBeInTheDocument();
     expect(screen.getByText(/SYNTHETIC DATA ONLY/i)).toBeInTheDocument();
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
 
   it('renders authenticated shell navigation, skip link, and emergency banner cleanly', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
     useAuthStore.getState().setSession('mock-jwt', {
       id: 'usr-1',
       email: 'patient.demo@example.com',
@@ -42,6 +50,10 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
         <AppRoutes />
       </MemoryRouter>
     );
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/v1/assessments', expect.anything());
+    });
 
     expect(
       screen.getByRole('heading', { name: /Cardiovascular Health Workspace/i })
@@ -208,7 +220,7 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     });
   });
 
-  it('signing out from /admin does not redirect a subsequent PATIENT sign-in back to /admin', async () => {
+  it('signing out from /admin clears session and lands cleanly on Open Preview /dashboard', async () => {
     useAuthStore.getState().setSession('admin-jwt', {
       id: 'usr-admin',
       email: 'admin.demo@example.com',
@@ -224,27 +236,7 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
       .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'logged_out' }), { status: 200 }))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ access_token: 'pat-jwt', token_type: 'bearer', expires_in: 900 }),
-          { status: 200 }
-        )
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            id: 'usr-pat',
-            email: 'patient.demo@example.com',
-            full_name: 'Synthetic Patient Alpha',
-            role: 'PATIENT',
-            country_code: 'US',
-            clinician_status: null,
-            created_at: new Date().toISOString(),
-          }),
-          { status: 200 }
-        )
-      );
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'logged_out' }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
     render(
@@ -254,12 +246,10 @@ describe('Milestone 07: Frontend Core Shell, Routing & Silent Auth Refresh', () 
     );
 
     await userEvent.click(screen.getByRole('button', { name: /Sign Out/i }));
-    await userEvent.type(await screen.findByLabelText(/Email Address/i), 'patient.demo@example.com');
-    await userEvent.type(screen.getByLabelText(/Password/i), 'SyntheticPatient!2026');
-    await userEvent.click(screen.getByRole('button', { name: /Sign In/i }));
 
     expect(
       await screen.findByRole('heading', { name: /Cardiovascular Health Workspace/i })
     ).toBeInTheDocument();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Cpu, Lock, Search, ShieldCheck, Users } from 'lucide-react';
 import {
   Alert,
@@ -11,6 +12,7 @@ import {
   CardTitle,
   Input,
 } from '@/components/ui';
+import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -48,14 +50,25 @@ interface ModelRegistryCard {
 
 export const AdminConsolePage: React.FC = () => {
   const currentUser = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
   const [logs, setLogs] = useState<AuditRow[]>([]);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
-  const [modelCard, setModelCard] = useState<ModelRegistryCard | null>(null);
+  const [modelCard, setModelCard] = useState<ModelRegistryCard | null>(
+    isAuthenticated ? null : AUDITED_MODEL_TELEMETRY
+  );
   const [logFilter, setLogFilter] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setModelCard(AUDITED_MODEL_TELEMETRY);
+      setLogs([]);
+      setUsers([]);
+      return;
+    }
+
     let active = true;
     (async () => {
       try {
@@ -82,7 +95,7 @@ export const AdminConsolePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const handleToggleUserStatus = async (target: AdminUserRow): Promise<void> => {
     setActionMsg(null);
@@ -130,6 +143,19 @@ export const AdminConsolePage: React.FC = () => {
           Append-Only Security Ledger
         </Badge>
       </div>
+
+      {!isAuthenticated && (
+        <Alert
+          severity="info"
+          title="Open Preview Mode — Protected Admin Actions Paused"
+          description="Live audit logs and user suspension endpoints stay gated server-side (zero 401 calls while auth is paused). Explore the audited model registry below or inspect calibration curves in Calibration Explorer."
+          action={
+            <Button size="sm" variant="outline" asChild>
+              <Link to="/models">Open Calibration &amp; Fairness Explorer</Link>
+            </Button>
+          }
+        />
+      )}
 
       {error && <Alert severity="warning" title="Access Restricted" description={error} />}
       {actionMsg && <Alert severity="info" title="Account Oversight" description={actionMsg} />}
@@ -199,7 +225,9 @@ export const AdminConsolePage: React.FC = () => {
         <CardContent className="pt-5">
           {users.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
-              No user accounts loaded.
+              {isAuthenticated
+                ? 'No user accounts loaded.'
+                : 'Account roster paused during Open Preview mode.'}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -277,7 +305,9 @@ export const AdminConsolePage: React.FC = () => {
         <CardContent className="pt-5">
           {filteredLogs.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-sm text-slate-500">
-              No audit entries available.
+              {isAuthenticated
+                ? 'No audit entries available.'
+                : 'Audit trail ledger paused during Open Preview mode.'}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-slate-200">

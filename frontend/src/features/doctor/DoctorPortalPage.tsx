@@ -25,6 +25,8 @@ interface GrantSummary {
 
 export const DoctorPortalPage: React.FC = () => {
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
   const [grants, setGrants] = useState<GrantSummary[]>([]);
   const [sharedAssessments, setSharedAssessments] = useState<AssessmentDetailResponse[]>([]);
   const [doctorIdInput, setDoctorIdInput] = useState('');
@@ -33,6 +35,12 @@ export const DoctorPortalPage: React.FC = () => {
   const isClinician = user?.role === 'CLINICIAN';
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setGrants([]);
+      setSharedAssessments([]);
+      return;
+    }
+
     (async () => {
       try {
         if (isClinician) {
@@ -46,11 +54,15 @@ export const DoctorPortalPage: React.FC = () => {
         // Handled cleanly
       }
     })();
-  }, [isClinician]);
+  }, [isAuthenticated, isClinician]);
 
   const handleIssueGrant = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setStatusMsg(null);
+    if (!isAuthenticated) {
+      setStatusMsg('Consent grant persistence is paused in Open Preview mode.');
+      return;
+    }
     try {
       const created = await apiFetch<GrantSummary>('/consents', {
         method: 'POST',
@@ -92,6 +104,14 @@ export const DoctorPortalPage: React.FC = () => {
           72-Hour UTC Window
         </Badge>
       </div>
+
+      {!isAuthenticated && (
+        <Alert
+          severity="info"
+          title="Open Preview Mode — Cryptographic Consent Writes Paused"
+          description="72-hour patient-to-clinician token issuance and revocation remain protected server-side (zero 401 calls while auth is paused)."
+        />
+      )}
 
       {statusMsg && <Alert severity="info" title="Consent Status" description={statusMsg} />}
 

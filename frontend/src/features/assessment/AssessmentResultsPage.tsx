@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
-import { Activity, Download, ShieldCheck } from 'lucide-react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { Activity, ArrowRightLeft, Download, Printer, ShieldCheck } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -11,7 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
+import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
 import { ApiClientError, apiFetch, apiFetchBlob } from '@/services/apiClient';
+import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse, ShapExplanationResponse } from '@/types';
 import { CounterfactualSimulator } from './CounterfactualSimulator';
 import { ShapWaterfall } from './ShapWaterfall';
@@ -19,6 +21,10 @@ import { ShapWaterfall } from './ShapWaterfall';
 export const AssessmentResultsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const previewAssessments = usePreviewAssessmentStore((s) => s.assessments);
+  const previewShapById = usePreviewAssessmentStore((s) => s.shapById);
+
   const initialAssessment =
     (location.state as { assessment?: AssessmentDetailResponse } | null)?.assessment ?? null;
 
@@ -35,6 +41,21 @@ export const AssessmentResultsPage: React.FC = () => {
     if (!id) return;
     let active = true;
     setLoadError(null);
+
+    const previewMatch = previewAssessments.find((item) => item.id === id) ?? null;
+    const previewShap = previewShapById[id] ?? null;
+    if (!isAuthenticated || id.startsWith('preview-')) {
+      if (previewMatch) {
+        setAssessment(previewMatch);
+        setShapData(previewShap);
+        return;
+      }
+      if (!isAuthenticated) {
+        setLoadError('Open Preview assessment record not found in local session fixtures.');
+        return;
+      }
+    }
+
     const cached = initialAssessmentRef.current;
 
     (async () => {
@@ -60,7 +81,7 @@ export const AssessmentResultsPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, isAuthenticated, previewAssessments, previewShapById]);
 
   if (loadError && !assessment) {
     return <Alert severity="warning" title="Assessment Unavailable" description={loadError} />;
@@ -78,6 +99,12 @@ export const AssessmentResultsPage: React.FC = () => {
 
   const handleDownloadPdf = async (): Promise<void> => {
     setExportError(null);
+    if (!isAuthenticated || assessment.id.startsWith('preview-')) {
+      setExportError(
+        'Server-sealed ReportLab PDF export requires an authenticated session. Use "Print Summary" for Open Preview dossiers.'
+      );
+      return;
+    }
     setIsExporting(true);
     try {
       const blob = await apiFetchBlob(`/assessments/${assessment.id}/export-pdf`);
@@ -96,7 +123,6 @@ export const AssessmentResultsPage: React.FC = () => {
     }
   };
 
-  // Purely decorative SVG progress arc matching calibrated score percentage
   const scorePct = Math.min(100, Math.max(0, assessment.cad_likelihood_percent));
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
@@ -126,15 +152,28 @@ export const AssessmentResultsPage: React.FC = () => {
             </CardTitle>
             <CardDescription>{assessment.cohort_name}</CardDescription>
           </div>
-          <Button
-            variant="outline"
-            onClick={handleDownloadPdf}
-            isLoading={isExporting}
-            loadingText="Exporting PDF..."
-            leftIcon={<Download className="h-4 w-4" />}
-          >
-            Export Sealed PDF Dossier
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Button variant="outline" size="sm" asChild leftIcon={<ArrowRightLeft className="h-4 w-4" />}>
+              <Link to="/compare">Compare</Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.print()}
+              leftIcon={<Printer className="h-4 w-4" />}
+            >
+              Print Summary
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleDownloadPdf}
+              isLoading={isExporting}
+              loadingText="Exporting PDF..."
+              leftIcon={<Download className="h-4 w-4" />}
+            >
+              Export Sealed PDF Dossier
+            </Button>
+          </div>
         </CardHeader>
 
         <CardContent className="space-y-6 pt-6">
@@ -187,7 +226,8 @@ export const AssessmentResultsPage: React.FC = () => {
                   Resting BP
                 </p>
                 <p className="mt-1 font-mono text-base font-bold tabular-clinical text-slate-900">
-                  {assessment.resting_bp} <span className="text-xs font-normal text-slate-500">mmHg</span>
+                  {assessment.resting_bp}{' '}
+                  <span className="text-xs font-normal text-slate-500">mmHg</span>
                 </p>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
@@ -231,7 +271,10 @@ export const AssessmentResultsPage: React.FC = () => {
                 <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                   Provenance
                 </p>
-                <p className="mt-1 truncate text-xs font-semibold text-slate-800" title={assessment.data_provenance}>
+                <p
+                  className="mt-1 truncate text-xs font-semibold text-slate-800"
+                  title={assessment.data_provenance}
+                >
                   {assessment.data_provenance}
                 </p>
               </div>

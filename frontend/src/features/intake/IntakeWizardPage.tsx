@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Sparkles, UserCheck } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -15,12 +15,18 @@ import {
   Select,
 } from '@/components/ui';
 import {
+  SYNTHETIC_PERSONA_PRESETS,
+  type SyntheticPersonaPreset,
+  usePreviewAssessmentStore,
+} from '@/data/syntheticShowcase';
+import {
   cholesterolMgDlToMmolL,
   cholesterolMmolLToMgDl,
   glucoseMgDlToMmolL,
   glucoseMmolLToMgDl,
 } from '@/lib/unitConverter';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
+import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse } from '@/types';
 import { cn } from '@/lib/cn';
 import { intakeFormSchema, type IntakeFormValues } from './intakeSchema';
@@ -53,11 +59,22 @@ const STEPS = [
 
 export const IntakeWizardPage: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const createPreviewAssessment = usePreviewAssessmentStore((s) => s.createPreviewAssessment);
+
   const [step, setStep] = useState<number>(0);
   const [values, setValues] = useState<IntakeFormValues>(DEFAULT_VALUES);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const applyPreset = (preset: SyntheticPersonaPreset): void => {
+    setValues({ ...preset.values });
+    setActivePresetId(preset.id);
+    setFieldErrors({});
+    setSubmitError(null);
+  };
 
   const handleToggleUnitSystem = (targetSystem: 'us_customary' | 'metric'): void => {
     if (targetSystem === values.unit_system) return;
@@ -92,6 +109,11 @@ export const IntakeWizardPage: React.FC = () => {
     setFieldErrors({});
     setIsSubmitting(true);
     try {
+      if (!isAuthenticated) {
+        const previewCreated = createPreviewAssessment(parsed.data);
+        navigate(`/assessments/${previewCreated.id}`, { state: { assessment: previewCreated } });
+        return;
+      }
       const created = await apiFetch<AssessmentDetailResponse>('/assessments', {
         method: 'POST',
         body: JSON.stringify(parsed.data),
@@ -124,6 +146,45 @@ export const IntakeWizardPage: React.FC = () => {
           Step {step + 1} of {STEPS.length}: {STEPS[step]}
         </Badge>
       </div>
+
+      {/* Category B Quick-Fill Synthetic Clinical Personas */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle as="h2" className="flex items-center gap-2 text-base">
+            <UserCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
+            <span>Quick-Fill Category B Synthetic Persona Presets</span>
+          </CardTitle>
+          <CardDescription>
+            Load an illustrative synthetic persona profile or enter custom Category B values below.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          {SYNTHETIC_PERSONA_PRESETS.map((preset) => {
+            const selected = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => applyPreset(preset)}
+                className={cn(
+                  'rounded-xl border p-3.5 text-left transition-all',
+                  selected
+                    ? 'border-sky-600 bg-sky-50/90 shadow-sm'
+                    : 'border-slate-200 bg-slate-50/60 hover:border-sky-300 hover:bg-white'
+                )}
+              >
+                <p className="text-xs font-bold text-slate-900">{preset.label}</p>
+                <p className="mt-0.5 font-mono text-[11px] font-semibold text-sky-700">
+                  {preset.tag}
+                </p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
+                  {preset.description}
+                </p>
+              </button>
+            );
+          })}
+        </CardContent>
+      </Card>
 
       {/* Modern Multi-Step Visual Stepper */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
