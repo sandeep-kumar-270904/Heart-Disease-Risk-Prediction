@@ -3,81 +3,41 @@
 @tailwind utilities;
 
 /* ============================================================================
- * HeartXAI 2.0 — Clinical Design Token System (HX2-DES-003)
- * WCAG 2.2 Level AA Compliant Theme Variables & Focus Ergonomics
+ * HeartXAI 2.0 — Unified Clinical Design System
+ * Colors: #0B1633 ink, #475569 muted, #0369A1 primary, #F7F9FC background,
+ *         #FFFFFF surface, #E2E8F0 border, #FFFBEB / #78350F warning
+ * Type:   36/700, 22/700, 16/400, 14/500, 12/600
+ * Radii:  8px controls, 16px cards
  * ============================================================================ */
 
 :root {
-  /* Semantic Surfaces */
-  --surface-canvas: #f8fafc;
-  --surface-card: #ffffff;
-  --surface-card-subtle: #f1f5f9;
-  --surface-overlay: #ffffff;
-
-  /* Semantic Typography */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-
-  /* Borders */
-  --border-subtle: #e2e8f0;
-  --border-interactive: #cbd5e1;
-
-  /* Interactive Brand Colors */
-  --interactive-primary: #0284c7;
-  --interactive-hover: #0369a1;
-  --interactive-focus: #0284c7;
-
-  /* Clinical Feedback Tokens */
-  --status-error-bg: #fef2f2;
-  --status-error-text: #b91c1c;
-  --status-error-border: #dc2626;
-  --status-warn-bg: #fffbeb;
-  --status-warn-text: #b45309;
-  --status-warn-border: #d97706;
-  --status-success-bg: #ecfdf5;
-  --status-success-text: #047857;
-  --status-success-border: #059669;
-}
-
-.dark {
-  --surface-canvas: #0f172a;
-  --surface-card: #1e293b;
-  --surface-card-subtle: #334155;
-  --surface-overlay: #1e293b;
-
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #94a3b8;
-
-  --border-subtle: #334155;
-  --border-interactive: #475569;
-
-  --interactive-primary: #38bdf8;
-  --interactive-hover: #0284c7;
-  --interactive-focus: #38bdf8;
-
-  --status-error-bg: #7f1d1d;
-  --status-error-text: #fee2e2;
-  --status-error-border: #ef4444;
-  --status-warn-bg: #78350f;
-  --status-warn-text: #fef3c7;
-  --status-warn-border: #f59e0b;
-  --status-success-bg: #064e3b;
-  --status-success-text: #d1fae5;
-  --status-success-border: #10b981;
+  --color-text: #0b1633;
+  --color-muted: #475569;
+  --color-primary: #0369a1;
+  --color-background: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-warning-surface: #fffbeb;
+  --color-warning-ink: #78350f;
+  --shadow-card: 0 2px 8px rgba(11, 22, 51, 0.06);
 }
 
 @layer base {
   html {
-    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-      sans-serif;
-    background-color: var(--surface-canvas);
-    color: var(--text-primary);
+    font-family: 'Inter Variable', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    background-color: var(--color-background);
+    color: var(--color-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
   }
 
   h1,
@@ -85,19 +45,15 @@
   h3,
   h4,
   .font-display {
-    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Inter',
-      sans-serif;
-    letter-spacing: -0.02em;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
   }
 
-  /* WCAG 2.2 SC 2.4.11 / 2.4.13 High-Visibility Focus Indicator */
+  /* WCAG 2.2 SC 2.4.11 High-Visibility Focus Indicator */
   *:focus-visible {
-    outline: 2px solid var(--interactive-focus);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.22);
   }
 
-  /* Respect user motion preferences */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -110,26 +66,20 @@
   }
 }
 
-.bg-clinical-mesh {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.055) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(15, 23, 42, 0.03) 0px, transparent 45%);
-}
-
 @media print {
-  .bg-clinical-mesh {
-    background: #ffffff !important;
+  html,
+  body {
+    background-color: #ffffff !important;
   }
 }
 
-/* Tactile modern range input styling preserving high contrast */
+/* Range slider control — 8px radius, closed palette */
 input[type='range'].clinical-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 8px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #e0f2fe 0%, #bae6fd 100%);
+  border-radius: 8px;
+  background-color: var(--color-border);
   cursor: pointer;
 }
 
@@ -138,24 +88,24 @@ input[type='range'].clinical-slider::-webkit-slider-thumb {
   appearance: none;
   width: 20px;
   height: 20px;
-  border-radius: 9999px;
-  background: #0284c7;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease;
 }
 
 input[type='range'].clinical-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-  background: #0369a1;
+  transform: scale(1.08);
 }
 
 .tabular-clinical {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
 
 code,
 kbd,
 pre {
-  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 }

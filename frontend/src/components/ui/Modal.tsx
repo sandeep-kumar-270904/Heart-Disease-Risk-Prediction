@@ -29,22 +29,22 @@ export const Modal: React.FC<ModalProps> = ({
       {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
 
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-backdrop bg-slate-900/55 backdrop-blur-sm" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-backdrop bg-ink/50" />
         <DialogPrimitive.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
-            'rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+            'rounded-card border border-border bg-surface p-6 shadow-card',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             className
           )}
         >
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <DialogPrimitive.Title className="text-xl font-semibold text-slate-900">
+            <div className="space-y-2">
+              <DialogPrimitive.Title className="font-display text-heading text-ink">
                 {title}
               </DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="text-sm text-slate-600">
+                <DialogPrimitive.Description className="font-sans text-body text-muted">
                   {description}
                 </DialogPrimitive.Description>
               )}
@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
 
             <DialogPrimitive.Close
               aria-label="Close dialog"
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="inline-flex h-12 w-12 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </DialogPrimitive.Close>
@@ -61,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
           <div className="mt-4">{children}</div>
 
           {footer && (
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-border pt-4">
               {footer}
             </div>
           )}

@@ -24,17 +24,17 @@ export const DesignSystemShowcase: React.FC = () => {
   return (
     <TooltipProvider>
       <main id="main-content" className="mx-auto max-w-5xl space-y-8 p-6">
-        <header className="space-y-2 border-b border-slate-200 pb-4">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+        <header className="space-y-2 border-b border-border pb-4">
+          <h1 className="font-display text-display text-ink">
             HeartXAI 2.0 Design System Primitives
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="font-sans text-body text-muted">
             WCAG 2.2 Level AA UI primitives built with Tailwind CSS design tokens and Radix UI.
           </p>
         </header>
 
-        <section aria-labelledby="showcase-alerts" className="space-y-3">
-          <h2 id="showcase-alerts" className="text-xl font-semibold text-slate-900">
+        <section aria-labelledby="showcase-alerts" className="space-y-4">
+          <h2 id="showcase-alerts" className="font-display text-heading text-ink">
             Clinical Safety Alerts
           </h2>
           <Alert
@@ -54,8 +54,8 @@ export const DesignSystemShowcase: React.FC = () => {
           />
         </section>
 
-        <section aria-labelledby="showcase-badges" className="space-y-3">
-          <h2 id="showcase-badges" className="text-xl font-semibold text-slate-900">
+        <section aria-labelledby="showcase-badges" className="space-y-4">
+          <h2 id="showcase-badges" className="font-display text-heading text-ink">
             Indicator &amp; Verification Badges
           </h2>
           <div className="flex flex-wrap gap-3">
@@ -121,7 +121,7 @@ export const DesignSystemShowcase: React.FC = () => {
                     </Button>
                   }
                 >
-                  <p className="text-sm text-slate-700">
+                  <p className="font-sans text-body text-muted">
                     HeartXAI 2.0 operates strictly on Category B synthetic test fixtures during
                     development and staging.
                   </p>

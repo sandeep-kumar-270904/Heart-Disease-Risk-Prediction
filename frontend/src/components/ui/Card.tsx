@@ -6,14 +6,11 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, elevated = false, ...props }, ref) => (
+  ({ className, elevated: _elevated = false, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'rounded-2xl border border-slate-200/85 bg-white text-slate-900 transition-shadow duration-200',
-        elevated
-          ? 'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_-6px_rgba(15,23,42,0.07)]'
-          : 'shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'rounded-card border border-border bg-surface text-ink shadow-card',
         className
       )}
       {...props}
@@ -24,7 +21,7 @@ Card.displayName = 'Card';
 
 export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col space-y-1.5 p-6 pb-4', className)} {...props} />
+    <div ref={ref} className={cn('flex flex-col space-y-2 p-6 pb-4', className)} {...props} />
   )
 );
 CardHeader.displayName = 'CardHeader';
@@ -38,7 +35,8 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     <Heading
       ref={ref}
       className={cn(
-        'font-display text-lg font-bold leading-snug tracking-tight text-slate-900',
+        'font-display text-ink',
+        Heading === 'h1' ? 'text-display' : 'text-heading',
         className
       )}
       {...props}
@@ -53,7 +51,7 @@ export const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('text-sm leading-5 text-slate-600', className)} {...props} />
+  <p ref={ref} className={cn('font-sans text-body text-muted', className)} {...props} />
 ));
 CardDescription.displayName = 'CardDescription';
 
@@ -69,7 +67,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     <div
       ref={ref}
       className={cn(
-        'flex items-center justify-between gap-4 rounded-b-2xl border-t border-slate-100 bg-slate-50/70 px-6 py-4',
+        'flex items-center justify-between gap-4 rounded-b-card border-t border-border bg-canvas px-6 py-4',
         className
       )}
       {...props}

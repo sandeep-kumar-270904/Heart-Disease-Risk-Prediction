@@ -49,12 +49,12 @@ export const Select: React.FC<SelectProps> = ({
   if (error) describedByIds.push(errorId);
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <label id={labelId} htmlFor={triggerId} className="text-sm font-medium text-slate-900">
+    <div className={cn('flex flex-col gap-2', className)}>
+      <label id={labelId} htmlFor={triggerId} className="font-sans text-label text-ink">
         {label}
         {required && (
           <>
-            <span aria-hidden="true" className="ml-1 text-crimson-600">
+            <span aria-hidden="true" className="ml-1 text-warning-ink">
               *
             </span>
             <span className="sr-only"> (Required)</span>
@@ -76,20 +76,20 @@ export const Select: React.FC<SelectProps> = ({
           aria-invalid={Boolean(error)}
           aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
           className={cn(
-            'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2 text-left text-base text-slate-900 shadow-sm',
-            'transition-all duration-150',
-            'focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
-            'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none',
-            'data-[placeholder]:text-slate-500',
+            'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-control border bg-surface px-4 py-2 text-left font-sans text-body text-ink',
+            'transition-colors duration-150',
+            'focus:border-primary',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted',
+            'data-[placeholder]:text-muted',
             error
-              ? 'border-crimson-600 bg-crimson-50 text-crimson-900'
-              : 'border-slate-300/90 hover:border-slate-400'
+              ? 'border-warning-ink bg-warning-surface text-warning-ink'
+              : 'border-border hover:border-primary'
           )}
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>
-            <ChevronDown className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
 
@@ -97,7 +97,7 @@ export const Select: React.FC<SelectProps> = ({
           <SelectPrimitive.Content
             position="popper"
             sideOffset={4}
-            className="z-dropdown max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+            className="z-dropdown max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-border bg-surface shadow-card"
           >
             <SelectPrimitive.Viewport className="p-1">
               {options.map((option) => (
@@ -106,14 +106,14 @@ export const Select: React.FC<SelectProps> = ({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'relative flex min-h-[40px] cursor-pointer select-none items-center rounded-md py-2 pl-8 pr-3 text-sm text-slate-900 outline-none',
-                    'focus:bg-sky-50 focus:text-sky-900',
+                    'relative flex min-h-[40px] cursor-pointer select-none items-center rounded-control py-2 pl-8 pr-3 font-sans text-label text-ink outline-none',
+                    'focus:bg-canvas focus:text-primary',
                     'data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
                   )}
                 >
-                  <span className="absolute left-2.5 flex h-4 w-4 items-center justify-center">
+                  <span className="absolute left-2 flex h-4 w-4 items-center justify-center">
                     <SelectPrimitive.ItemIndicator>
-                      <Check className="h-4 w-4 text-sky-600" aria-hidden="true" />
+                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
                     </SelectPrimitive.ItemIndicator>
                   </span>
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
@@ -125,7 +125,7 @@ export const Select: React.FC<SelectProps> = ({
       </SelectPrimitive.Root>
 
       {helperText && (
-        <p id={helperId} className="text-xs leading-4 text-slate-600">
+        <p id={helperId} className="font-sans text-meta text-muted">
           {helperText}
         </p>
       )}
@@ -134,9 +134,9 @@ export const Select: React.FC<SelectProps> = ({
         <p
           id={errorId}
           role="alert"
-          className="flex items-center gap-1.5 text-xs font-medium leading-4 text-crimson-700"
+          className="flex items-center gap-2 font-sans text-meta text-warning-ink"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-crimson-600" aria-hidden="true" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
           <span>{error}</span>
         </p>
       )}
