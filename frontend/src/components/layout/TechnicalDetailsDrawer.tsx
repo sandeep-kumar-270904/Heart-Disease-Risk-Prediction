@@ -41,7 +41,7 @@ export const TechnicalDetailsDrawer: React.FC<TechnicalDetailsDrawerProps> = ({
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="outline" size="sm" leftIcon={<FileCode2 className="h-4 w-4" />}>
+        <Button variant="secondary" size="sm" leftIcon={<FileCode2 className="h-4 w-4" />}>
           {triggerLabel}
         </Button>
       </DialogPrimitive.Trigger>
@@ -62,7 +62,7 @@ export const TechnicalDetailsDrawer: React.FC<TechnicalDetailsDrawerProps> = ({
             </div>
             <DialogPrimitive.Close
               aria-label="Close technical details"
-              className="inline-flex h-12 w-12 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink"
+              className="hx-btn-icon inline-flex shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-transform duration-150 hover:bg-canvas hover:border-primary hover:text-ink active:scale-[0.98]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </DialogPrimitive.Close>

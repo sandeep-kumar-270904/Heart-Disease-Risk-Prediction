@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -32,11 +32,25 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Audit Console', hint: 'Model registry, audit trail & demo accounts' },
 ] as const;
 
+export function getOsShortcutLabel(): string {
+  if (typeof navigator === 'undefined') return 'Ctrl K';
+  const navWithUAData = navigator as Navigator & {
+    userAgentData?: { platform?: string };
+  };
+  const platformString =
+    navWithUAData.userAgentData?.platform ?? navigator.platform ?? navigator.userAgent ?? '';
+  return /mac|iphone|ipad|ipod/i.test(platformString) ? '⌘ K' : 'Ctrl K';
+}
+
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user, isAuthenticated, countryCode, setCountryCode, clearSession } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
+
+  const showUnitSelector = location.pathname !== '/admin';
+  const shortcutLabel = useMemo(() => getOsShortcutLabel(), []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -74,57 +88,147 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
     <TooltipProvider>
       <div className="flex min-h-screen flex-col bg-canvas font-sans text-body text-ink">
-      {/* WCAG 2.2 Bypass Blocks Skip Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-tooltip focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:font-sans focus:text-label focus:text-surface"
-      >
-        Skip to main content
-      </a>
-
-      {/* Merged Single Top Warning Bar */}
-      <div
-        role="status"
-        className="border-b border-border bg-warning-surface py-2 text-warning-ink print:hidden"
-      >
-        <div
-          className={cn(
-            CONTAINER_CLASS,
-            'flex items-center gap-2 font-sans text-meta'
-          )}
+        {/* WCAG 2.2 Bypass Blocks Skip Link */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-tooltip focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:font-sans focus:text-label focus:text-surface"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
-          <span>
-            Test environment — SYNTHETIC DATA ONLY (not for real clinical use). Medical Emergency?
-            Call Local EMS.
-          </span>
+          Skip to main content
+        </a>
+
+        {/* Merged Single Top Warning Bar */}
+        <div
+          role="status"
+          className="border-b border-border bg-warning-surface py-2 text-warning-ink print:hidden"
+        >
+          <div className={cn(CONTAINER_CLASS, 'flex items-center gap-2 font-sans text-meta')}>
+            <AlertTriangle className="h-4 w-4 shrink-0 text-warning-ink" aria-hidden="true" />
+            <span>
+              Test environment — SYNTHETIC DATA ONLY (not for real clinical use). Medical
+              Emergency? Call Local EMS.
+            </span>
+          </div>
         </div>
-      </div>
 
-      <header
-        role="banner"
-        className="sticky top-0 z-header border-b border-border bg-surface print:hidden"
-      >
-        <div
-          className={cn(
-            CONTAINER_CLASS,
-            'flex items-center justify-between gap-2 py-3'
-          )}
+        <header
+          role="banner"
+          className="sticky top-0 z-header border-b border-border bg-surface print:hidden"
         >
-          <div className="flex items-center gap-3 2xl:gap-4">
-            <Link
-              to="/dashboard"
-              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-surface">
-                <HeartPulse className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>HeartXAI 2.0</span>
-            </Link>
+          <div className={cn(CONTAINER_CLASS, 'flex items-center justify-between gap-2 py-2')}>
+            <div className="flex items-center gap-4 2xl:gap-6">
+              <Link
+                to="/dashboard"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-control pr-1 font-display text-heading text-ink"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-surface">
+                  <HeartPulse className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span>HeartXAI 2.0</span>
+              </Link>
 
+              {/* Quiet Header Navigation Tabs with Clear Active Indicator */}
+              <nav aria-label="Main Navigation" className="hidden items-center gap-1 xl:flex">
+                {NAV_ITEMS.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      cn(
+                        'inline-flex h-10 items-center whitespace-nowrap border-b-2 px-2 font-sans text-label transition-colors duration-150 2xl:px-3',
+                        isActive
+                          ? 'border-primary text-primary'
+                          : 'border-transparent text-muted hover:text-ink'
+                      )
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setQuickQuery('');
+                  setQuickOpen(true);
+                }}
+                aria-label="Quick Jump Navigation"
+                className="shrink-0 whitespace-nowrap px-3"
+              >
+                <Command className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                <span className="hidden sm:inline">Jump</span>
+                <kbd className="hidden whitespace-nowrap rounded-control border border-border bg-canvas px-2 py-1 font-mono text-meta text-muted sm:inline">
+                  {shortcutLabel}
+                </kbd>
+              </Button>
+
+              {showUnitSelector && (
+                <div className="relative flex shrink-0 items-center">
+                  <Globe
+                    className="pointer-events-none absolute left-2 h-4 w-4 text-muted"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="global-country-select" className="sr-only">
+                    Select Region
+                  </label>
+                  <select
+                    id="global-country-select"
+                    aria-label="Select Region"
+                    value={countryCode}
+                    onChange={(e) => setCountryCode(e.target.value as 'US' | 'IN' | 'GB')}
+                    className="hx-btn shrink-0 whitespace-nowrap rounded-control border border-border bg-surface py-2 pl-8 pr-2 font-sans text-label text-ink transition-colors hover:border-primary"
+                  >
+                    <option value="US">US (mg/dL)</option>
+                    <option value="IN">IN (mg/dL)</option>
+                    <option value="GB">UK (mmol/L)</option>
+                  </select>
+                </div>
+              )}
+
+              {isAuthenticated ? (
+                <div className="flex items-center gap-2 border-l border-border pl-2">
+                  <div className="hidden flex-col items-end sm:flex">
+                    <span className="font-sans text-meta text-ink">
+                      {user?.full_name ?? 'Demo User'}
+                    </span>
+                    {user?.role && (
+                      <Badge variant="verified" hideDefaultIcon>
+                        {user.role}
+                      </Badge>
+                    )}
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleLogout}
+                    leftIcon={<LogOut className="h-4 w-4" />}
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <Badge
+                  variant="verified"
+                  icon={<Eye className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  className="hidden shrink-0 whitespace-nowrap sm:inline-flex"
+                >
+                  <span className="hidden md:inline">Open Preview • Auth Paused</span>
+                  <span className="md:hidden" aria-hidden="true">
+                    Preview
+                  </span>
+                </Badge>
+              )}
+            </div>
+          </div>
+
+          {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
+          <div className="border-t border-border bg-canvas xl:hidden">
             <nav
-              aria-label="Main Navigation"
-              className="hidden items-center gap-1 rounded-control border border-border bg-canvas p-1 xl:flex"
+              aria-label="Compact Navigation"
+              className={cn(CONTAINER_CLASS, 'flex items-center gap-2 overflow-x-auto py-1')}
             >
               {NAV_ITEMS.map((item) => (
                 <NavLink
@@ -132,10 +236,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'inline-flex h-8 items-center whitespace-nowrap rounded-control px-2 font-sans text-meta transition-colors duration-150 2xl:px-3',
+                      'inline-flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 px-3 font-sans text-label transition-colors',
                       isActive
-                        ? 'border border-border bg-surface text-primary'
-                        : 'text-muted hover:bg-surface hover:text-ink'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-muted hover:text-ink'
                     )
                   }
                 >
@@ -144,176 +248,70 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               ))}
             </nav>
           </div>
+        </header>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setQuickQuery('');
-                setQuickOpen(true);
-              }}
-              aria-label="Quick Jump Navigation"
-              className="h-8 shrink-0 gap-2 whitespace-nowrap rounded-control border-border bg-canvas px-2 text-meta text-muted hover:bg-surface hover:text-ink"
-            >
-              <Command className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-              <span className="hidden sm:inline">Jump</span>
-              <kbd className="hidden whitespace-nowrap rounded-control border border-border bg-surface px-2 py-1 font-mono text-meta text-muted sm:inline">
-                Ctrl K
-              </kbd>
-            </Button>
-
-            <div className="relative flex shrink-0 items-center">
-              <Globe
-                className="pointer-events-none absolute left-2 h-4 w-4 text-muted"
-                aria-hidden="true"
-              />
-              <label htmlFor="global-country-select" className="sr-only">
-                Select Region
-              </label>
-              <select
-                id="global-country-select"
-                aria-label="Select Region"
-                value={countryCode}
-                onChange={(e) => setCountryCode(e.target.value as 'US' | 'IN' | 'GB')}
-                className="h-8 shrink-0 whitespace-nowrap rounded-control border border-border bg-surface py-1 pl-8 pr-2 font-sans text-meta text-ink transition-colors hover:border-primary"
-              >
-                <option value="US">US (mg/dL)</option>
-                <option value="IN">IN (mg/dL)</option>
-                <option value="GB">UK (mmol/L)</option>
-              </select>
-            </div>
-
-            {isAuthenticated ? (
-              <div className="flex items-center gap-2 border-l border-border pl-2">
-                <div className="hidden flex-col items-end sm:flex">
-                  <span className="font-sans text-meta text-ink">
-                    {user?.full_name ?? 'Demo User'}
-                  </span>
-                  {user?.role && (
-                    <Badge variant="verified" hideDefaultIcon>
-                      {user.role}
-                    </Badge>
-                  )}
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogout}
-                  leftIcon={<LogOut className="h-4 w-4" />}
+        <Modal
+          open={quickOpen}
+          onOpenChange={setQuickOpen}
+          title="Quick Workspace Navigator"
+          description="Jump directly to any HeartXAI module."
+        >
+          <div className="space-y-4">
+            <Input
+              label="Search Routes"
+              placeholder="Type workspace, intake, compare, calibration, care hub..."
+              leftIcon={<Search className="h-4 w-4" />}
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+            />
+            <div className="divide-y divide-border rounded-control border border-border bg-canvas">
+              {filteredRoutes.map((route) => (
+                <button
+                  key={route.to}
+                  type="button"
+                  onClick={() => {
+                    setQuickOpen(false);
+                    navigate(route.to);
+                  }}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-control last:rounded-b-control hover:bg-surface"
                 >
-                  Sign Out
-                </Button>
-              </div>
-            ) : (
-              <Badge
-                variant="verified"
-                icon={<Eye className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                className="hidden shrink-0 whitespace-nowrap sm:inline-flex"
-              >
-                <span className="hidden md:inline">Open Preview • Auth Paused</span>
-                <span className="md:hidden" aria-hidden="true">
-                  Preview
-                </span>
-              </Badge>
-            )}
+                  <div>
+                    <p className="font-sans text-label text-ink">{route.label}</p>
+                    <p className="font-sans text-meta text-muted">{route.hint}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                </button>
+              ))}
+              {filteredRoutes.length === 0 && (
+                <p className="p-4 text-center font-sans text-meta text-muted">
+                  No matching workspace routes found.
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        </Modal>
 
-        {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
-        <div className="border-t border-border bg-canvas xl:hidden">
-          <nav
-            aria-label="Compact Navigation"
+        <main id="main-content" className={cn(CONTAINER_CLASS, 'flex-1 py-8')}>
+          {children}
+        </main>
+
+        <footer role="contentinfo" className="border-t border-border bg-surface py-6 print:hidden">
+          <div
             className={cn(
               CONTAINER_CLASS,
-              'flex items-center gap-2 overflow-x-auto py-2'
+              'flex flex-col justify-between gap-3 sm:flex-row sm:items-center'
             )}
           >
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'inline-flex h-8 shrink-0 items-center rounded-control border px-3 py-1 font-sans text-meta transition-colors',
-                    isActive
-                      ? 'border-primary bg-primary text-surface'
-                      : 'border-border bg-surface text-muted hover:text-ink'
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      </header>
-
-      <Modal
-        open={quickOpen}
-        onOpenChange={setQuickOpen}
-        title="Quick Workspace Navigator"
-        description="Jump directly to any HeartXAI module."
-      >
-        <div className="space-y-4">
-          <Input
-            label="Search Routes"
-            placeholder="Type workspace, intake, compare, calibration, care hub..."
-            leftIcon={<Search className="h-4 w-4" />}
-            value={quickQuery}
-            onChange={(e) => setQuickQuery(e.target.value)}
-          />
-          <div className="divide-y divide-border rounded-control border border-border bg-canvas">
-            {filteredRoutes.map((route) => (
-              <button
-                key={route.to}
-                type="button"
-                onClick={() => {
-                  setQuickOpen(false);
-                  navigate(route.to);
-                }}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors first:rounded-t-control last:rounded-b-control hover:bg-surface"
-              >
-                <div>
-                  <p className="font-sans text-label text-ink">{route.label}</p>
-                  <p className="font-sans text-meta text-muted">{route.hint}</p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              </button>
-            ))}
-            {filteredRoutes.length === 0 && (
-              <p className="p-4 text-center font-sans text-meta text-muted">
-                No matching workspace routes found.
-              </p>
-            )}
+            <p className="font-sans text-meta text-muted">
+              Informational and educational model outputs only — not a medical diagnosis or
+              substitute for qualified clinical evaluation.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-sans text-meta text-muted">Retrospective Research Model</span>
+              <TechnicalDetailsDrawer />
+            </div>
           </div>
-        </div>
-      </Modal>
-
-      <main id="main-content" className={cn(CONTAINER_CLASS, 'flex-1 py-8')}>
-        {children}
-      </main>
-
-      <footer
-        role="contentinfo"
-        className="border-t border-border bg-surface py-6 print:hidden"
-      >
-        <div
-          className={cn(
-            CONTAINER_CLASS,
-            'flex flex-col justify-between gap-3 sm:flex-row sm:items-center'
-          )}
-        >
-          <p className="font-sans text-meta text-muted">
-            Informational and educational model outputs only — not a medical diagnosis or
-            substitute for qualified clinical evaluation.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-sans text-meta text-muted">Retrospective Research Model</span>
-            <TechnicalDetailsDrawer />
-          </div>
-        </div>
-      </footer>
+        </footer>
       </div>
     </TooltipProvider>
   );
