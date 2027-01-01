@@ -82,9 +82,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {/* Top Governance & EMS Utility Strip */}
         <div
           role="status"
-          className="border-b border-slate-800 bg-slate-950 px-4 py-1.5 text-slate-200 print:hidden"
+          className="border-b border-slate-800 bg-slate-950 px-4 py-1.5 text-slate-200 sm:px-6 lg:px-8 xl:px-10 print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-[11px] font-medium tracking-wide">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-2 text-[11px] font-medium tracking-wide">
             <span className="inline-flex items-center gap-2 text-slate-300">
               <span
                 className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 ring-2 ring-emerald-400/20"
@@ -108,18 +108,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           role="banner"
           className="sticky top-0 z-header border-b border-slate-200/80 bg-white/90 backdrop-blur-md print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 xl:px-6">
-            <div className="flex items-center gap-2.5 xl:gap-3.5">
+          <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-4 py-2.5 sm:px-6 2xl:gap-4 2xl:px-10">
+            <div className="flex items-center gap-2.5 2xl:gap-5">
               <Link
                 to="/dashboard"
-                className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl pr-1 font-display text-base font-bold tracking-tight text-slate-900 xl:text-lg"
+                className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl pr-1 font-display text-base font-bold tracking-tight text-slate-900 2xl:text-lg"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-sky-800 text-white shadow-sm ring-1 ring-inset ring-white/15 transition-transform duration-150 group-hover:scale-105 xl:h-9 xl:w-9">
-                  <HeartPulse className="h-4 w-4 xl:h-5 xl:w-5" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-sky-800 text-white shadow-sm ring-1 ring-inset ring-white/15 transition-transform duration-150 group-hover:scale-105 2xl:h-9 2xl:w-9">
+                  <HeartPulse className="h-4 w-4 2xl:h-5 2xl:w-5" aria-hidden="true" />
                 </span>
                 <span className="flex flex-col leading-none">
                   <span>HeartXAI 2.0</span>
-                  <span className="mt-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-sky-700">
+                  <span className="mt-0.5 hidden font-sans text-[10px] font-semibold uppercase tracking-widest text-sky-700 sm:inline">
                     Explainable CDS
                   </span>
                 </span>
@@ -127,7 +127,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
               <nav
                 aria-label="Main Navigation"
-                className="hidden items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 lg:flex"
+                className="hidden items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 xl:flex 2xl:gap-1"
               >
                 {NAV_ITEMS.map((item) => (
                   <NavLink
@@ -135,7 +135,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex min-h-[34px] items-center whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-150',
+                        'inline-flex min-h-[34px] items-center whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-colors duration-150 2xl:px-3',
                         isActive
                           ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/70'
                           : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
@@ -148,7 +148,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </nav>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5 2xl:gap-2.5">
               <Button
                 variant="outline"
                 size="sm"
@@ -157,11 +157,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   setQuickOpen(true);
                 }}
                 aria-label="Quick Jump Navigation"
-                className="hidden min-h-[34px] shrink-0 gap-1.5 whitespace-nowrap rounded-xl border-slate-200 bg-slate-50/80 px-2 text-xs font-medium text-slate-600 hover:bg-white sm:inline-flex"
+                className="min-h-[34px] shrink-0 gap-1.5 whitespace-nowrap rounded-xl border-slate-200 bg-slate-50/80 px-2 text-xs font-medium text-slate-600 hover:bg-white 2xl:px-2.5"
               >
                 <Command className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-                <span>Jump</span>
-                <kbd className="whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
+                <span className="hidden sm:inline">Jump</span>
+                <kbd className="hidden whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200 sm:inline">
                   Ctrl K
                 </kbd>
               </Button>
@@ -216,18 +216,21 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <Badge
                   variant="verified"
                   icon={<Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  className="shrink-0 whitespace-nowrap px-2"
+                  className="hidden shrink-0 whitespace-nowrap px-2 sm:inline-flex 2xl:px-2.5"
                 >
-                  Open Preview • Auth Paused
+                  <span className="hidden md:inline">Open Preview • Auth Paused</span>
+                  <span className="md:hidden" aria-hidden="true">
+                    Preview
+                  </span>
                 </Badge>
               )}
             </div>
           </div>
 
-          {/* Responsive compact navigation strip */}
+          {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
           <nav
             aria-label="Compact Navigation"
-            className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 bg-slate-50/80 px-4 py-2 lg:hidden"
+            className="mx-auto flex w-full max-w-[1600px] items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 bg-slate-50/80 px-4 py-2 sm:px-6 lg:px-8 xl:hidden"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -289,15 +292,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </div>
         </Modal>
 
-        <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8 xl:px-10 2xl:px-12"
+        >
           {children}
         </main>
 
         <footer
           role="contentinfo"
-          className="border-t border-slate-200/80 bg-white/90 px-4 py-6 text-xs text-slate-600 backdrop-blur sm:px-6 print:hidden"
+          className="border-t border-slate-200/80 bg-white/90 px-4 py-6 text-xs text-slate-600 backdrop-blur sm:px-6 lg:px-8 xl:px-10 2xl:px-12 print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <p className="font-medium text-slate-700">
               Educational Decision-Support Platform — Non-diagnostic informational outputs only. Not
               a substitute for qualified clinical evaluation.

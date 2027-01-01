@@ -129,7 +129,7 @@ export const AssessmentResultsPage: React.FC = () => {
   const dashOffset = circumference - (scorePct / 100) * circumference;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Alert
         severity="info"
         title="Experimental Non-Diagnostic Model Notice (DEC-003 Option A)"

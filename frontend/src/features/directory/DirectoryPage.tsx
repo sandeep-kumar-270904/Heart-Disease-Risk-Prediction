@@ -135,7 +135,7 @@ export const DirectoryPage: React.FC = () => {
   const hasActiveFilter = city.trim().length > 0 || country !== defaultCountry;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 xl:space-y-10">
       {/* Compact Page Header with Inline Governance Metadata (Above-the-Fold Priority) */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div className="space-y-1.5">
@@ -227,17 +227,17 @@ export const DirectoryPage: React.FC = () => {
           id="panel-providers"
           role="tabpanel"
           aria-labelledby="tab-providers"
-          className="space-y-6"
+          className="space-y-7"
         >
           {/* Compact Single-Row Toolbar Filter */}
           <Card>
-            <CardContent className="p-4 sm:p-5">
+            <CardContent className="p-4 sm:p-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   void loadDirectory(country, city, biomarkerFilter);
                 }}
-                className="grid gap-3 sm:grid-cols-12 sm:items-end"
+                className="grid gap-4 sm:grid-cols-12 sm:items-end"
               >
                 <div className="sm:col-span-4">
                   <Select
@@ -289,24 +289,24 @@ export const DirectoryPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2 xl:gap-8">
             {/* Specialist Directory */}
             <Card elevated>
-              <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
-                <div className="space-y-0.5">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-100 pb-4">
+                <div className="min-w-0 space-y-0.5">
                   <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <Stethoscope className="h-4 w-4 text-sky-600" aria-hidden="true" />
+                    <Stethoscope className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
                     <span>Cardiology Specialists</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Synthetic clinical reviewers synced to region {country}.
                   </CardDescription>
                 </div>
-                <Badge variant="neutral" className="font-mono tabular-clinical">
+                <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
                   {doctors.length} listed
                 </Badge>
               </CardHeader>
-              <CardContent className="space-y-3 pt-4">
+              <CardContent className="space-y-4 pt-5">
                 {isLoading ? (
                   <div className="space-y-3" aria-label="Loading specialists">
                     {[1, 2].map((n) => (
@@ -379,21 +379,21 @@ export const DirectoryPage: React.FC = () => {
 
             {/* Cardiac Facilities */}
             <Card elevated>
-              <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
-                <div className="space-y-0.5">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-100 pb-4">
+                <div className="min-w-0 space-y-0.5">
                   <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <Building2 className="h-4 w-4 text-sky-600" aria-hidden="true" />
+                    <Building2 className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
                     <span>Cardiac Emergency Hospitals</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Accredited synthetic emergency facilities for region {country}.
                   </CardDescription>
                 </div>
-                <Badge variant="neutral" className="font-mono tabular-clinical">
+                <Badge variant="neutral" className="shrink-0 whitespace-nowrap font-mono tabular-clinical">
                   {hospitals.length} listed
                 </Badge>
               </CardHeader>
-              <CardContent className="space-y-3 pt-4">
+              <CardContent className="space-y-4 pt-5">
                 {isLoading ? (
                   <div className="space-y-3" aria-label="Loading facilities">
                     {[1, 2].map((n) => (
@@ -473,7 +473,7 @@ export const DirectoryPage: React.FC = () => {
           id="panel-insurance"
           role="tabpanel"
           aria-labelledby="tab-insurance"
-          className="grid gap-5 md:grid-cols-2"
+          className="grid gap-6 md:grid-cols-2 xl:gap-8"
         >
           {insuranceList.length === 0 ? (
             <Card className="md:col-span-2">
@@ -561,7 +561,7 @@ export const DirectoryPage: React.FC = () => {
             })}
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 xl:gap-8">
             {resources.length === 0 ? (
               <Card className="md:col-span-2">
                 <CardContent className="p-8 text-center text-sm text-slate-500">

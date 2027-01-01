@@ -115,9 +115,9 @@ export const DashboardPage: React.FC = () => {
       : '';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 xl:space-y-10">
       {/* Executive Workspace Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-7 text-white shadow-lg sm:p-8">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-7 text-white shadow-lg sm:p-8 lg:p-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl"
@@ -151,13 +151,13 @@ export const DashboardPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" asChild>
+          <div className="flex flex-wrap items-center gap-3 xl:shrink-0">
+            <Button size="md" asChild>
               <Link to="/intake">Start New Assessment</Link>
             </Button>
             <Button
               variant="outline"
-              size="lg"
+              size="md"
               asChild
               className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
             >
@@ -165,7 +165,7 @@ export const DashboardPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              size="lg"
+              size="md"
               asChild
               className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
             >
@@ -176,7 +176,10 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* Architecture & Cohort Telemetry Strip */}
-      <section aria-label="Platform Telemetry" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label="Platform Telemetry"
+        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6"
+      >
         {[
           {
             label: 'Active Runs Loaded',
@@ -221,7 +224,7 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* Score Progression Analytics & Active Run Spotlight */}
-      <section className="grid gap-6 lg:grid-cols-12">
+      <section className="grid gap-6 lg:grid-cols-12 xl:gap-8">
         <Card elevated className="lg:col-span-7">
           <CardHeader className="border-b border-slate-100 pb-4">
             <CardTitle as="h2" className="flex items-center gap-2">

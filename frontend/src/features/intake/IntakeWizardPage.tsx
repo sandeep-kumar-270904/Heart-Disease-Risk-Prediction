@@ -131,7 +131,7 @@ export const IntakeWizardPage: React.FC = () => {
   const progressPct = Math.round(((step + 1) / STEPS.length) * 100);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
