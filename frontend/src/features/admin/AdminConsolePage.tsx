@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cpu, Lock, Search, ShieldCheck, Users } from 'lucide-react';
+import { ChevronDown, ChevronRight, Cpu, Lock, Search, ShieldCheck, Users } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -12,6 +12,7 @@ import {
   CardTitle,
   Input,
 } from '@/components/ui';
+import { TechnicalDetailsDrawer } from '@/components/layout/TechnicalDetailsDrawer';
 import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
@@ -58,6 +59,7 @@ export const AdminConsolePage: React.FC = () => {
     isAuthenticated ? null : AUDITED_MODEL_TELEMETRY
   );
   const [logFilter, setLogFilter] = useState<string>('');
+  const [eventTypesOpen, setEventTypesOpen] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
@@ -88,7 +90,7 @@ export const AdminConsolePage: React.FC = () => {
         setError(
           err instanceof ApiClientError
             ? err.message
-            : 'Administrator credentials required to inspect audit trail.'
+            : 'Administrator sign-in is required to view live account and audit logs.'
         );
       }
     })();
@@ -132,66 +134,40 @@ export const AdminConsolePage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <h1 className="font-display text-display text-ink">
-            Administrative Console &amp; Immutable Audit Trail
+            Administrative Console &amp; Audit Trail
           </h1>
           <p className="font-sans text-body text-muted">
-            Append-only security event log and synthetic account oversight. Restricted to
-            ADMINISTRATOR role.
+            Model benchmarks, read-only security logs, and demo account management for
+            administrators. Non-diagnostic research environment only.
           </p>
         </div>
-        <Badge variant="verified" icon={<Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
-          Append-Only Security Ledger
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="verified" icon={<Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}>
+            Read-Only Audit Trail
+          </Badge>
+          <TechnicalDetailsDrawer />
+        </div>
       </div>
 
+      {/* 1. One-Line Preview Notice */}
       {!isAuthenticated && (
-        <div className="space-y-4">
-          <Alert
-            severity="info"
-            title="Open Preview Mode — Protected Admin Actions Paused"
-            description="Live audit logs and user suspension endpoints stay gated server-side (zero 401 calls while auth is paused). Explore the audited model registry below or inspect calibration curves in Calibration Explorer."
-            action={
-              <Button size="sm" variant="outline" asChild>
-                <Link to="/models">Open Calibration &amp; Fairness Explorer</Link>
-              </Button>
-            }
-          />
-          <Card>
-            <CardHeader className="pb-4">
-              <CardTitle as="h2">Immutable Security Event Taxonomy (DEC-005 Audited)</CardTitle>
-              <CardDescription>
-                Sample append-only PostgreSQL audit schema recorded automatically on protected
-                mutations.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-3">
-              {[
-                {
-                  code: 'SYNTHETIC_ASSESSMENT_CREATED',
-                  desc: 'Logs Task A score execution with RFC 9562 UUIDv7 correlation.',
-                },
-                {
-                  code: 'CONSENT_GRANT_REVOKED',
-                  desc: 'Records patient revocation timestamp blocking clinician access.',
-                },
-                {
-                  code: 'CLINICAL_NOTE_BLOCKED_DEC005',
-                  desc: 'Captures blocked free-text note attempts enforcing synthetic-only MVP.',
-                },
-              ].map((ev) => (
-                <div key={ev.code} className="rounded-control border border-border bg-canvas p-4">
-                  <p className="font-mono text-meta text-ink">{ev.code}</p>
-                  <p className="mt-1 font-sans text-meta text-muted">{ev.desc}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-surface px-4 py-3"
+        >
+          <p className="font-sans text-label text-ink">
+            Admin edits and live security logs are paused in Open Preview because sign-in is off.
+          </p>
+          <Link to="/models" className="font-sans text-label text-primary underline">
+            Open Calibration Explorer
+          </Link>
         </div>
       )}
 
       {error && <Alert severity="warning" title="Access Restricted" description={error} />}
-      {actionMsg && <Alert severity="info" title="Account Oversight" description={actionMsg} />}
+      {actionMsg && <Alert severity="info" title="Account Updated" description={actionMsg} />}
 
+      {/* 2. Model Registry */}
       {modelCard && (
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-border bg-canvas pb-4">
@@ -202,7 +178,8 @@ export const AdminConsolePage: React.FC = () => {
                   <span>Active Model Registry ({modelCard.model_version})</span>
                 </CardTitle>
                 <CardDescription>
-                  {modelCard.task_scope ?? 'Task A Retrospective CAD Model'}
+                  Experimental retrospective classification model evaluated on held-out research
+                  data (non-diagnostic).
                 </CardDescription>
               </div>
               <Badge variant="low" className="font-mono">
@@ -224,14 +201,16 @@ export const AdminConsolePage: React.FC = () => {
               </p>
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
-              <p className="font-sans text-meta uppercase tracking-wider text-muted">10-Bin ECE</p>
+              <p className="font-sans text-meta uppercase tracking-wider text-muted">
+                Calibration Error (ECE)
+              </p>
               <p className="mt-1 font-mono text-heading tabular-clinical text-ink">
                 {modelCard.holdout_test_metrics?.ece?.toFixed(4) ?? '—'}
               </p>
             </div>
             <div className="rounded-control border border-border bg-canvas p-4">
               <p className="font-sans text-meta uppercase tracking-wider text-muted">
-                Artifact SHA-256
+                Artifact Fingerprint
               </p>
               <p
                 className="mt-2 truncate rounded-control border border-border bg-surface px-3 py-1 font-mono text-meta text-muted"
@@ -244,31 +223,96 @@ export const AdminConsolePage: React.FC = () => {
         </Card>
       )}
 
+      {/* 3. Audit Log */}
       <Card>
-        <CardHeader className="border-b border-border pb-4">
-          <CardTitle as="h2" className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>Synthetic User Account Oversight ({users.length})</span>
-          </CardTitle>
-          <CardDescription>
-            Manage Category B account active status (self-suspension disabled).
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <CardTitle as="h2" className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span>Audit Log ({filteredLogs.length})</span>
+            </CardTitle>
+            <CardDescription>
+              Permanent record of account and data-access events; editing or deleting entries is
+              disabled.
+            </CardDescription>
+          </div>
+          <div className="w-full sm:w-72">
+            <Input
+              label="Filter Audit Events"
+              placeholder="Search event, role, endpoint..."
+              leftIcon={<Search className="h-4 w-4" />}
+              value={logFilter}
+              onChange={(e) => setLogFilter(e.target.value)}
+            />
+          </div>
         </CardHeader>
         <CardContent className="pt-6">
-          {users.length === 0 ? (
+          {filteredLogs.length === 0 ? (
             <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
               {isAuthenticated
-                ? 'No user accounts loaded.'
-                : 'Account roster paused during Open Preview mode.'}
+                ? 'No audit events match the current filter.'
+                : 'Sign in with an administrator account to inspect recorded security events.'}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-control border border-border">
               <table className="w-full border-collapse text-left font-sans text-label">
                 <thead>
                   <tr className="border-b border-border bg-canvas text-ink">
-                    <th className="p-3 font-sans text-meta">Email (RFC 2606)</th>
+                    <th className="p-3 font-sans text-meta">Timestamp</th>
                     <th className="p-3 font-sans text-meta">Role</th>
-                    <th className="p-3 font-sans text-meta">Country</th>
+                    <th className="p-3 font-sans text-meta">Action</th>
+                    <th className="p-3 font-sans text-meta">Endpoint</th>
+                    <th className="p-3 font-sans text-meta">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredLogs.map((row) => (
+                    <tr key={row.id} className="transition-colors hover:bg-canvas">
+                      <td className="p-3 font-mono text-meta text-muted">{row.timestamp}</td>
+                      <td className="p-3 font-sans text-label text-ink">{row.role}</td>
+                      <td className="p-3 font-sans text-label text-ink">{row.action_type}</td>
+                      <td className="p-3 font-mono text-meta text-muted">{row.endpoint}</td>
+                      <td className="p-3">
+                        <Badge variant={row.status_code < 400 ? 'low' : 'elevated'} className="font-mono">
+                          {row.status_code}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* 4. User Accounts */}
+      <Card>
+        <CardHeader className="border-b border-border pb-4">
+          <CardTitle as="h2" className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span>User Accounts ({users.length})</span>
+          </CardTitle>
+          <CardDescription>
+            Enable or suspend synthetic demonstration accounts (administrators cannot suspend their
+            own active account).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pt-6">
+          {users.length === 0 ? (
+            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
+              {isAuthenticated
+                ? 'No demonstration user accounts found.'
+                : 'Sign in with an administrator account to view and manage demonstration users.'}
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-control border border-border">
+              <table className="w-full border-collapse text-left font-sans text-label">
+                <thead>
+                  <tr className="border-b border-border bg-canvas text-ink">
+                    <th className="p-3 font-sans text-meta">Demo Email</th>
+                    <th className="p-3 font-sans text-meta">Role</th>
+                    <th className="p-3 font-sans text-meta">Region</th>
                     <th className="p-3 font-sans text-meta">Status</th>
                     <th className="p-3 font-sans text-meta">Action</th>
                   </tr>
@@ -313,65 +357,63 @@ export const AdminConsolePage: React.FC = () => {
         </CardContent>
       </Card>
 
+      {/* 5. Event Types (Collapsed by Default) */}
       <Card>
-        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Security &amp; Access Audit Log ({filteredLogs.length})</span>
-            </CardTitle>
-            <CardDescription>
-              Read-only audit ledger; modifications and deletions disabled.
-            </CardDescription>
-          </div>
-          <div className="w-full sm:w-72">
-            <Input
-              label="Filter Audit Events"
-              placeholder="Search action, role, endpoint..."
-              leftIcon={<Search className="h-4 w-4" />}
-              value={logFilter}
-              onChange={(e) => setLogFilter(e.target.value)}
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {filteredLogs.length === 0 ? (
-            <p className="rounded-control border border-dashed border-border bg-canvas p-6 text-center font-sans text-label text-muted">
-              {isAuthenticated
-                ? 'No audit entries available.'
-                : 'Audit trail ledger paused during Open Preview mode.'}
-            </p>
-          ) : (
-            <div className="overflow-x-auto rounded-control border border-border">
-              <table className="w-full border-collapse text-left font-sans text-label">
-                <thead>
-                  <tr className="border-b border-border bg-canvas text-ink">
-                    <th className="p-3 font-sans text-meta">Timestamp</th>
-                    <th className="p-3 font-sans text-meta">Role</th>
-                    <th className="p-3 font-sans text-meta">Action</th>
-                    <th className="p-3 font-sans text-meta">Endpoint</th>
-                    <th className="p-3 font-sans text-meta">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredLogs.map((row) => (
-                    <tr key={row.id} className="transition-colors hover:bg-canvas">
-                      <td className="p-3 font-mono text-meta text-muted">{row.timestamp}</td>
-                      <td className="p-3 font-sans text-label text-ink">{row.role}</td>
-                      <td className="p-3 font-sans text-label text-ink">{row.action_type}</td>
-                      <td className="p-3 font-mono text-meta text-muted">{row.endpoint}</td>
-                      <td className="p-3">
-                        <Badge variant={row.status_code < 400 ? 'low' : 'elevated'} className="font-mono">
-                          {row.status_code}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="p-6">
+          <button
+            type="button"
+            aria-expanded={eventTypesOpen}
+            aria-controls="admin-event-types-panel"
+            onClick={() => setEventTypesOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-4 rounded-control text-left transition-colors hover:text-primary"
+          >
+            <div className="space-y-1">
+              <h2 className="font-display text-heading text-ink">Event Types</h2>
+              <p className="font-sans text-body text-muted">
+                Categories recorded automatically in the audit ledger.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 font-sans text-label text-primary">
+              <span className="font-mono text-meta">3 types</span>
+              {eventTypesOpen ? (
+                <ChevronDown className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              )}
+            </span>
+          </button>
+
+          {eventTypesOpen && (
+            <div
+              id="admin-event-types-panel"
+              className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-3"
+            >
+              {[
+                {
+                  name: 'Assessment Created',
+                  code: 'SYNTHETIC_ASSESSMENT_CREATED',
+                  desc: 'Records each experimental model score calculation for traceability.',
+                },
+                {
+                  name: 'Clinician Access Revoked',
+                  code: 'CONSENT_GRANT_REVOKED',
+                  desc: 'Records the exact time a patient ends clinician viewing permission.',
+                },
+                {
+                  name: 'Free-Text Notes Blocked',
+                  code: 'CLINICAL_NOTE_BLOCKED_DEC005',
+                  desc: 'Logs rejected free-text notes to keep real medical records out of the demo.',
+                },
+              ].map((ev) => (
+                <div key={ev.code} className="rounded-control border border-border bg-canvas p-4">
+                  <p className="font-sans text-label text-ink">{ev.name}</p>
+                  <p className="mt-1 font-mono text-meta text-muted">{ev.code}</p>
+                  <p className="mt-2 font-sans text-meta text-muted">{ev.desc}</p>
+                </div>
+              ))}
             </div>
           )}
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

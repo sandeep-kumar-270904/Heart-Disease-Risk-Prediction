@@ -55,7 +55,7 @@ export const ModelExplorerPage: React.FC = () => {
 
       <Alert
         severity="warning"
-        title="Calibration & Small-N Limitations (DEC-003 Option A)"
+        title="Calibration & Small-Sample Limitations"
         description={AUDITED_MODEL_TELEMETRY.holdout_test_metrics.provisional_targets_note}
       />
 

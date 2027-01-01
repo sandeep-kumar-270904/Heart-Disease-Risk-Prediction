@@ -154,8 +154,8 @@ export const CompareAssessmentsPage: React.FC = () => {
             Multi-Assessment Comparison &amp; Summary
           </h1>
           <p className="font-sans text-body text-muted">
-            Side-by-side comparison of biomarker shifts and TreeSHAP log-odds deltas across
-            synthetic Category B runs.
+            Side-by-side comparison of biomarker shifts and model driver changes across synthetic
+            demo runs.
           </p>
         </div>
         <div className="flex items-center gap-2 print:hidden">
@@ -178,7 +178,7 @@ export const CompareAssessmentsPage: React.FC = () => {
 
       <Alert
         severity="info"
-        title="Informational Comparison Only (DEC-003 Option A)"
+        title="Informational Comparison Only"
         description="Score comparisons represent differences in retrospective UCI Cleveland model outputs across synthetic profiles; never medical diagnosis."
       />
 

@@ -136,8 +136,8 @@ export const IntakeWizardPage: React.FC = () => {
         <div className="space-y-2">
           <h1 className="font-display text-display text-ink">Clinical Intake Wizard</h1>
           <p className="font-sans text-body text-muted">
-            13-biomarker intake with real-time unit normalization and safety guardrails (Category B
-            synthetic inputs only).
+            Guided 13-measurement entry with automatic unit conversion and synthetic safety
+            checks.
           </p>
         </div>
         <Badge variant="verified" className="font-mono">
@@ -150,7 +150,7 @@ export const IntakeWizardPage: React.FC = () => {
         <CardHeader className="pb-4">
           <CardTitle as="h2" className="flex items-center gap-2">
             <UserCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>Quick-Fill Category B Synthetic Persona Presets</span>
+            <span>Quick-Fill Sample Demo Profiles</span>
           </CardTitle>
           <CardDescription>
             Load an illustrative synthetic persona profile or enter custom Category B values below.
@@ -229,7 +229,7 @@ export const IntakeWizardPage: React.FC = () => {
 
       <Alert
         severity="info"
-        title="Synthetic Input Demonstration Notice (DEC-005)"
+        title="Synthetic Input Demonstration Notice"
         description="Automated clinical red-flag triage is disabled pending physician advisory review. Do not submit real patient data or rely on this tool during acute symptoms."
       />
 

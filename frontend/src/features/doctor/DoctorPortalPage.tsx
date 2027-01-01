@@ -60,7 +60,7 @@ export const DoctorPortalPage: React.FC = () => {
     e.preventDefault();
     setStatusMsg(null);
     if (!isAuthenticated) {
-      setStatusMsg('Consent grant persistence is paused in Open Preview mode.');
+      setStatusMsg('Sign in as a synthetic patient account to save sharing permissions.');
       return;
     }
     try {
@@ -109,37 +109,34 @@ export const DoctorPortalPage: React.FC = () => {
         <div className="space-y-4">
           <Alert
             severity="info"
-            title="Open Preview Mode — Cryptographic Consent Writes Paused"
-            description="72-hour patient-to-clinician token issuance and revocation remain protected server-side (zero 401 calls while auth is paused)."
+            title="Open Preview Mode — Sharing Actions Sign-In Required"
+            description="Sign in as a synthetic patient or clinician to create or revoke time-limited sharing links."
           />
           <Card>
             <CardHeader className="pb-4">
-              <CardTitle as="h2">72-Hour Zero-Trust Consent Architecture</CardTitle>
+              <CardTitle as="h2">72-Hour Patient Sharing Controls</CardTitle>
               <CardDescription>
-                Server-enforced access control validated across every assessment, TreeSHAP,
-                simulation, and PDF route.
+                Server-verified permission checks across every assessment view, explanation,
+                what-if simulator, and PDF export.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-4">
               {[
                 {
-                  step: '1. Grant Issued',
-                  detail: 'Patient selects verified clinician UUID for an exact 72h UTC window.',
+                  step: '1. Permission Granted',
+                  detail: 'Patient chooses a verified clinician account for a 72-hour window.',
                 },
                 {
-                  step: '2. Scope Enforced',
-                  detail:
-                    'Authoritative check validates patient_id, doctor_id, ACTIVE status & expiry.',
+                  step: '2. Verified Access',
+                  detail: 'Every view confirms active permission before returning shared records.',
                 },
                 {
-                  step: '3. Instant Revoke',
-                  detail:
-                    'Single-click revocation sets revoked_at and rejects subsequent fetches (403).',
+                  step: '3. Instant Revocation',
+                  detail: 'Patients can end clinician access in one click at any time.',
                 },
                 {
-                  step: '4. DEC-005 Notes Lock',
-                  detail:
-                    'Arbitrary clinician free-text notes remain disabled (422) to prevent PHI.',
+                  step: '4. Free-Text Notes Disabled',
+                  detail: 'Clinician free-text notes remain off to prevent real patient info entry.',
                 },
               ].map((node) => (
                 <div key={node.step} className="rounded-control border border-border bg-canvas p-4">
@@ -236,8 +233,8 @@ export const DoctorPortalPage: React.FC = () => {
               <span>Consented Patient Assessments ({sharedAssessments.length})</span>
             </CardTitle>
             <CardDescription>
-              Read-only synthetic review view. Arbitrary free-text clinician notes are disabled in
-              the synthetic-only MVP (DEC-005).
+              Read-only synthetic review view. Free-text clinician notes are disabled in this
+              synthetic demonstration.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-6">

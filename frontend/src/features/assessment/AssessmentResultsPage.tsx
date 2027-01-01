@@ -132,7 +132,7 @@ export const AssessmentResultsPage: React.FC = () => {
     <div className="space-y-8">
       <Alert
         severity="info"
-        title="Experimental Non-Diagnostic Model Notice (DEC-003 Option A)"
+        title="Experimental Non-Diagnostic Model Notice"
         description="Task A outputs represent an experimental retrospective UCI Cleveland (N=303) classification model score. This is NOT a medical diagnosis, validated clinical risk tier, or prospective 10-year cardiovascular risk prediction."
       />
 

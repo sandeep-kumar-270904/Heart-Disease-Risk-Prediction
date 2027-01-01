@@ -149,12 +149,12 @@ export const DirectoryPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="neutral">Synthetic Seeded Registry (DEC-004)</Badge>
+          <Badge variant="neutral">Demo Provider Registry</Badge>
           <Badge
             variant="verified"
             icon={<Globe className="h-4 w-4 shrink-0" aria-hidden="true" />}
           >
-            Region Adapter: {country}
+            Region: {country}
           </Badge>
         </div>
       </div>
@@ -239,7 +239,7 @@ export const DirectoryPage: React.FC = () => {
               >
                 <div className="sm:col-span-4">
                   <Select
-                    label="Country Adapter"
+                    label="Region"
                     value={country}
                     onValueChange={setCountry}
                     options={[

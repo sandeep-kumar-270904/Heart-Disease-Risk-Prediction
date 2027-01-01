@@ -89,11 +89,11 @@ export const LoginPage: React.FC = () => {
           <ul className="space-y-3 font-sans text-label text-ink">
             <li className="flex items-start gap-2">
               <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Category B synthetic workspace — real PHI (Category C) strictly blocked.</span>
+              <span>Synthetic demonstration workspace — real patient health records are blocked.</span>
             </li>
             <li className="flex items-start gap-2">
               <Activity className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Task A retrospective Cleveland cohort scoring (non-diagnostic).</span>
+              <span>Retrospective research model scoring only (non-diagnostic).</span>
             </li>
           </ul>
         </div>
@@ -124,8 +124,8 @@ export const LoginPage: React.FC = () => {
       <Card className="flex flex-col justify-center md:col-span-7">
         <CardHeader className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="verified">Zero-Trust Session</Badge>
-            <span className="font-mono text-meta text-muted">Argon2id + Redis Rotation</span>
+            <Badge variant="verified">Protected Session</Badge>
+            <span className="font-mono text-meta text-muted">Demo Authentication</span>
           </div>
           <CardTitle as="h1">Sign In to HeartXAI 2.0</CardTitle>
           <CardDescription>

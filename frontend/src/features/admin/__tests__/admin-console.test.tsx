@@ -134,4 +134,46 @@ describe('Milestone 17: Admin Console, User Oversight & Model Registry View', ()
 
     expect(await screen.findByText(/ADMINISTRATOR role required\./i)).toBeInTheDocument();
   });
+
+  it('orders Open Preview Admin sections, collapses Event Types, explains paused once, and opens Technical details drawer', async () => {
+    useAuthStore.getState().clearSession();
+    const { container } = render(
+      <MemoryRouter>
+        <AdminConsolePage />
+      </MemoryRouter>
+    );
+
+    const statusBanner = screen.getByRole('status');
+    expect(statusBanner).toHaveTextContent(/paused in Open Preview/i);
+    expect(screen.getByRole('link', { name: /Open Calibration Explorer/i })).toHaveAttribute(
+      'href',
+      '/models'
+    );
+
+    // Ensure "paused" is explained once on the page
+    const pausedMatches = container.textContent?.match(/\bpaused\b/gi) ?? [];
+    expect(pausedMatches).toHaveLength(1);
+
+    // Verify exact heading order: Model Registry -> Audit Log -> User Accounts -> Event Types
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '');
+    expect(headings[0]).toMatch(/Active Model Registry/i);
+    expect(headings[1]).toMatch(/Audit Log/i);
+    expect(headings[2]).toMatch(/User Accounts/i);
+    expect(headings[3]).toMatch(/Event Types/i);
+
+    // Event Types starts collapsed and expands on click
+    const eventToggle = screen.getByRole('button', { name: /Event Types/i });
+    expect(eventToggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(eventToggle);
+    expect(eventToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('SYNTHETIC_ASSESSMENT_CREATED')).toBeInTheDocument();
+
+    // Decision codes live inside the Technical details drawer
+    await userEvent.click(screen.getByRole('button', { name: /Technical details/i }));
+    expect(await screen.findByRole('dialog', { name: /Technical & Governance Details/i })).toBeInTheDocument();
+    expect(screen.getByText('DEC-003 Option A')).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
 });

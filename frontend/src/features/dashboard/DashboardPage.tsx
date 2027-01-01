@@ -117,9 +117,7 @@ export const DashboardPage: React.FC = () => {
               <Badge variant="verified" icon={<Activity className="h-4 w-4" aria-hidden="true" />}>
                 {isAuthenticated ? `${user?.role ?? 'PATIENT'} WORKSPACE` : 'OPEN PREVIEW WORKBENCH'}
               </Badge>
-              <Badge variant="neutral">
-                Adapter: {countryCode} • Category B Synthetic
-              </Badge>
+              <Badge variant="neutral">Region: {countryCode} • Synthetic Demo Data</Badge>
             </div>
 
             <h1 className="font-display text-display text-ink">
@@ -128,9 +126,9 @@ export const DashboardPage: React.FC = () => {
             <p className="max-w-2xl font-sans text-body text-muted">
               {isAuthenticated && user?.full_name
                 ? `Welcome, ${user.full_name}. `
-                : 'Sign-in gate is temporarily paused in Open Preview mode. '}
-              Explore Task A CAD model scoring, exact TreeSHAP attributions, multi-run side-by-side
-              comparisons, model calibration curves, and regional care directories.
+                : 'Sign-in is currently skipped in Open Preview mode. '}
+              Explore experimental heart risk model scores, biomarker explanations, side-by-side
+              run comparisons, model calibration charts, and regional care directories.
             </p>
           </div>
 
@@ -174,8 +172,8 @@ export const DashboardPage: React.FC = () => {
           },
           {
             label: 'Governance Scope',
-            value: 'Task A Only',
-            sub: 'Non-diagnostic • DEC-005 Safe',
+            value: 'Research Only',
+            sub: 'Non-diagnostic • Synthetic demo',
             icon: <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />,
           },
         ].map((stat) => (
@@ -459,8 +457,8 @@ export const DashboardPage: React.FC = () => {
             </CardTitle>
             <CardDescription>
               {isAuthenticated
-                ? 'Synced automatically from your PostgreSQL synthetic record history.'
-                : 'Loaded from verified Category B fixtures and locally submitted Open Preview runs.'}
+                ? 'Synced automatically from your saved demonstration history.'
+                : 'Loaded from verified synthetic sample profiles and recent local runs.'}
             </CardDescription>
           </div>
           {isAuthenticated && (

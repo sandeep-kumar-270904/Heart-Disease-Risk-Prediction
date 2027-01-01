@@ -60,26 +60,26 @@ export const RegisterPage: React.FC = () => {
       <aside className="flex flex-col justify-between rounded-card border border-border bg-surface p-8 shadow-card md:col-span-5">
         <div className="space-y-6">
           <Badge variant="verified" icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
-            DEC-005 Synthetic MVP Boundary
+            Synthetic Demo Boundary
           </Badge>
 
           <div className="space-y-2">
             <h2 className="font-display text-heading text-ink">
-              Controlled Synthetic Persona Provisioning
+              Controlled Synthetic Account Setup
             </h2>
             <p className="font-sans text-body text-muted">
-              Create an isolated Category B persona account to test biomarker unit normalization,
-              TreeSHAP waterfall visualizations, counterfactual scenarios, and 72h doctor grants.
+              Create an isolated demo account to test unit conversion, feature explanations,
+              what-if scenarios, and time-limited clinician sharing.
             </p>
           </div>
 
           <div className="space-y-2 rounded-control border border-warning-ink bg-warning-surface p-4 text-warning-ink">
             <div className="flex items-center gap-2 font-sans text-label text-warning-ink">
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Category C Real PHI Prohibited</span>
+              <span>Real Patient Health Data Prohibited</span>
             </div>
             <p className="font-sans text-label text-warning-ink">
-              Registration accepts only non-routable RFC 2606 demonstration domains (
+              Registration accepts only demonstration email domains (
               <code className="font-mono">@example.com</code>,{' '}
               <code className="font-mono">@example.org</code>,{' '}
               <code className="font-mono">@example.net</code>).
@@ -88,7 +88,7 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         <p className="mt-8 font-mono text-meta text-muted">
-          PostgreSQL 16 UUIDv7 • Argon2id • Localized US/IN/UK Units
+          Localized US / IN / UK Measurements • Synthetic Demo Data
         </p>
       </aside>
 
@@ -96,12 +96,12 @@ export const RegisterPage: React.FC = () => {
       <Card className="flex flex-col justify-center md:col-span-7">
         <CardHeader className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="low">Category B Demo</Badge>
-            <span className="font-mono text-meta text-muted">RFC 2606 Domain Enforced</span>
+            <Badge variant="low">Synthetic Demo</Badge>
+            <span className="font-mono text-meta text-muted">@example.* Domains Only</span>
           </div>
           <CardTitle as="h1">Create Synthetic Demo Account</CardTitle>
           <CardDescription>
-            Do NOT enter real patient health information (Category C prohibited).
+            Do NOT enter real patient health information.
           </CardDescription>
         </CardHeader>
 
@@ -125,7 +125,7 @@ export const RegisterPage: React.FC = () => {
               autoComplete="username"
               placeholder="persona@example.com"
               leftIcon={<Mail className="h-4 w-4" />}
-              helperText="Restricted to RFC 2606 synthetic domains (@example.com, @example.org, @example.net)."
+              helperText="Restricted to demo email domains (@example.com, @example.org, @example.net)."
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
