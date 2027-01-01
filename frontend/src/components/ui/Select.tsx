@@ -77,7 +77,7 @@ export const Select: React.FC<SelectProps> = ({
           aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
           className={cn(
             'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-control border bg-surface px-4 py-2 text-left font-sans text-body text-ink',
-            'transition-colors duration-150',
+            'transition-colors duration-[180ms]',
             'focus:border-primary',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted',

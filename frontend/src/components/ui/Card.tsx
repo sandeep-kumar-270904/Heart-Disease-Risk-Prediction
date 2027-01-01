@@ -4,10 +4,11 @@ import { observeCardEntrance } from '@/lib/motion';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly elevated?: boolean;
+  readonly clickable?: boolean;
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, elevated: _elevated = false, ...props }, ref) => {
+  ({ className, elevated: _elevated = false, clickable = false, ...props }, ref) => {
     const localRef = useRef<HTMLDivElement | null>(null);
 
     const setRefs = (node: HTMLDivElement | null) => {
@@ -30,6 +31,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         ref={setRefs}
         className={cn(
           'rounded-card border border-border bg-surface text-ink shadow-card',
+          clickable && 'relative hx-card-clickable hover:border-primary',
           className
         )}
         {...props}

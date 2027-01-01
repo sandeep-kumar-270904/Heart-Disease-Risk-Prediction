@@ -47,9 +47,9 @@ export const TechnicalDetailsDrawer: React.FC<TechnicalDetailsDrawerProps> = ({
       </DialogPrimitive.Trigger>
 
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-backdrop bg-ink/50" />
+        <DialogPrimitive.Overlay className="hx-drawer-overlay fixed inset-0 z-backdrop bg-ink/50" />
         <DialogPrimitive.Content
-          className="fixed inset-y-0 right-0 z-modal flex w-full max-w-lg flex-col border-l border-border bg-surface shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hx-drawer-panel fixed inset-y-0 right-0 z-modal flex w-full max-w-lg flex-col border-l border-border bg-surface shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <div className="flex items-start justify-between gap-4 border-b border-border p-6">
             <div className="space-y-1">
@@ -62,7 +62,7 @@ export const TechnicalDetailsDrawer: React.FC<TechnicalDetailsDrawerProps> = ({
             </div>
             <DialogPrimitive.Close
               aria-label="Close technical details"
-              className="hx-btn-icon inline-flex shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted transition-transform duration-150 hover:bg-canvas hover:border-primary hover:text-ink active:scale-[0.98]"
+              className="hx-btn-icon hx-press inline-flex shrink-0 items-center justify-center rounded-control border border-border bg-surface text-muted hover:bg-canvas hover:border-primary hover:text-ink active:scale-[0.98]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </DialogPrimitive.Close>

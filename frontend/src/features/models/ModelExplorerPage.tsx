@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import {
   Activity,
-  Check,
   CheckCircle2,
-  Copy,
   Cpu,
   Gauge,
   Scale,
@@ -17,6 +15,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CopyStatusIcon,
 } from '@/components/ui';
 import { AUDITED_MODEL_TELEMETRY } from '@/data/syntheticShowcase';
 import { copyToClipboard } from '@/lib/clipboard';
@@ -339,11 +338,7 @@ export const ModelExplorerPage: React.FC = () => {
                     aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
                     title={copiedSha ? 'Copied' : 'Copy SHA-256'}
                   >
-                    {copiedSha ? (
-                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-4 w-4" aria-hidden="true" />
-                    )}
+                    <CopyStatusIcon copied={copiedSha} />
                   </Button>
                 </div>
                 <p className="mt-2 break-all font-mono text-meta text-ink">

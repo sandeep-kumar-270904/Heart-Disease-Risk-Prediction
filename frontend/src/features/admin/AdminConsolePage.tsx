@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Check,
   ChevronDown,
   ChevronRight,
-  Copy,
   Cpu,
   ListChecks,
   Lock,
@@ -21,6 +19,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CopyStatusIcon,
   SectionState,
 } from '@/components/ui';
 import { TechnicalDetailsDrawer } from '@/components/layout/TechnicalDetailsDrawer';
@@ -304,11 +303,7 @@ export const AdminConsolePage: React.FC = () => {
                       aria-label={copiedSha ? 'SHA-256 copied' : 'Copy SHA-256 fingerprint'}
                       title={copiedSha ? 'Copied' : 'Copy SHA-256'}
                     >
-                      {copiedSha ? (
-                        <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                      ) : (
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                      )}
+                      <CopyStatusIcon copied={copiedSha} />
                     </Button>
                   )}
                 </div>

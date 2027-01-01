@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
   BookOpen,
   Building2,
-  Check,
   CheckCircle2,
-  Copy,
   FileCheck2,
   Globe,
   HeartHandshake,
@@ -24,6 +22,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CopyStatusIcon,
   Input,
   SectionState,
   Select,
@@ -32,6 +31,7 @@ import {
 import { apiFetch, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { copyToClipboard } from '@/lib/clipboard';
+import { slideTabIndicator } from '@/lib/motion';
 import type {
   DoctorProfileDto,
   EducationalResourceDto,
@@ -61,11 +61,44 @@ export const DirectoryPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+  const tabIndicatorRef = useRef<HTMLSpanElement | null>(null);
+  const tabMeasuredRef = useRef<boolean>(false);
+  const [hasSliderGeometry, setHasSliderGeometry] = useState<boolean>(false);
 
   const [doctors, setDoctors] = useState<DoctorProfileDto[]>([]);
   const [hospitals, setHospitals] = useState<HospitalFacilityDto[]>([]);
   const [insuranceList, setInsuranceList] = useState<InsuranceGuidanceDto[]>([]);
   const [resources, setResources] = useState<EducationalResourceDto[]>([]);
+
+  useEffect(() => {
+    const syncTab = (immediateResize = false): (() => void) => {
+      const listEl = tabListRef.current;
+      const indicatorEl = tabIndicatorRef.current;
+      if (!listEl || !indicatorEl) return () => undefined;
+      const activeBtn = listEl.querySelector<HTMLElement>(`#tab-${activeTab}`);
+      const measured = Boolean(activeBtn && activeBtn.offsetWidth > 0);
+      setHasSliderGeometry(measured);
+      const cancel = slideTabIndicator(indicatorEl, activeBtn, {
+        includeY: true,
+        immediate: immediateResize || !tabMeasuredRef.current,
+      });
+      if (measured) {
+        tabMeasuredRef.current = true;
+      }
+      return cancel;
+    };
+
+    const cancel = syncTab();
+    const onResize = () => {
+      syncTab(true);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancel();
+    };
+  }, [activeTab, doctors.length, hospitals.length, insuranceList.length, resources.length]);
 
   useEffect(() => {
     setCountry(defaultCountry);
@@ -164,12 +197,20 @@ export const DirectoryPage: React.FC = () => {
         </div>
       </div>
 
-      {/* WAI-ARIA Segmented Control Tab Bar */}
+      {/* WAI-ARIA Segmented Control Tab Bar with Sliding Indicator (220ms) */}
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label="Care Hub Sections"
-        className="inline-flex w-full flex-wrap gap-1 rounded-control border border-border bg-surface p-1 sm:w-auto"
+        className="relative inline-flex w-full flex-wrap gap-1 rounded-control border border-border bg-surface p-1 sm:w-auto"
       >
+        <span
+          ref={tabIndicatorRef}
+          data-testid="directory-tab-indicator"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-control bg-primary"
+          style={{ opacity: 0 }}
+        />
         {[
           {
             id: 'providers' as const,
@@ -202,10 +243,12 @@ export const DirectoryPage: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
               className={cn(
-                'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 py-2 font-sans text-label transition-colors duration-150 sm:flex-initial',
+                'relative z-[1] inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 py-2 font-sans text-label hx-press sm:flex-initial',
                 isSelected
-                  ? 'bg-primary text-surface'
-                  : 'bg-surface text-muted hover:bg-canvas hover:text-ink'
+                  ? hasSliderGeometry
+                    ? 'bg-transparent text-surface'
+                    : 'bg-primary text-surface'
+                  : 'bg-transparent text-muted hover:text-ink'
               )}
             >
               <span>{tab.icon}</span>
@@ -358,7 +401,7 @@ export const DirectoryPage: React.FC = () => {
                   doctors.map((doc) => (
                     <article
                       key={doc.id}
-                      className="rounded-control border border-border bg-canvas p-4 transition-colors duration-150 hover:border-primary"
+                      className="rounded-control border border-border bg-canvas p-4"
                     >
                       <div className="flex items-start gap-4">
                         <div
@@ -453,7 +496,7 @@ export const DirectoryPage: React.FC = () => {
                     return (
                       <article
                         key={hosp.id}
-                        className="rounded-control border border-border bg-canvas p-4 transition-colors duration-150 hover:border-primary"
+                        className="rounded-control border border-border bg-canvas p-4"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="space-y-1">
@@ -466,16 +509,17 @@ export const DirectoryPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleCopyPhone(copyKey, hosp.emergency_phone)}
-                            title="Copy facility emergency helpline"
-                            className="inline-flex h-8 items-center gap-2 rounded-control border border-warning-ink bg-warning-surface px-3 py-1 font-mono text-meta text-warning-ink transition-colors hover:bg-surface"
+                            title={isCopied ? 'Helpline copied' : 'Copy facility emergency helpline'}
+                            aria-label={
+                              isCopied
+                                ? `Copied ${hosp.emergency_phone}`
+                                : `Copy ${hosp.emergency_phone}`
+                            }
+                            className="hx-press inline-flex h-8 items-center gap-2 rounded-control border border-warning-ink bg-warning-surface px-3 py-1 font-mono text-meta text-warning-ink hover:bg-surface active:scale-[0.98]"
                           >
                             <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{hosp.emergency_phone}</span>
-                            {isCopied ? (
-                              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            )}
+                            <CopyStatusIcon copied={isCopied} copiedClassName="text-warning-ink" />
                           </button>
                         </div>
                         <p className="mt-3 inline-flex items-center gap-2 font-sans text-meta text-muted">

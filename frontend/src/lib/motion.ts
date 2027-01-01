@@ -16,6 +16,11 @@ export const LOGO_INTRO_TOTAL_MS = 1200;
 export const CARD_ENTRANCE_DURATION_MS = 400;
 export const CARD_ENTRANCE_STAGGER_MS = 60;
 export const CARD_ENTRANCE_OFFSET_PX = 12;
+export const BUTTON_PRESS_DURATION_MS = 120;
+export const CARD_HOVER_DURATION_MS = 180;
+export const TAB_INDICATOR_DURATION_MS = 220;
+export const DRAWER_TRANSITION_DURATION_MS = 250;
+export const COPY_TICK_DURATION_MS = 220;
 
 export interface LogoIntroOptions {
   pathElement: SVGPathElement;
@@ -366,4 +371,120 @@ export function resetCardObserverForTesting(): void {
   pendingElements.clear();
   activeAnimations.clear();
   reducedMotionListenerAttached = false;
+}
+
+export interface SlideTabIndicatorOptions {
+  readonly includeY?: boolean;
+  readonly immediate?: boolean;
+}
+
+/**
+ * Slides a shared active-tab indicator pill or underline over 220ms (ease-out)
+ * to match the active tab element. Shows instantly when reduced motion is active
+ * or when layout geometry is unavailable (e.g., JSDOM).
+ */
+export function slideTabIndicator(
+  indicatorEl: HTMLElement | null,
+  targetEl: HTMLElement | null,
+  options: SlideTabIndicatorOptions = {}
+): () => void {
+  if (!indicatorEl || !targetEl || targetEl.offsetWidth === 0) {
+    if (indicatorEl) {
+      indicatorEl.style.opacity = '0';
+    }
+    return () => undefined;
+  }
+
+  const left = targetEl.offsetLeft;
+  const top = targetEl.offsetTop;
+  const width = targetEl.offsetWidth;
+  const height = targetEl.offsetHeight;
+  const includeY = options.includeY === true;
+
+  indicatorEl.style.opacity = '1';
+
+  if (options.immediate || prefersReducedMotion()) {
+    indicatorEl.style.width = `${width}px`;
+    if (includeY) {
+      indicatorEl.style.height = `${height}px`;
+      indicatorEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    } else {
+      indicatorEl.style.transform = `translateX(${left}px)`;
+    }
+    return () => undefined;
+  }
+
+  const anim = animate(indicatorEl, {
+    translateX: left,
+    ...(includeY ? { translateY: top, height } : {}),
+    width,
+    duration: TAB_INDICATOR_DURATION_MS,
+    ease: 'outCubic',
+  });
+
+  return () => {
+    anim.cancel();
+  };
+}
+
+/**
+ * Draws an SVG checkmark tick (220ms, ease-out) upon copy success, or renders
+ * instantaneously when prefers-reduced-motion: reduce is active.
+ */
+export function animateCopySuccessTick(
+  pathElement: SVGPathElement | null,
+  svgElement?: SVGSVGElement | null
+): () => void {
+  if (!pathElement) {
+    return () => undefined;
+  }
+
+  if (prefersReducedMotion()) {
+    pathElement.setAttribute('pathLength', '1000');
+    pathElement.setAttribute('stroke-dashoffset', '0');
+    pathElement.setAttribute('stroke-dasharray', '1000 0');
+    if (svgElement) {
+      svgElement.style.transform = '';
+      svgElement.style.opacity = '1';
+    }
+    return () => undefined;
+  }
+
+  let drawAnim: JSAnimation | null = null;
+  let popAnim: JSAnimation | null = null;
+
+  try {
+    const drawable = svg.createDrawable(pathElement, 0, 0);
+    drawAnim = animate(drawable, {
+      draw: ['0 0', '0 1'],
+      duration: COPY_TICK_DURATION_MS,
+      ease: 'outCubic',
+      onComplete: () => {
+        pathElement.setAttribute('stroke-dashoffset', '0');
+        pathElement.setAttribute('stroke-dasharray', '1000 0');
+      },
+    });
+
+    if (svgElement) {
+      popAnim = animate(svgElement, {
+        scale: [0.85, 1],
+        opacity: [0.6, 1],
+        duration: COPY_TICK_DURATION_MS,
+        ease: 'outCubic',
+        onComplete: () => {
+          svgElement.style.transform = '';
+          svgElement.style.opacity = '';
+        },
+      });
+    }
+  } catch {
+    pathElement.setAttribute('pathLength', '1000');
+    pathElement.setAttribute('stroke-dashoffset', '0');
+    pathElement.setAttribute('stroke-dasharray', '1000 0');
+  }
+
+  return () => {
+    drawAnim?.cancel();
+    popAnim?.cancel();
+  };
 }

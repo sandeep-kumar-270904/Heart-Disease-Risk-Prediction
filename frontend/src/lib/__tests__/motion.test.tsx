@@ -3,17 +3,25 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { MemoryRouter } from 'react-router-dom';
 import { BrandLogo } from '@/components/layout/BrandLogo';
+import { TechnicalDetailsDrawer } from '@/components/layout/TechnicalDetailsDrawer';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { CopyStatusIcon } from '@/components/ui/CopyStatusIcon';
 import {
+  BUTTON_PRESS_DURATION_MS,
   CARD_ENTRANCE_DURATION_MS,
   CARD_ENTRANCE_OFFSET_PX,
   CARD_ENTRANCE_STAGGER_MS,
+  CARD_HOVER_DURATION_MS,
+  COPY_TICK_DURATION_MS,
+  DRAWER_TRANSITION_DURATION_MS,
   LOGO_INTRO_SESSION_KEY,
+  TAB_INDICATOR_DURATION_MS,
   hasSeenLogoIntro,
   markLogoIntroSeen,
   resetCardObserverForTesting,
   resetLogoIntroSession,
+  slideTabIndicator,
 } from '@/lib/motion';
 
 const { animateSpy, createTimelineSpy } = vi.hoisted(() => ({
@@ -223,5 +231,98 @@ describe('HeartXAI 2.0 Motion & Choreography (anime.js)', () => {
     expect(CARD_ENTRANCE_DURATION_MS).toBe(400);
     expect(CARD_ENTRANCE_STAGGER_MS).toBe(60);
     expect(unobserveMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('slides active-tab indicator over 220ms and snaps immediately under reduced motion', () => {
+    const indicatorEl = document.createElement('span');
+    const targetEl = document.createElement('button');
+    Object.defineProperty(targetEl, 'offsetLeft', { value: 140, configurable: true });
+    Object.defineProperty(targetEl, 'offsetTop', { value: 4, configurable: true });
+    Object.defineProperty(targetEl, 'offsetWidth', { value: 112, configurable: true });
+    Object.defineProperty(targetEl, 'offsetHeight', { value: 44, configurable: true });
+
+    // Non-reduced motion animated glide (220ms ease-out)
+    slideTabIndicator(indicatorEl, targetEl, { includeY: true });
+    expect(animateSpy).toHaveBeenCalledTimes(1);
+    const call = animateSpy.mock.calls[0]!;
+    expect(call[0]).toBe(indicatorEl);
+    expect(call[1]).toMatchObject({
+      translateX: 140,
+      translateY: 4,
+      width: 112,
+      height: 44,
+      duration: TAB_INDICATOR_DURATION_MS,
+      ease: 'outCubic',
+    });
+    expect(TAB_INDICATOR_DURATION_MS).toBe(220);
+
+    // Reduced motion updates position immediately without tweening
+    animateSpy.mockClear();
+    mockMatchMedia(true);
+    slideTabIndicator(indicatorEl, targetEl, { includeY: true });
+    expect(animateSpy).not.toHaveBeenCalled();
+    expect(indicatorEl.style.transform).toBe('translate3d(140px, 4px, 0)');
+    expect(indicatorEl.style.width).toBe('112px');
+    expect(indicatorEl.style.height).toBe('44px');
+  });
+
+  it('applies 180ms hover border highlight only on clickable cards and 120ms press scale on buttons', () => {
+    markLogoIntroSeen();
+
+    render(
+      <div>
+        <Card data-testid="static-card">Static Card</Card>
+        <Card data-testid="clickable-prop-card" clickable>
+          Clickable Card
+        </Card>
+        <Button data-testid="press-btn">Press Me</Button>
+      </div>
+    );
+
+    const staticCard = screen.getByTestId('static-card');
+    const clickablePropCard = screen.getByTestId('clickable-prop-card');
+    const pressBtn = screen.getByTestId('press-btn');
+
+    expect(staticCard.className).not.toContain('hx-card-clickable');
+    expect(staticCard.className).not.toContain('hover:border-primary');
+    expect(clickablePropCard.className).toContain('hx-card-clickable');
+    expect(clickablePropCard.className).toContain('hover:border-primary');
+
+    expect(pressBtn.className).toContain('hx-press');
+    expect(pressBtn.className).toContain('active:scale-[0.98]');
+
+    expect(BUTTON_PRESS_DURATION_MS).toBe(120);
+    expect(CARD_HOVER_DURATION_MS).toBe(180);
+    expect(DRAWER_TRANSITION_DURATION_MS).toBe(250);
+  });
+
+  it('applies 250ms drawer classes and animates copy success tick respecting reduced motion', async () => {
+    const { rerender } = render(
+      <div>
+        <TechnicalDetailsDrawer />
+        <CopyStatusIcon copied={false} />
+      </div>
+    );
+
+    await fireEvent.click(screen.getByRole('button', { name: /Technical details/i }));
+    const dialog = await screen.findByRole('dialog', { name: /Technical & Governance Details/i });
+    expect(dialog.className).toContain('hx-drawer-panel');
+
+    // Animate copy success tick (220ms SVG draw)
+    rerender(
+      <div>
+        <TechnicalDetailsDrawer />
+        <CopyStatusIcon copied={true} />
+      </div>
+    );
+    expect(COPY_TICK_DURATION_MS).toBe(220);
+    expect(animateSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+
+    // Under reduced motion, checkmark draws instantaneously without animejs call
+    animateSpy.mockClear();
+    mockMatchMedia(true);
+    const { container } = render(<CopyStatusIcon copied={true} />);
+    expect(animateSpy).not.toHaveBeenCalled();
+    expect(container.querySelector('svg path')?.getAttribute('stroke-dashoffset')).toBe('0');
   });
 });

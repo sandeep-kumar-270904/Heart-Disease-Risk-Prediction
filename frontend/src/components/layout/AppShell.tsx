@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -13,6 +13,7 @@ import { Badge, Button, Input, Modal, TooltipProvider } from '@/components/ui';
 import { apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/cn';
+import { slideTabIndicator } from '@/lib/motion';
 import { BrandLogo } from './BrandLogo';
 import { TechnicalDetailsDrawer } from './TechnicalDetailsDrawer';
 
@@ -51,6 +52,56 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const showUnitSelector = location.pathname !== '/admin';
   const shortcutLabel = useMemo(() => getOsShortcutLabel(), []);
+
+  const desktopNavRef = useRef<HTMLElement | null>(null);
+  const desktopIndicatorRef = useRef<HTMLSpanElement | null>(null);
+  const desktopMeasuredRef = useRef<boolean>(false);
+
+  const compactNavRef = useRef<HTMLElement | null>(null);
+  const compactIndicatorRef = useRef<HTMLSpanElement | null>(null);
+  const compactMeasuredRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const syncNav = (
+      navEl: HTMLElement | null,
+      indicatorEl: HTMLSpanElement | null,
+      measuredRef: React.MutableRefObject<boolean>,
+      immediateResize = false
+    ): (() => void) => {
+      if (!navEl || !indicatorEl) return () => undefined;
+      const activeLink = navEl.querySelector<HTMLElement>('[aria-current="page"]');
+      const cancel = slideTabIndicator(indicatorEl, activeLink, {
+        immediate: immediateResize || !measuredRef.current,
+      });
+      if (activeLink && activeLink.offsetWidth > 0) {
+        measuredRef.current = true;
+      }
+      return cancel;
+    };
+
+    const cancelDesktop = syncNav(
+      desktopNavRef.current,
+      desktopIndicatorRef.current,
+      desktopMeasuredRef
+    );
+    const cancelCompact = syncNav(
+      compactNavRef.current,
+      compactIndicatorRef.current,
+      compactMeasuredRef
+    );
+
+    const onResize = () => {
+      syncNav(desktopNavRef.current, desktopIndicatorRef.current, desktopMeasuredRef, true);
+      syncNav(compactNavRef.current, compactIndicatorRef.current, compactMeasuredRef, true);
+    };
+
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancelDesktop();
+      cancelCompact();
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -118,24 +169,33 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <div className="flex items-center gap-4 2xl:gap-6">
               <BrandLogo />
 
-              {/* Quiet Header Navigation Tabs with Clear Active Indicator */}
-              <nav aria-label="Main Navigation" className="hidden items-center gap-1 xl:flex">
+              {/* Quiet Header Navigation Tabs with Clear Sliding Active Indicator (220ms) */}
+              <nav
+                ref={desktopNavRef}
+                aria-label="Main Navigation"
+                className="relative hidden items-center gap-1 xl:flex"
+              >
                 {NAV_ITEMS.map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex h-10 items-center whitespace-nowrap border-b-2 px-2 font-sans text-label transition-colors duration-150 2xl:px-3',
-                        isActive
-                          ? 'border-primary text-primary'
-                          : 'border-transparent text-muted hover:text-ink'
+                        'inline-flex h-10 items-center whitespace-nowrap border-b-2 border-transparent px-2 font-sans text-label hx-press 2xl:px-3',
+                        isActive ? 'text-primary' : 'text-muted hover:text-ink'
                       )
                     }
                   >
                     {item.label}
                   </NavLink>
                 ))}
+                <span
+                  ref={desktopIndicatorRef}
+                  data-testid="nav-active-indicator"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary"
+                  style={{ opacity: 0 }}
+                />
               </nav>
             </div>
 
@@ -219,8 +279,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           {/* Responsive compact navigation strip for mobile & laptops (<1280px) */}
           <div className="border-t border-border bg-canvas xl:hidden">
             <nav
+              ref={compactNavRef}
               aria-label="Compact Navigation"
-              className={cn(CONTAINER_CLASS, 'flex items-center gap-2 overflow-x-auto py-1')}
+              className={cn(CONTAINER_CLASS, 'relative flex items-center gap-2 overflow-x-auto py-1')}
             >
               {NAV_ITEMS.map((item) => (
                 <NavLink
@@ -228,16 +289,20 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'inline-flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 px-3 font-sans text-label transition-colors',
-                      isActive
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted hover:text-ink'
+                      'inline-flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 font-sans text-label hx-press',
+                      isActive ? 'text-primary' : 'text-muted hover:text-ink'
                     )
                   }
                 >
                   {item.label}
                 </NavLink>
               ))}
+              <span
+                ref={compactIndicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-0 h-0.5 bg-primary"
+                style={{ opacity: 0 }}
+              />
             </nav>
           </div>
         </header>

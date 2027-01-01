@@ -159,7 +159,7 @@ export const IntakeWizardPage: React.FC = () => {
                 type="button"
                 onClick={() => applyPreset(preset)}
                 className={cn(
-                  'rounded-control border p-4 text-left transition-colors duration-150',
+                  'hx-card-clickable hx-press rounded-control border p-4 text-left active:scale-[0.98]',
                   selected
                     ? 'border-primary bg-surface'
                     : 'border-border bg-canvas hover:border-primary hover:bg-surface'
@@ -179,7 +179,7 @@ export const IntakeWizardPage: React.FC = () => {
         <CardContent className="p-4">
           <div className="mb-4 h-2 w-full overflow-hidden rounded-control bg-border">
             <div
-              className="h-full rounded-control bg-primary transition-all duration-300"
+              className="h-full rounded-control bg-primary transition-[width] duration-[220ms] ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -193,7 +193,7 @@ export const IntakeWizardPage: React.FC = () => {
                   type="button"
                   onClick={() => setStep(idx)}
                   className={cn(
-                    'flex min-h-[44px] items-center gap-2 rounded-control border px-3 py-2 text-left font-sans text-meta transition-colors duration-150',
+                    'flex min-h-[44px] items-center gap-2 rounded-control border px-3 py-2 text-left font-sans text-meta hx-press',
                     isActive
                       ? 'border-primary bg-primary text-surface'
                       : isCompleted

@@ -20,6 +20,11 @@
   --color-warning-surface: #fffbeb;
   --color-warning-ink: #78350f;
   --shadow-card: 0 2px 8px rgba(11, 22, 51, 0.06);
+  --hx-duration-press: 120ms;
+  --hx-duration-hover: 180ms;
+  --hx-duration-tab: 220ms;
+  --hx-duration-drawer: 250ms;
+  --hx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -92,7 +97,7 @@ input[type='range'].clinical-slider::-webkit-slider-thumb {
   background-color: var(--color-primary);
   border: 2px solid var(--color-surface);
   box-shadow: var(--shadow-card);
-  transition: transform 0.15s ease;
+  transition: transform var(--hx-duration-hover) var(--hx-ease-out);
 }
 
 input[type='range'].clinical-slider::-webkit-slider-thumb:hover {
@@ -120,6 +125,81 @@ pre {
   height: 40px;
   min-width: 40px;
   min-height: 40px;
+}
+
+/* Consistent micro-interaction timings */
+.hx-press {
+  transition-property: transform, opacity, background-color, border-color, color;
+  transition-duration: var(--hx-duration-press);
+  transition-timing-function: var(--hx-ease-out);
+}
+
+.hx-press:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.98);
+}
+
+.hx-card-clickable {
+  cursor: pointer;
+  transition-property: border-color;
+  transition-duration: var(--hx-duration-hover);
+  transition-timing-function: var(--hx-ease-out);
+}
+
+/* Technical drawer open & close (250ms) */
+@keyframes hx-drawer-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hx-drawer-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hx-drawer-slide-in {
+  from {
+    opacity: 0.92;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hx-drawer-slide-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.92;
+    transform: translateX(100%);
+  }
+}
+
+.hx-drawer-overlay[data-state='open'] {
+  animation: hx-drawer-overlay-in var(--hx-duration-drawer) var(--hx-ease-out) forwards;
+}
+
+.hx-drawer-overlay[data-state='closed'] {
+  animation: hx-drawer-overlay-out var(--hx-duration-drawer) var(--hx-ease-out) forwards;
+}
+
+.hx-drawer-panel[data-state='open'] {
+  animation: hx-drawer-slide-in var(--hx-duration-drawer) var(--hx-ease-out) forwards;
+}
+
+.hx-drawer-panel[data-state='closed'] {
+  animation: hx-drawer-slide-out var(--hx-duration-drawer) var(--hx-ease-out) forwards;
 }
 
 @media (pointer: coarse) {

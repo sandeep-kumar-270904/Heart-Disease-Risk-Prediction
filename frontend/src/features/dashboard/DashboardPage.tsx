@@ -348,7 +348,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Full Workbench Modules Grid */}
       <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
+        <Card clickable className="flex flex-col justify-between">
           <CardHeader
             icon={<Sliders className="h-5 w-5" aria-hidden="true" />}
             title="13-Biomarker Intake"
@@ -357,7 +357,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-4">
             <Link
               to="/intake"
-              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
             >
               <span>Launch Intake</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -365,7 +365,7 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
+        <Card clickable className="flex flex-col justify-between">
           <CardHeader
             icon={<ArrowRightLeft className="h-5 w-5" aria-hidden="true" />}
             title="Multi-Run Comparator"
@@ -374,7 +374,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-4">
             <Link
               to="/compare"
-              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
             >
               <span>Open Comparator</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -382,7 +382,7 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
+        <Card clickable className="flex flex-col justify-between">
           <CardHeader
             icon={<Gauge className="h-5 w-5" aria-hidden="true" />}
             title="Calibration & Fairness"
@@ -391,7 +391,7 @@ export const DashboardPage: React.FC = () => {
           <CardContent className="pt-4">
             <Link
               to="/models"
-              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline"
+              className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
             >
               <span>Open Explorer</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -399,7 +399,7 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between transition-colors hover:border-primary">
+        <Card className="flex flex-col justify-between">
           <CardHeader
             icon={<Compass className="h-5 w-5" aria-hidden="true" />}
             title="Complete Care Hub"
@@ -481,7 +481,7 @@ export const DashboardPage: React.FC = () => {
             {displayedRuns.slice(0, 6).map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:border-primary"
+                className="hx-card-clickable relative flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 hover:border-primary"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
@@ -499,7 +499,11 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="secondary" size="sm" asChild>
-                    <Link to={`/assessments/${item.id}`} state={{ assessment: item }}>
+                    <Link
+                      to={`/assessments/${item.id}`}
+                      state={{ assessment: item }}
+                      className="after:absolute after:inset-0 after:content-['']"
+                    >
                       Open Results
                     </Link>
                   </Button>

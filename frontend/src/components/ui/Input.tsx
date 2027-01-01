@@ -69,7 +69,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
             className={cn(
               'min-h-[44px] w-full rounded-control border bg-surface px-4 py-2 font-sans text-body text-ink placeholder:text-muted',
-              'transition-colors duration-150',
+              'transition-colors duration-[180ms]',
               'focus:border-primary',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
               'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted',

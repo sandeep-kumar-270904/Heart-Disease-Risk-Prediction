@@ -61,7 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : 'button';
 
     const baseClasses = cn(
-      'inline-flex items-center justify-center gap-2 rounded-control font-sans transition-transform duration-150',
+      'inline-flex items-center justify-center gap-2 rounded-control font-sans hx-press',
       'active:scale-[0.98] active:opacity-90 disabled:active:scale-100 disabled:active:opacity-100',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
       'disabled:cursor-not-allowed',
