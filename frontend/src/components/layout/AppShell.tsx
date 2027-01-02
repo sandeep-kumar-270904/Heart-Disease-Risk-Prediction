@@ -235,7 +235,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               >
                 <Command className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <span className="hidden sm:inline">Jump</span>
-                <kbd className="hidden whitespace-nowrap rounded-control border border-border bg-canvas px-2 py-1 font-mono text-meta text-muted sm:inline">
+                <kbd className="hidden whitespace-nowrap rounded-control border border-border bg-canvas px-2 py-1 font-mono text-meta text-muted sm:inline xl:hidden min-[1420px]:inline">
                   {shortcutLabel}
                 </kbd>
               </Button>
@@ -316,8 +316,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   icon={<Eye className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   className="shrink-0 whitespace-nowrap"
                 >
-                  <span className="hidden md:inline">Open Preview • Auth Paused</span>
-                  <span className="md:hidden" aria-hidden="true">
+                  <span className="hidden md:inline xl:hidden min-[1420px]:inline">
+                    Open Preview • Auth Paused
+                  </span>
+                  <span className="md:hidden xl:inline min-[1420px]:hidden" aria-hidden="true">
                     Preview
                   </span>
                 </Badge>
