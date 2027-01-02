@@ -247,7 +247,7 @@ export const DoctorPortalPage: React.FC = () => {
                 grants.map((grant) => (
                   <div
                     key={grant.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:bg-surface"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4"
                   >
                     <div className="space-y-1">
                       <p className="font-mono text-meta text-ink">Doctor ID: {grant.doctor_id}</p>
@@ -314,10 +314,10 @@ export const DoctorPortalPage: React.FC = () => {
               sharedAssessments.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 transition-colors hover:border-primary hover:bg-surface"
+                  className="hx-card-clickable relative flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 hover:border-primary hover:bg-surface"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="font-mono text-label text-ink">
                         Assessment {item.id.slice(0, 8)}…
                       </p>
@@ -333,7 +333,12 @@ export const DoctorPortalPage: React.FC = () => {
                     asChild
                     rightIcon={<ArrowUpRight className="h-4 w-4" />}
                   >
-                    <Link to={`/assessments/${item.id}`}>Review Assessment</Link>
+                    <Link
+                      to={`/assessments/${item.id}`}
+                      className="after:absolute after:inset-0 after:content-['']"
+                    >
+                      Review Assessment
+                    </Link>
                   </Button>
                 </div>
               ))

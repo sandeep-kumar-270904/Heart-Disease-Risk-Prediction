@@ -150,7 +150,7 @@ export const IntakeWizardPage: React.FC = () => {
           title="Quick-Fill Sample Demo Profiles"
           description="Load an illustrative synthetic persona profile or enter custom values below."
         />
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+        <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
           {SYNTHETIC_PERSONA_PRESETS.map((preset) => {
             const selected = activePresetId === preset.id;
             return (
@@ -194,6 +194,7 @@ export const IntakeWizardPage: React.FC = () => {
                   onClick={() => setStep(idx)}
                   className={cn(
                     'flex min-h-[44px] items-center gap-2 rounded-control border px-3 py-2 text-left font-sans text-meta hx-press',
+                    idx === STEPS.length - 1 && 'col-span-2 sm:col-span-1',
                     isActive
                       ? 'border-primary bg-primary text-surface'
                       : isCompleted
@@ -445,7 +446,7 @@ export const IntakeWizardPage: React.FC = () => {
                   <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>Synthetic Biomarker Snapshot Ready for Task A Model</span>
                 </p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-control border border-border bg-surface p-3">
                     <span className="font-sans text-meta text-muted">Age / Sex</span>
                     <p className="mt-1 font-mono text-label text-ink">

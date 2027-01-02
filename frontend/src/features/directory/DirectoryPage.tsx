@@ -208,7 +208,7 @@ export const DirectoryPage: React.FC = () => {
           ref={tabIndicatorRef}
           data-testid="directory-tab-indicator"
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-control bg-primary"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-control bg-primary will-change-[transform,width]"
           style={{ opacity: 0 }}
         />
         {[

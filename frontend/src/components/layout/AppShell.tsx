@@ -216,7 +216,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   ref={desktopIndicatorRef}
                   data-testid="nav-active-indicator"
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary"
+                  className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary will-change-[transform,width]"
                   style={{ opacity: 0 }}
                 />
               </nav>

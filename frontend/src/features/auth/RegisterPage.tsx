@@ -154,7 +154,7 @@ export const RegisterPage: React.FC = () => {
                 type="checkbox"
                 checked={consentGiven}
                 onChange={(e) => setConsentGiven(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 rounded-control border-border text-primary focus:ring-primary"
+                className="mt-1 h-5 w-5 shrink-0 rounded-control border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
               <span>
                 I acknowledge HeartXAI 2.0 is a non-diagnostic educational decision-support tool

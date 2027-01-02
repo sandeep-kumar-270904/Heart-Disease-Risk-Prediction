@@ -39,7 +39,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-control border px-3 py-1 font-sans text-meta',
+        'inline-flex min-h-[32px] items-center gap-2 rounded-control border px-3 py-1 font-sans text-meta',
         badgeStyles[variant],
         className
       )}

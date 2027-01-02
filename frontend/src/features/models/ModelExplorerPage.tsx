@@ -387,7 +387,12 @@ export const ModelExplorerPage: React.FC = () => {
               .
             </span>
           </span>
-          <span className="font-mono text-ink">{AUDITED_MODEL_TELEMETRY.generated_at}</span>
+          <span
+            className="font-mono text-ink"
+            title={AUDITED_MODEL_TELEMETRY.generated_at}
+          >
+            Evaluated {AUDITED_MODEL_TELEMETRY.generated_at.slice(0, 10)} UTC
+          </span>
         </CardContent>
       </Card>
     </div>

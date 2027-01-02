@@ -7,10 +7,12 @@ import {
   Card,
   CardContent,
   CardHeader,
+  SectionState,
   Select,
+  SkeletonRows,
 } from '@/components/ui';
 import { usePreviewAssessmentStore } from '@/data/syntheticShowcase';
-import { apiFetch } from '@/services/apiClient';
+import { ApiClientError, apiFetch } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import type { AssessmentDetailResponse } from '@/types';
 
@@ -42,7 +44,7 @@ const BIOMARKER_ROWS: Array<{
         ? r.fasting_blood_sugar
         : r.fasting_blood_sugar_gt_120
           ? '>120'
-          : '<=120',
+          : '≤120',
     numeric: (r) => r.fasting_blood_sugar ?? (r.fasting_blood_sugar_gt_120 ? 125 : 95),
   },
   {
@@ -82,21 +84,37 @@ export const CompareAssessmentsPage: React.FC = () => {
   const previewAssessments = usePreviewAssessmentStore((s) => s.assessments);
   const shapById = usePreviewAssessmentStore((s) => s.shapById);
   const [liveRuns, setLiveRuns] = useState<AssessmentDetailResponse[]>([]);
+  const [isLoadingRuns, setIsLoadingRuns] = useState<boolean>(false);
+  const [loadWarning, setLoadWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
       setLiveRuns([]);
+      setLoadWarning(null);
+      setIsLoadingRuns(false);
       return;
     }
     let active = true;
+    setIsLoadingRuns(true);
+    setLoadWarning(null);
     (async () => {
       try {
         const res = await apiFetch<AssessmentDetailResponse[]>('/assessments');
         if (active && Array.isArray(res)) {
           setLiveRuns(res);
         }
-      } catch {
-        // Ignore gracefully and retain preview fixtures
+      } catch (err) {
+        if (active) {
+          setLoadWarning(
+            err instanceof ApiClientError
+              ? `${err.message} Showing synthetic preview fixtures.`
+              : 'Unable to fetch saved account runs; showing synthetic preview fixtures.'
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoadingRuns(false);
+        }
       }
     })();
     return () => {
@@ -180,6 +198,8 @@ export const CompareAssessmentsPage: React.FC = () => {
         description="Score comparisons represent differences in retrospective UCI Cleveland model outputs across synthetic profiles; never medical diagnosis."
       />
 
+      {loadWarning && <Alert severity="warning" title="Account Run Sync Notice" description={loadWarning} />}
+
       <Card className="print:hidden">
         <CardHeader
           icon={<SlidersHorizontal className="h-5 w-5" aria-hidden="true" />}
@@ -192,13 +212,25 @@ export const CompareAssessmentsPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {runA && runB && (
+      {isLoadingRuns ? (
+        <SkeletonRows rows={3} label="Loading comparison runs" />
+      ) : !runA || !runB || assessments.length < 2 ? (
+        <Card>
+          <CardContent className="p-6">
+            <SectionState
+              icon={<ArrowRightLeft className="h-5 w-5" />}
+              title="Two runs required for comparison"
+              reason="Complete or load at least two synthetic assessments to compare biomarkers side-by-side."
+            />
+          </CardContent>
+        </Card>
+      ) : (
         <>
           <div className="grid gap-6 md:grid-cols-3">
             <Card>
               <CardContent className="space-y-2 p-6">
-                <p className="font-mono text-meta uppercase tracking-wider text-muted">
-                  Run A ({runA.id})
+                <p className="font-mono text-meta tracking-wider text-muted">
+                  RUN A ({runA.id})
                 </p>
                 <p className="font-mono text-display tabular-clinical text-ink">
                   {runA.cad_likelihood_percent.toFixed(1)}%
@@ -210,8 +242,8 @@ export const CompareAssessmentsPage: React.FC = () => {
             </Card>
             <Card>
               <CardContent className="space-y-2 p-6">
-                <p className="font-mono text-meta uppercase tracking-wider text-muted">
-                  Run B ({runB.id})
+                <p className="font-mono text-meta tracking-wider text-muted">
+                  RUN B ({runB.id})
                 </p>
                 <p className="font-mono text-display tabular-clinical text-ink">
                   {runB.cad_likelihood_percent.toFixed(1)}%

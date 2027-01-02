@@ -98,11 +98,13 @@ function showLogoImmediately(
   for (const letter of letterElements) {
     letter.style.opacity = '1';
     letter.style.transform = '';
+    letter.style.willChange = '';
   }
 
   if (versionElement) {
     versionElement.style.opacity = '1';
     versionElement.style.transform = '';
+    versionElement.style.willChange = '';
   }
 }
 
@@ -142,10 +144,12 @@ export function startLogoIntro({
   for (const letter of letterElements) {
     letter.style.opacity = '0';
     letter.style.transform = 'translateY(4px)';
+    letter.style.willChange = 'opacity, transform';
   }
   if (versionElement) {
     versionElement.style.opacity = '0';
     versionElement.style.transform = 'translateY(2px)';
+    versionElement.style.willChange = 'opacity, transform';
   }
 
   try {
@@ -226,6 +230,7 @@ let reducedMotionListenerAttached = false;
 function revealCardImmediately(element: HTMLElement): void {
   element.style.opacity = '';
   element.style.transform = '';
+  element.style.willChange = '';
   element.dataset.hxEntered = '1';
 }
 
@@ -293,6 +298,7 @@ function getCardObserver(): IntersectionObserver | null {
 
       for (const el of entering) {
         el.dataset.hxEntered = '1';
+        el.style.willChange = 'opacity, transform';
       }
 
       const anim = animate(entering, {
@@ -306,6 +312,7 @@ function getCardObserver(): IntersectionObserver | null {
             activeAnimations.delete(el);
             el.style.opacity = '';
             el.style.transform = '';
+            el.style.willChange = '';
           }
         },
       });

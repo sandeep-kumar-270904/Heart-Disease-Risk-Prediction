@@ -93,9 +93,9 @@ export const DashboardPage: React.FC = () => {
   }, [displayedRuns]);
 
   const svgWidth = 560;
-  const svgHeight = 160;
-  const padX = 36;
-  const padY = 20;
+  const svgHeight = 176;
+  const padX = 48;
+  const padY = 28;
   const chartPoints = chartRuns.map((run, idx) => {
     const x =
       chartRuns.length <= 1
@@ -364,7 +364,7 @@ export const DashboardPage: React.FC = () => {
             title="13-Biomarker Intake"
             description="5-step guided wizard with one-click synthetic persona presets & unit converter."
           />
-          <CardContent className="pt-4">
+          <CardContent className="pt-6">
             <Link
               to="/intake"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
@@ -381,7 +381,7 @@ export const DashboardPage: React.FC = () => {
             title="Multi-Run Comparator"
             description="Compare any two synthetic runs side-by-side on biomarkers & TreeSHAP shifts."
           />
-          <CardContent className="pt-4">
+          <CardContent className="pt-6">
             <Link
               to="/compare"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
@@ -398,7 +398,7 @@ export const DashboardPage: React.FC = () => {
             title="Calibration & Fairness"
             description="Inspect 10-bin reliability curve, OOF vs Holdout N=61 metrics & sex subgroups."
           />
-          <CardContent className="pt-4">
+          <CardContent className="pt-6">
             <Link
               to="/models"
               className="inline-flex items-center gap-2 font-sans text-label text-primary hover:underline after:absolute after:inset-0 after:content-['']"
@@ -415,7 +415,7 @@ export const DashboardPage: React.FC = () => {
             title="Complete Care Hub"
             description="Live directory providers, preventative insurance coverage & biomarker education."
           />
-          <CardContent className="flex flex-wrap gap-4 pt-4">
+          <CardContent className="flex flex-wrap gap-4 pt-6">
             <Link
               to="/directory"
               className="inline-flex items-center gap-1 font-sans text-label text-primary hover:underline"

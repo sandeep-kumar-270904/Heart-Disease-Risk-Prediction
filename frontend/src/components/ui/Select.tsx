@@ -106,7 +106,7 @@ export const Select: React.FC<SelectProps> = ({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'relative flex min-h-[40px] cursor-pointer select-none items-center rounded-control py-2 pl-8 pr-3 font-sans text-label text-ink outline-none',
+                    'relative flex min-h-[44px] cursor-pointer select-none items-center rounded-control py-2 pl-8 pr-3 font-sans text-label text-ink outline-none',
                     'focus:bg-canvas focus:text-primary',
                     'data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
                   )}

@@ -83,7 +83,7 @@ export const Alert: React.FC<AlertProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label={`Dismiss ${title}`}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-control text-ink transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hx-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
