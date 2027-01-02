@@ -111,8 +111,8 @@ export const DashboardPage: React.FC = () => {
     <div className="space-y-8">
       {/* Flat Surface Workspace Hero Card */}
       <Card>
-        <CardContent className="flex flex-col justify-between gap-6 p-8 lg:flex-row lg:items-center">
-          <div className="space-y-3">
+        <CardContent className="flex flex-col justify-between gap-6 p-5 sm:p-8 lg:flex-row lg:items-center">
+          <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="verified" icon={<Activity className="h-4 w-4" aria-hidden="true" />}>
                 {isAuthenticated ? `${user?.role ?? 'PATIENT'} WORKSPACE` : 'OPEN PREVIEW WORKBENCH'}
@@ -491,7 +491,7 @@ export const DashboardPage: React.FC = () => {
             {displayedRuns.slice(0, 6).map((item) => (
               <div
                 key={item.id}
-                className="hx-card-clickable relative flex flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 hover:border-primary"
+                className="hx-card-clickable relative flex min-w-0 flex-wrap items-center justify-between gap-4 rounded-control border border-border bg-canvas p-4 hover:border-primary"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">

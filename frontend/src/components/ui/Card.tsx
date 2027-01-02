@@ -81,7 +81,7 @@ export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
         {hasStructuredProps ? (
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
                 {icon && (
                   <span
                     aria-hidden="true"
@@ -119,7 +119,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     <Heading
       ref={ref}
       className={cn(
-        'font-display text-ink',
+        'min-w-0 break-words font-display text-ink',
         Heading === 'h1' ? 'text-display' : 'text-heading',
         className
       )}
