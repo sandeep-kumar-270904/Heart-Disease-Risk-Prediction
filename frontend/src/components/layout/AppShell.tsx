@@ -188,15 +188,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           role="banner"
           className="sticky top-0 z-header border-b border-border bg-surface print:hidden"
         >
-          <div className={cn(CONTAINER_CLASS, 'flex flex-wrap items-center justify-between gap-2 py-2')}>
-            <div className="flex items-center gap-4 2xl:gap-6">
+          <div className={cn(CONTAINER_CLASS, 'flex flex-wrap items-center justify-between gap-2 py-2 xl:flex-nowrap')}>
+            <div className="flex items-center gap-3 2xl:gap-5">
               <BrandLogo />
 
               {/* Quiet Header Navigation Tabs with Clear Sliding Active Indicator (220ms) */}
               <nav
                 ref={desktopNavRef}
                 aria-label="Main Navigation"
-                className="relative hidden items-center gap-1 xl:flex"
+                className="relative hidden items-center gap-0.5 xl:flex 2xl:gap-1"
               >
                 {NAV_ITEMS.map((item) => (
                   <NavLink
@@ -280,7 +280,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     aria-label="Select Region"
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value as 'US' | 'IN' | 'GB')}
-                    className="hx-btn shrink-0 whitespace-nowrap rounded-control border border-border bg-surface py-2 pl-8 pr-2 font-sans text-label text-ink transition-colors hover:border-primary"
+                    className="hx-btn shrink-0 whitespace-nowrap rounded-control border border-border bg-surface py-2 pl-7 pr-1.5 font-sans text-label text-ink transition-colors hover:border-primary 2xl:pl-8 2xl:pr-2"
                   >
                     <option value="US">US (mg/dL)</option>
                     <option value="IN">IN (mg/dL)</option>
